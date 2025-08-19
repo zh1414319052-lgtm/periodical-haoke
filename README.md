@@ -32,8 +32,8 @@ according to Knaus-Ogino originally developed by Arno Welzel.
 WARNING: It is not recommended to use this calendar to avoid pregnancy!
 There are more accurate methods, like measuring the basal body temperature. 
 
-Source:  
-https://github.com/arnowelzel/periodical
+Source:
+https://codeberg.org/askaaron/periodical
 
 Download latest version at Google Play:  
 https://play.google.com/store/apps/details?id=de.arnowelzel.android.periodical
