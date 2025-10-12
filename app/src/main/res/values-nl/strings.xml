@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">De maximale cycluslengte moet minimaal 60 zijn!</string>
     <string name="pref_direct_details">Ga direct naar de details</string>
     <string name="pref_show_cycle">Toon de dag van de cyclus</string>
+    <string name="pref_show_fertility">Toon vruchtbaarheid</string>
     <string name="previous_month">Vorige maand</string>
     <string name="next_month">Volgende maand</string>
     <string name="label_cycle_count">Aantal cycli</string>

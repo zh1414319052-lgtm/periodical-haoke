@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Максимальна тривалість циклу повинна бути не менше 60!</string>
     <string name="pref_direct_details">Перейдіть безпосередньо до деталей</string>
     <string name="pref_show_cycle">Показати день циклу</string>
+    <string name="pref_show_fertility">Показати фертильність</string>
     <string name="previous_month">Попередній місяць</string>
     <string name="next_month">Наступний місяць</string>
     <string name="label_cycle_count">Кількість циклів</string>

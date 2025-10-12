@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">حداکثر طول دوره باید حداقل ۶۰ باشد!</string>
     <string name="pref_direct_details">مستقیم به جزئیات برو</string>
     <string name="pref_show_cycle">روزِ دوره رو نشون بده</string>
+    <string name="pref_show_fertility">باروری را نشان دهید</string>
     <string name="previous_month">ماه قبل</string>
     <string name="next_month">ماه آینده</string>
     <string name="label_cycle_count">تعداد چرخه ها</string>

@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Максимальная длина цикла должна быть не менее 60!</string>
     <string name="pref_direct_details">Сразу перейти к подробностям</string>
     <string name="pref_show_cycle">Показывать день цикла</string>
+    <string name="pref_show_fertility">Показать плодовитость</string>
     <string name="previous_month">Предыдущий месяц</string>
     <string name="next_month">Следующий месяц</string>
     <string name="label_cycle_count">Количество циклов</string>

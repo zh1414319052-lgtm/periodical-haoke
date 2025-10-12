@@ -35,4 +35,8 @@
         android:title="@string/pref_show_cycle"
         android:defaultValue="true"
         android:key="show_cycle" />
+    <CheckBoxPreference
+        android:title="@string/pref_show_fertility"
+        android:defaultValue="true"
+        android:key="show_fertility" />
 </PreferenceScreen>

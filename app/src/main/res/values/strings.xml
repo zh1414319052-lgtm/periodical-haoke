@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">The maximum cycle length must be at least 60!</string>
     <string name="pref_direct_details">Go directly to the details</string>
     <string name="pref_show_cycle">Show day of cycle</string>
+    <string name="pref_show_fertility">Show fertility</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="label_cycle_count">Number of cycles</string>

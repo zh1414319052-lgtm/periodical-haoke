@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">La durada màxima del cicle ha de ser com a mínim 60!</string>
     <string name="pref_direct_details">Ves directament als detalls</string>
     <string name="pref_show_cycle">Mostra el dia del cicle</string>
+    <string name="pref_show_fertility">Espectacle de fertilitat</string>
     <string name="previous_month">Mes anterior</string>
     <string name="next_month">Mes següent</string>
     <string name="label_cycle_count">Nombre de cicles</string>

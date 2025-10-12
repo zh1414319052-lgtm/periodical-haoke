@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Maximální délka cyklu musí být nejméně 60!</string>
     <string name="pref_direct_details">Přejít přímo na podrobnosti</string>
     <string name="pref_show_cycle">Zobrazit den cyklu</string>
+    <string name="pref_show_fertility">Ukázat plodnost</string>
     <string name="previous_month">Minulý měsíc</string>
     <string name="next_month">Další měsíc</string>
     <string name="label_cycle_count">Počet cyklů</string>

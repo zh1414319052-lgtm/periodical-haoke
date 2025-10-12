@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Η μέγιστη διάρκεια κύκλου πρέπει να είναι τουλάχιστον 60!</string>
     <string name="pref_direct_details">Απευθείας μετάβαση στις λεπτομέρειες</string>
     <string name="pref_show_cycle">Εμφάνιση της ημέρας του κύκλου</string>
+    <string name="pref_show_fertility">Εμφάνιση γονιμότητας</string>
     <string name="previous_month">Προηγούμενος μήνας</string>
     <string name="next_month">Επόμενος μήνας</string>
     <string name="label_cycle_count">Αριθμός κύκλων</string>

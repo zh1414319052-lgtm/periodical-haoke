@@ -1,0 +1,71 @@
+<en-US>
+Added options to disable display of cycle day or fertility indicators.
+</en-US>
+
+<az-AZ>
+Dövr gününün və ya məhsuldarlıq göstəricilərinin göstərilməsini söndürmək üçün əlavə seçimlər.
+</az-AZ>
+
+<cs-CZ>
+Přidány možnosti pro vypnutí zobrazení ukazatelů dne cyklu nebo plodnosti.
+</cs-CZ>
+
+<de-DE>
+Optionen zum Deaktivieren der Anzeige von Zyklustagen oder Fruchtbarkeitsindikatoren hinzugefügt.
+</de-DE>
+
+<es-ES>
+Se agregaron opciones para deshabilitar la visualización del día del ciclo o indicadores de fertilidad.
+</es-ES>
+
+<fr-FR>
+Options ajoutées pour désactiver l'affichage du jour du cycle ou des indicateurs de fertilité.
+</fr-FR>
+
+<it-IT>
+Aggiunte opzioni per disattivare la visualizzazione degli indicatori del giorno del ciclo o della fertilità.
+</it-IT>
+
+<nl-NL>
+Opties toegevoegd om de weergave van cyclusdagen of vruchtbaarheidsindicatoren uit te schakelen.
+</nl-NL>
+
+<ru-RU>
+Добавлены возможности отключения отображения дня цикла или показателей фертильности.
+</ru-RU>
+
+<af>
+Opsies bygevoeg om die vertoon van siklusdag- of vrugbaarheidsaanwysers te deaktiveer.
+</af>
+
+<pt-BR>
+Adicionadas opções para desabilitar a exibição do dia do ciclo ou indicadores de fertilidade.
+</pt-BR>
+
+<pl-PL>
+Dodano opcje umożliwiające wyłączenie wyświetlania wskaźników dnia cyklu lub płodności.
+</pl-PL>
+
+<el-GR>
+Προστέθηκαν επιλογές για την απενεργοποίηση της εμφάνισης των δεικτών ημέρας κύκλου ή γονιμότητας.
+</el-GR>
+
+<ja-JP>
+周期日または妊娠可能性指標の表示を無効にするオプションが追加されました。
+</ja-JP>
+
+<iw-IL>
+נוספו אפשרויות להשבתת הצגת יום המחזור או אינדיקטורים של פוריות.
+</iw-IL>
+
+<tr-TR>
+Döngü günü veya doğurganlık göstergelerinin görüntülenmesini devre dışı bırakma seçenekleri eklendi.
+</tr-TR>
+
+<uk>
+Додано опції для вимкнення відображення індикаторів дня циклу або фертильності.
+</uk>
+
+<zh-CN>
+添加了禁用周期日或生育指标显示的选项。
+</zh-CN>

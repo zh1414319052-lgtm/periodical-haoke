@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Maksimum dövr uzunluğu ən azı 60 olmalıdır!</string>
     <string name="pref_direct_details">Dərhal detallara daxil olmaq</string>
     <string name="pref_show_cycle">Dövr gününü göstər</string>
+    <string name="pref_show_fertility">Fertilite şousu</string>
     <string name="previous_month">Əvvəlki ay</string>
     <string name="next_month">Növbəti ay</string>
     <string name="label_cycle_count">Dövrlərin sayı</string>

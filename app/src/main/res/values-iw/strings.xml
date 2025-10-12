@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Periodical</string>
     <string name="menuitem_help">עזרה</string>
-    <string name="menuitem_about">אודות…</string>
+    <string name="menuitem_about">על אודות…</string>
     <string name="current_day">היום הנוכחי</string>
     <string name="menuitem_list">רשימה</string>
     <string name="menuitem_listdetails">רשימה מפורטת</string>
@@ -14,7 +14,7 @@
     <string name="main_calday_mo">ב׳</string>
     <string name="main_calday_tu">ג׳</string>
     <string name="main_calday_we">ד׳</string>
-    <string name="main_calday_th">ה׳</string>
+    <string name="main_calday_th">ה</string>
     <string name="main_calday_fr">ו׳</string>
     <string name="main_calday_sa">ש׳</string>
     <string name="main_calday_su_description">ראשון</string>
@@ -41,7 +41,7 @@
     <string name="backup_noruiyet">עדיין לא בחרת במיקום</string>
     <string name="backup_failed">הגיבוי נכשל!</string>
     <string name="restore_title">שחזור נתונים</string>
-    <string name="restore_selectfolder">אנא בחר את המיקום שבו ישמר הגיבוי.</string>
+    <string name="restore_selectfolder">אנא בחרי את המקום לשמירת הגיבוי.</string>
     <string name="restore_text">לשחזר את הגיבוי האחרון?\nפעולה זו תדרוס את הנתונים הנוכחיים!</string>
     <string name="restore_ok">אישור</string>
     <string name="restore_cancel">ביטול</string>
@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">האורך המרבי למחזור חייב להיות 60 לפחות!</string>
     <string name="pref_direct_details">מעבר ישיר לפרטים</string>
     <string name="pref_show_cycle">הצגת יום במחזור</string>
+    <string name="pref_show_fertility">הצג פוריות</string>
     <string name="previous_month">החודש הקודם</string>
     <string name="next_month">החודש הבא</string>
     <string name="label_cycle_count">מספר מחזורים</string>

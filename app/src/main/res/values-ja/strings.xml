@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">最大周期長は少なくとも60でなければなりません！</string>
     <string name="pref_direct_details">詳細に直接移動</string>
     <string name="pref_show_cycle">周期の日を表示</string>
+    <string name="pref_show_fertility">生殖能力を示す</string>
     <string name="previous_month">前の月</string>
     <string name="next_month">次の月</string>
     <string name="label_cycle_count">サイクル数</string>

@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Die maximale Zykluslänge muss mindestens 60 sein!</string>
     <string name="pref_direct_details">Direkt zu den Details gehen</string>
     <string name="pref_show_cycle">Tag des Zyklus anzeigen</string>
+    <string name="pref_show_fertility">Fruchtbarkeit anzeigen</string>
     <string name="previous_month">Vorheriger Monat</string>
     <string name="next_month">Nächster Monat</string>
     <string name="label_cycle_count">Anzahl der Zyklen</string>

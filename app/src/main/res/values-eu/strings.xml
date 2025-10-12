@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Zikloaren gehienezko iraupenak gutxienez 60 izan behar du!</string>
     <string name="pref_direct_details">Joan xehetasunetara zuzenean</string>
     <string name="pref_show_cycle">Erakutsi zikloaren eguna</string>
+    <string name="pref_show_fertility">Ugalkortasun ikuskizuna</string>
     <string name="previous_month">Aurreko hilabetea</string>
     <string name="next_month">Hurrengo hilabetea</string>
     <string name="label_cycle_count">Ziklo kopurua</string>

@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Максималната продължителност на цикъла трябва да бъде поне 60!</string>
     <string name="pref_direct_details">Отиване директно към подробностите</string>
     <string name="pref_show_cycle">Показване на деня от цикъла</string>
+    <string name="pref_show_fertility">Шоу за плодовитост</string>
     <string name="previous_month">Предишен месец</string>
     <string name="next_month">Следващ месец</string>
     <string name="label_cycle_count">Брой цикли</string>

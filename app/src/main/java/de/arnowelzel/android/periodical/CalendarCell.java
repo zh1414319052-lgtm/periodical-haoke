@@ -46,6 +46,12 @@ import androidx.core.content.ContextCompat;
  */
 @SuppressLint("AppCompatCustomView")
 public class CalendarCell extends Button {
+
+    /**
+     * Access to preferences
+     */
+    private PreferenceUtils preferences;
+
     /**
      * flag for "is current day"
      */
@@ -138,7 +144,7 @@ public class CalendarCell extends Button {
     /**
      * Gradient for entries of type "predicted fertility standard"
      */
-    private final LinearGradient gradientFertilityStandardPredicted;
+    private LinearGradient gradientFertilityStandardPredicted;
     /**
      * Gradient for entries of type "predicted fertility in the future" and "ovulation in the future
      */
@@ -146,7 +152,7 @@ public class CalendarCell extends Button {
     /**
      * Gradient for entries of type "predicted fertility standard in the future"
      */
-    private final LinearGradient gradientFertilityStandardFuture;
+    private LinearGradient gradientFertilityStandardFuture;
     /**
      * Gradient for entries of type "infertile day predicted"
      */
@@ -158,7 +164,7 @@ public class CalendarCell extends Button {
     /**
      * Gradient for empty entries
      */
-    private final LinearGradient gradientEmpty;
+    private LinearGradient gradientEmpty;
     /**
      * Rectangle for overlays
      */
@@ -207,11 +213,21 @@ public class CalendarCell extends Button {
     int colorFertilityStandardFuture = ContextCompat.getColor(this.getContext(), R.color.colorFertilityStandardFuture);
     int colorInfertilePredicted = ContextCompat.getColor(this.getContext(), R.color.colorInfertilePredicted);
     int colorInfertileFuture = ContextCompat.getColor(this.getContext(), R.color.colorInfertileFuture);
+    int colorNeutral = ContextCompat.getColor(this.getContext(), R.color.colorNeutral);
+    int colorNeutralFuture = ContextCompat.getColor(this.getContext(), R.color.colorNeutralFuture);
     int colorEmpty = ContextCompat.getColor(this.getContext(), R.color.colorEmpty);
     int colorBlack = ContextCompat.getColor(this.getContext(), R.color.colorBlack);
     int colorWhite = ContextCompat.getColor(this.getContext(), R.color.colorWhite);
     int colorFocus = ContextCompat.getColor(this.getContext(), R.color.colorFocus);
-    int colorOpacity = ContextCompat.getColor(this.getContext(), R.color.colorOpacity);
+    int colorLabelPeriodConfirmed = colorWhite;
+    int colorLabelPeriodPredicted = colorBlack;
+    int colorLabelFertilityPredicted = colorWhite;
+    int colorLabelFertilityFuture = colorBlack;
+    int colorLabelFertilityStandardPredicted = colorWhite;
+    int colorLabelFertilityStandardFuture = colorBlack;
+    int colorLabelInfertilePredicted = colorBlack;
+    int colorLabelInfertileFuture = colorBlack;
+
 
     /**
      * Constructor
@@ -221,6 +237,8 @@ public class CalendarCell extends Button {
      */
     public CalendarCell(Context context, AttributeSet attrs) {
         super(context, attrs);
+
+        preferences = new PreferenceUtils(context);
 
         type = DayEntry.EMPTY;
         day = 1;
@@ -250,15 +268,7 @@ public class CalendarCell extends Button {
         rectOval1 = new RectF();
         rectOval2 = new RectF();
         rectLabel = new Rect();
-        gradientPeriodConfirmed = makeCellGradient(colorPeriodConfirmed, colorPeriodConfirmed);
-        gradientPeriodPredicted = makeCellGradient(colorPeriodPredicted, colorPeriodPredicted);
-        gradientFertilityPredicted = makeCellGradient(colorFertilityPredicted, colorFertilityPredicted);
-        gradientFertilityStandardPredicted = makeCellGradient(colorFertilityStandardPredicted, colorFertilityStandardPredicted);
-        gradientFertilityFuture = makeCellGradient(colorFertilityFuture, colorFertilityFuture);
-        gradientFertilityStandardFuture = makeCellGradient(colorFertilityStandardFuture, colorFertilityStandardFuture);
-        gradientInfertilePredicted = makeCellGradient(colorInfertilePredicted, colorInfertilePredicted);
-        gradientInfertileFuture = makeCellGradient(colorInfertileFuture, colorInfertileFuture);
-        gradientEmpty = makeCellGradient(colorEmpty, colorEmpty);
+        createGradients();
 
         // Overlays
         rectOverlay = new Rect();
@@ -292,12 +302,7 @@ public class CalendarCell extends Button {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         rectCanvas.set(0, 0, w, h);
-        gradientPeriodConfirmed = makeCellGradient(colorPeriodConfirmed, colorPeriodConfirmed);
-        gradientPeriodPredicted = makeCellGradient(colorPeriodPredicted, colorPeriodPredicted);
-        gradientFertilityPredicted = makeCellGradient(colorFertilityPredicted, colorFertilityPredicted);
-        gradientFertilityFuture = makeCellGradient(colorFertilityFuture, colorFertilityFuture);
-        gradientInfertilePredicted = makeCellGradient(colorInfertilePredicted, colorInfertilePredicted);
-        gradientInfertileFuture = makeCellGradient(colorInfertileFuture, colorInfertileFuture);
+        createGradients();
     }
 
     /**
@@ -323,7 +328,7 @@ public class CalendarCell extends Button {
             paintFocus.setStyle(Style.FILL);
             paintFocus.setColor(colorFocus);
             canvas.drawRoundRect(rectCanvas, 3 * metrics.density, 3 * metrics.density, paintFocus);
-            colorLabel = colorOpacity;
+            colorLabel = colorBlack;
         } else {
             // normal state (or focused), then draw color
             // depending on entry type
@@ -332,37 +337,37 @@ public class CalendarCell extends Button {
                 case DayEntry.PERIOD_START: // Start of period
                 case DayEntry.PERIOD_CONFIRMED: // Confirmed period day
                     gradient = gradientPeriodConfirmed;
-                    colorLabel = colorWhite;
+                    colorLabel = colorLabelPeriodConfirmed;
                     break;
                 case DayEntry.PERIOD_PREDICTED: // Predicted period day
                     gradient = gradientPeriodPredicted;
-                    colorLabel = colorOpacity;
+                    colorLabel = colorLabelPeriodPredicted;
                     break;
                 case DayEntry.FERTILITY_PREDICTED: // Calculated fertile day
                 case DayEntry.OVULATION_PREDICTED: // Calculated day of ovulation
                     gradient = gradientFertilityPredicted;
-                    colorLabel = colorWhite;
+                    colorLabel = colorLabelFertilityPredicted;
                     break;
                 case DayEntry.FERTILITY_FUTURE: // Calculated fertile day in the future
                 case DayEntry.OVULATION_FUTURE: // Calculated day of ovulation in the future
                     gradient = gradientFertilityFuture;
-                    colorLabel = colorOpacity;
+                    colorLabel = colorLabelFertilityFuture;
                     break;
                 case DayEntry.FERTILITY_STANDARD_PREDICTED: // Calculated fertile standard day
                     gradient = gradientFertilityStandardPredicted;
-                    colorLabel = colorWhite;
+                    colorLabel = colorLabelFertilityStandardPredicted;
                     break;
                 case DayEntry.FERTILITY_STANDARD_FUTURE: // Calculated fertile day in the future
                     gradient = gradientFertilityStandardFuture;
-                    colorLabel = colorOpacity;
+                    colorLabel = colorLabelFertilityStandardFuture;
                     break;
                 case DayEntry.INFERTILE_PREDICTED:        // Calculated infertile day
                     gradient = gradientInfertilePredicted;
-                    colorLabel = colorOpacity;
+                    colorLabel = colorLabelInfertilePredicted;
                     break;
                 case DayEntry.INFERTILE_FUTURE: // Calculated infertile day in the future
                     gradient = gradientInfertileFuture;
-                    colorLabel = colorOpacity;
+                    colorLabel = colorLabelInfertileFuture;
                     break;
             }
 
@@ -384,11 +389,13 @@ public class CalendarCell extends Button {
             }
 
             // Draw ovulation indicator
-            if (type == DayEntry.OVULATION_PREDICTED) {
-                canvas.drawBitmap(bitmapOvulation, null, rectOverlay, paintBitmap);
-            }
-            if (type == DayEntry.OVULATION_FUTURE) {
-                canvas.drawBitmap(bitmapOvulationFuture, null, rectOverlay, paintBitmap);
+            if (preferences.getBoolean("show_fertility", true)) {
+                if (type == DayEntry.OVULATION_PREDICTED) {
+                    canvas.drawBitmap(bitmapOvulation, null, rectOverlay, paintBitmap);
+                }
+                if (type == DayEntry.OVULATION_FUTURE) {
+                    canvas.drawBitmap(bitmapOvulationFuture, null, rectOverlay, paintBitmap);
+                }
             }
 
             // Draw intensity indicator
@@ -436,7 +443,7 @@ public class CalendarCell extends Button {
                 rectLabel.height() + (float) (getHeight() - rectLabel.height()) / 2, paintLabel);
 
         // Draw day of cycle, if applicable
-        if (!isPressed() && dayofcycle != 0) {
+        if (!isPressed() && dayofcycle != 0 && preferences.getBoolean("show_cycle", true)) {
             label = String.format("%d", dayofcycle);
             paintLabel.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, metrics));
             paintLabel.setColor(colorLabel);
@@ -474,7 +481,7 @@ public class CalendarCell extends Button {
                 }
 
                 // Draw oval
-                paintOval.setColor(colorOpacity);
+                paintOval.setColor(colorBlack);
                 paintOval.setStrokeWidth(3 * metrics.density);
                 canvas.drawArc(rectOval1, 200, 160, false, paintOval);
                 canvas.drawArc(rectOval2, 0, 240, false, paintOval);
@@ -507,6 +514,46 @@ public class CalendarCell extends Button {
                 rectCanvas.width(), rectCanvas.height(),
                 colorStart, colorEnd,
                 android.graphics.Shader.TileMode.CLAMP);
+    }
+
+    /**
+     * Helper to make gradient variations
+     */
+    private void createGradients()
+    {
+        gradientPeriodConfirmed = makeCellGradient(colorPeriodConfirmed, colorPeriodConfirmed);
+        gradientPeriodPredicted = makeCellGradient(colorPeriodPredicted, colorPeriodPredicted);
+        if (preferences.getBoolean("show_fertility", true)) {
+            gradientFertilityPredicted = makeCellGradient(colorFertilityPredicted, colorFertilityPredicted);
+            gradientFertilityStandardPredicted = makeCellGradient(colorFertilityStandardPredicted, colorFertilityStandardPredicted);
+            gradientFertilityFuture = makeCellGradient(colorFertilityFuture, colorFertilityFuture);
+            gradientFertilityStandardFuture = makeCellGradient(colorFertilityStandardFuture, colorFertilityStandardFuture);
+            gradientInfertilePredicted = makeCellGradient(colorInfertilePredicted, colorInfertilePredicted);
+            gradientInfertileFuture = makeCellGradient(colorInfertileFuture, colorInfertileFuture);
+            colorLabelPeriodConfirmed = colorWhite;
+            colorLabelPeriodPredicted = colorBlack;
+            colorLabelFertilityPredicted = colorWhite;
+            colorLabelFertilityFuture = colorBlack;
+            colorLabelFertilityStandardPredicted = colorWhite;
+            colorLabelFertilityStandardFuture = colorBlack;
+            colorLabelInfertilePredicted = colorBlack;
+        } else {
+            gradientFertilityPredicted = makeCellGradient(colorNeutral, colorNeutral);
+            gradientFertilityStandardPredicted = makeCellGradient(colorNeutral, colorNeutral);
+            gradientFertilityFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
+            gradientFertilityStandardFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
+            gradientInfertilePredicted = makeCellGradient(colorNeutral, colorNeutral);
+            gradientInfertileFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
+            colorLabelPeriodConfirmed = colorWhite;
+            colorLabelPeriodPredicted = colorBlack;
+            colorLabelFertilityPredicted = colorWhite;
+            colorLabelFertilityFuture = colorBlack;
+            colorLabelFertilityStandardPredicted = colorWhite;
+            colorLabelFertilityStandardFuture = colorBlack;
+            colorLabelInfertilePredicted = colorWhite;
+        }
+        colorLabelInfertileFuture = colorBlack;
+        gradientEmpty = makeCellGradient(colorEmpty, colorEmpty);
     }
 
     /**

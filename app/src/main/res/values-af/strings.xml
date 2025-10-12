@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">Die maksimum siklus moet ten minste 60 wees!</string>
     <string name="pref_direct_details">Gaan direk na die besonderhede</string>
     <string name="pref_show_cycle">Wys dag van siklus</string>
+    <string name="pref_show_fertility">Vrugbaarheidsvertoning</string>
     <string name="previous_month">Vorige maand</string>
     <string name="next_month">Volgende maand</string>
     <string name="label_cycle_count">Aantal siklusse</string>

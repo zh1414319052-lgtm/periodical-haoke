@@ -139,6 +139,7 @@
     <string name="invalid_maximum_cycle_length">En yüksek döngü uzunluğu en az 60 olmalı!</string>
     <string name="pref_direct_details">Doğrudan ayrıntılara git</string>
     <string name="pref_show_cycle">Döngünün gününü göster</string>
+    <string name="pref_show_fertility">Doğurganlığı göster</string>
     <string name="previous_month">Önceki ay</string>
     <string name="next_month">Sonraki ay</string>
     <string name="label_cycle_count">Döngü sayısı</string>

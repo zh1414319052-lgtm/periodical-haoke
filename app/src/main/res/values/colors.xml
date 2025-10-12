@@ -10,9 +10,10 @@
     <color name="colorFertilityStandardFuture">#c8e0cb</color>
     <color name="colorInfertilePredicted">#ffee58</color>
     <color name="colorInfertileFuture">#fff59d</color>
+    <color name="colorNeutral">#388e3c</color>
+    <color name="colorNeutralFuture">#66bb6a</color>
     <color name="colorEmpty">#757575</color>
     <color name="colorBlack">#000000</color>
     <color name="colorWhite">#ffffff</color>
     <color name="colorFocus">#ff9e08</color>
-    <color name="colorOpacity">#de000000</color>
 </resources>

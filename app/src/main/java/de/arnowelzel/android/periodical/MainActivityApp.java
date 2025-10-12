@@ -943,6 +943,9 @@ public class MainActivityApp extends AppCompatActivity
     protected void loadOptions() {
         PreferenceUtils preferenceUtils = new PreferenceUtils(this);
         String locale = preferenceUtils.getString("locale", "system");
+        currentLocale = locale;
+        this.recreate();
+        /*
         if(currentLocale.equals(locale)) {
             databaseChanged();
             calendarUpdate();
@@ -950,6 +953,7 @@ public class MainActivityApp extends AppCompatActivity
             currentLocale = locale;
             this.recreate();
         }
+        */
     }
 
     /**
