@@ -50,6 +50,7 @@
     <string name="permissions_needed">Para criar ou restaurar backups, Periodical precisa de permissão para accessar o armazenamento de dados.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Começo da menstruação</string>
+    <string name="event_periodstart_nocalc">O período foi iniciado (sem cálculo)</string>
     <string name="event_periodlength">O último ciclo durou %s dias</string>
     <string name="event_ignored">Duração do ciclo ignorada</string>
     <string name="event_periodfirst">Primeira entrada</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">pt-rBR/help.html</string>
     <string name="label_details_period">Menstruação</string>
     <string name="label_details_yes">Sim</string>
+    <string name="label_details_yes_nocalc">Sim, sem cálculo</string>
+    <string name="label_details_nocalc_info">Nota: períodos sem cálculo não serão usados para os cálculos médios. Use isto se você tem um ciclo incomum ou curto que deve ser ignorado para o cálculo.</string>
     <string name="label_details_no">Não</string>
     <string name="label_details_intensity">Intensidade</string>
     <string name="label_details_intensity1">1</string>

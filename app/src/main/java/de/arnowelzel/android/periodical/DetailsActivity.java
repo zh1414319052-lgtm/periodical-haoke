@@ -44,6 +44,7 @@ import java.util.Locale;
 
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
+import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
 
 /**
  * Activity to handle the "Help" command
@@ -92,6 +93,7 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
 
         // Set period status
         RadioButton buttonPeriodYes = findViewById(R.id.periodYes);
+        RadioButton buttonPeriodYesNoCalc = findViewById(R.id.periodYesNoCalc);
         RadioButton buttonPeriodNo = findViewById(R.id.periodNo);
         boolean intensityEnabled = false;
 
@@ -101,6 +103,10 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
                 buttonPeriodYes.setChecked(true);
                 intensityEnabled = true;
                 break;
+            case PERIOD_START_NOCALC:
+                buttonPeriodYesNoCalc.setChecked(true);
+                intensityEnabled = true;
+                break;
             default:
                 buttonPeriodNo.setChecked(true);
                 // Default intensity for new period days
@@ -108,8 +114,9 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
                 break;
         }
 
-        buttonPeriodYes.setOnClickListener(this);
         buttonPeriodNo.setOnClickListener(this);
+        buttonPeriodYes.setOnClickListener(this);
+        buttonPeriodYesNoCalc.setOnClickListener(this);
 
         // Set period intensity
         buttonPeriodIntensity1 = findViewById(R.id.periodIntensity1);
@@ -230,16 +237,24 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.periodYes) {
-            dbMain.addPeriod(entry.date);
             entry.type = PeriodicalDatabase.DayEntry.PERIOD_START;
+            dbMain.addPeriod(entry.date, entry.type);
+            databaseChanged();
+            buttonPeriodIntensity1.setEnabled(true);
+            buttonPeriodIntensity2.setEnabled(true);
+            buttonPeriodIntensity3.setEnabled(true);
+            buttonPeriodIntensity4.setEnabled(true);
+        } else if (id == R.id.periodYesNoCalc) {
+            entry.type = PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
+            dbMain.addPeriod(entry.date, entry.type);
             databaseChanged();
             buttonPeriodIntensity1.setEnabled(true);
             buttonPeriodIntensity2.setEnabled(true);
             buttonPeriodIntensity3.setEnabled(true);
             buttonPeriodIntensity4.setEnabled(true);
         } else if (id == R.id.periodNo) {
-            dbMain.removePeriod(entry.date);
             entry.type = PeriodicalDatabase.DayEntry.EMPTY;
+            dbMain.removePeriod(entry.date);
             databaseChanged();
             buttonPeriodIntensity1.setEnabled(false);
             buttonPeriodIntensity2.setEnabled(false);

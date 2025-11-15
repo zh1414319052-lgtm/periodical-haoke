@@ -50,6 +50,7 @@
     <string name="permissions_needed">پریودیکال برای پشتیبان‌گیری یا بازیابی اونها باید به پوشه حافظه دسترسی داشته باشه.</string>
     <string name="permissions_needed_ok">تایید</string>
     <string name="event_periodstart">پریود شروع شده</string>
+    <string name="event_periodstart_nocalc">دوره شروع شده است (بدون محاسبه)</string>
     <string name="event_periodlength">آخرین دوره %sروز داشته</string>
     <string name="event_ignored">طول دوره نادیده گرفته شده</string>
     <string name="event_periodfirst">اولین ورود</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">fa/help.html</string>
     <string name="label_details_period">پریود</string>
     <string name="label_details_yes">تایید</string>
+    <string name="label_details_yes_nocalc">بله، بدون محاسبه</string>
+    <string name="label_details_nocalc_info">توجه: دوره‌های بدون محاسبه برای محاسبات میانگین استفاده نخواهند شد. اگر چرخه طولانی یا کوتاه غیرمعمولی دارید که باید برای محاسبه نادیده گرفته شود، از این استفاده کنید.</string>
     <string name="label_details_no">خیر</string>
     <string name="label_details_intensity">شدت</string>
     <string name="label_details_intensity1">۱</string>

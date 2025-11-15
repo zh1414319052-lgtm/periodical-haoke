@@ -50,6 +50,7 @@
     <string name="permissions_needed">Zur Sicherung oder Wiederherstellung von Daten benötigt Periodical das Recht, auf die Dateiablage zuzugreifen.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Periode hat begonnen</string>
+    <string name="event_periodstart_nocalc">Periode hat begonnen (ohne Berechnung)</string>
     <string name="event_periodlength">Letzter Zyklus hatte %s Tage</string>
     <string name="event_ignored">Zykluslänge ignoriert</string>
     <string name="event_periodfirst">Erster Eintrag</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">de/help.html</string>
     <string name="label_details_period">Periode</string>
     <string name="label_details_yes">Ja</string>
+    <string name="label_details_yes_nocalc">Ja, ohne Berechnung</string>
+    <string name="label_details_nocalc_info">Hinweis: Zeiträume ohne Berechnung werden nicht für Durchschnittsberechnungen verwendet. Verwende dies, wenn du einen ungewöhnlichen langen oder kurzen Zyklus hast, der für die Berechnung ignoriert werden sollte.</string>
     <string name="label_details_no">Nein</string>
     <string name="label_details_intensity">Intensität</string>
     <string name="label_details_intensity1">1</string>

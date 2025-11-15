@@ -50,6 +50,7 @@
     <string name="permissions_needed">Babeskopiak sortu edo leheneratzeko, Periodicalek fitxategi-biltegiratzera sartzeko baimena behar du.</string>
     <string name="permissions_needed_ok">Ados</string>
     <string name="event_periodstart">Hilekoa hasi da</string>
+    <string name="event_periodstart_nocalc">Epea hasi da (kalkulurik gabe)</string>
     <string name="event_periodlength">Aurreko zikloak %s egun iraun zuen</string>
     <string name="event_ignored">Zikloaren iraupena alde batera utzi da</string>
     <string name="event_periodfirst">Lehenengo sarrera</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">eu/help.html</string>
     <string name="label_details_period">Hilekoa</string>
     <string name="label_details_yes">Bai</string>
+    <string name="label_details_yes_nocalc">Bai, kalkulurik gabe</string>
+    <string name="label_details_nocalc_info">Oharra: kalkulurik gabeko aldiak ez dira erabiliko batez besteko kalkuluetarako. Erabili hau kalkulurako alde batera utzi behar den ziklo luze edo labur ezohiko bat baduzu.</string>
     <string name="label_details_no">Ez</string>
     <string name="label_details_intensity">Intentsitatea</string>
     <string name="label_details_intensity1">1</string>

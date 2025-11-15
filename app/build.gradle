@@ -3,11 +3,11 @@ apply plugin: 'com.android.application'
 android {
     defaultConfig {
         applicationId "de.arnowelzel.android.periodical"
-        compileSdk 35
+        compileSdkVersion 36
         minSdkVersion 21
-        targetSdkVersion 35
-        versionCode 106
-        versionName "1.93"
+        targetSdkVersion 36
+        versionCode 107
+        versionName "1.94"
         buildConfigField "String", "VERSION_YEAR", "\"2025\""
         // Required when setting minSdkVersion to 20 or lower
         multiDexEnabled true

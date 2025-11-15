@@ -88,11 +88,16 @@ public class ListActivity extends AppCompatActivity implements AdapterView.OnIte
             day = dayIterator.next();
 
             entries[pos] = dateFormat.format(day.date.getTime());
-            if (day.type == DayEntry.PERIOD_START) {
-                entries[pos] = entries[pos] + " — " + getString(R.string.event_periodstart);
+            if (day.type == DayEntry.PERIOD_START || day.type== DayEntry.PERIOD_START_NOCALC) {
+                entries[pos] = entries[pos] + " — ";
+                if(day.type == DayEntry.PERIOD_START) {
+                    entries[pos] = entries[pos] + getString(R.string.event_periodstart);
+                } else{
+                    entries[pos] = entries[pos] + getString(R.string.event_periodstart_nocalc);
+                }
+                // If we have a previous day which is not a "no calculation" period start,
+                // then update the previous days length description
                 if (dayPrevious != null) {
-                    // If we have a previous day, then update the previous
-                    // days length description
                     int length = day.date.diffDayPeriods(dayPrevious.date);
                     if (length <= maximumcyclelength) {
                         entries[pos - 1] += "\n"

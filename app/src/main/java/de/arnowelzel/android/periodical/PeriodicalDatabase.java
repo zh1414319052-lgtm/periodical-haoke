@@ -28,6 +28,7 @@ import android.net.Uri;
 import android.util.JsonReader;
 import android.util.JsonWriter;
 
+import androidx.annotation.NonNull;
 import androidx.arch.core.util.Function;
 import androidx.documentfile.provider.DocumentFile;
 
@@ -320,6 +321,7 @@ class PeriodicalDatabase {
         final static int INFERTILE_FUTURE = 9;
         final static int FERTILITY_STANDARD_PREDICTED = 10;
         final static int FERTILITY_STANDARD_FUTURE = 11;
+        final static int PERIOD_START_NOCALC = 12;
         int type;
         final GregorianCalendarExt date;
         int dayofcycle;
@@ -419,8 +421,16 @@ class PeriodicalDatabase {
      *
      * @param date Date of the entry
      */
-    @SuppressLint("DefaultLocale")
     void addPeriod(GregorianCalendar date) {
+        addPeriod(date, 0);
+    }
+
+    /**
+     * Add a period entry for a specific day to the database
+     *
+     * @param date Date of the entry
+     */
+    void addPeriod(@NonNull GregorianCalendar date, int setType) {
         String statement;
 
         GregorianCalendar dateLocal = new GregorianCalendar();
@@ -507,6 +517,10 @@ class PeriodicalDatabase {
                 periodLength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
 
                 type = DayEntry.PERIOD_START;
+                // Allow override of type
+                if (setType == DayEntry.PERIOD_START_NOCALC) {
+                    type = setType;
+                }
                 dateLocal.setTime(date.getTime());
                 int intensity = 2;
 
@@ -545,7 +559,7 @@ class PeriodicalDatabase {
      *
      * @param date Date of the entry
      */
-    void removePeriod(GregorianCalendar date) {
+    void removePeriod(@NonNull GregorianCalendar date) {
         String statement;
 
         GregorianCalendar dateLocal = new GregorianCalendar();
@@ -558,7 +572,7 @@ class PeriodicalDatabase {
             if (null == day) {
                 break;
             }
-            if (day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_CONFIRMED) {
+            if (day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_START_NOCALC || day.type == DayEntry.PERIOD_CONFIRMED) {
                 if (day.notes.isEmpty() && day.symptoms.isEmpty()) {
                     statement = format(
                             Locale.ENGLISH,
@@ -639,8 +653,8 @@ class PeriodicalDatabase {
                 format(Locale.ENGLISH,
                         "select eventdate, eventtype, intensity from data " +
                                 "where " +
-                                "eventtype in(%d, %d) order by eventdate",
-                        DayEntry.PERIOD_START, DayEntry.PERIOD_CONFIRMED),
+                                "eventtype in(%d, %d, %d) order by eventdate",
+                        DayEntry.PERIOD_START, DayEntry.PERIOD_CONFIRMED, DayEntry.PERIOD_START_NOCALC),
                 null);
         while (result.moveToNext()) {
             String dbdate = result.getString(0);
@@ -653,7 +667,7 @@ class PeriodicalDatabase {
                     eventmonth - 1, eventday);
 
             // Make sure, we only use the entry if we don't already have it
-            // also see https://github.com/arnowelzel/periodical/issues/97
+            // also see https://codeberg.org/askaaron/periodical/issues/97
             if (dbdateCurrent.equals(dbdate)) {
                 continue;
             }
@@ -746,6 +760,17 @@ class PeriodicalDatabase {
                         entryPreviousStart = entry;
                         this.dayEntries.add(entry);
                     }
+                    break;
+
+                case DayEntry.PERIOD_START_NOCALC:
+                    // This is a period start without any influence on the calculation
+                    // So it will be added along with a cycle, but won't change the values for
+                    // number of cycles or average cycle length
+                    dayofcycle = 1;
+                    entry = new DayEntry(eventtype, eventdate, dayofcycle, intensity);
+                    entryPrevious = entry;
+                    entryPreviousStart = entry;
+                    this.dayEntries.add(entry);
                     break;
 
                 case DayEntry.PERIOD_CONFIRMED:
@@ -897,11 +922,12 @@ class PeriodicalDatabase {
         dayEntries.removeAllElements();
 
         // Get all entries from the database
-        String statement = "select eventtype, eventdate from data where eventtype=" +
-                String.format(Locale.ENGLISH, "%d", DayEntry.PERIOD_START) +
-                " order by eventdate desc";
+        String statement = format(Locale.ENGLISH,
+                "select eventtype, eventdate from data where eventtype in (%d, %d) order by eventdate desc",
+                DayEntry.PERIOD_START, DayEntry.PERIOD_START_NOCALC);
         Cursor result = db.rawQuery(statement, null);
         while (result.moveToNext()) {
+            int eventtype = result.getInt(0);
             String dbdate = result.getString(1);
             assert dbdate != null;
             int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
@@ -911,14 +937,14 @@ class PeriodicalDatabase {
                     eventmonth - 1, eventday);
 
             // Make sure, we only use the entry if we don't already have it
-            // also see https://github.com/arnowelzel/periodical/issues/97
+            // also see https://codeberg.org/askaaron/periodical/issues/97
             if (dbdateCurrent.equals(dbdate)) {
                 continue;
             }
             dbdateCurrent = dbdate;
 
             // Create new day entry
-            entry = new DayEntry(DayEntry.PERIOD_START, eventdate, 1, 0);
+            entry = new DayEntry(eventtype, eventdate, 1, 0);
             dayEntries.add(entry);
         }
         result.close();

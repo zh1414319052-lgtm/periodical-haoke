@@ -50,6 +50,7 @@
     <string name="permissions_needed">Per a crear o recuperar còpies de seguretat, Periodical requereix permisos per a accedir a l\'emmagatzematge de fitxers.</string>
     <string name="permissions_needed_ok">D\'acord</string>
     <string name="event_periodstart">Ha començat el període</string>
+    <string name="event_periodstart_nocalc">El període ha començat (sense càlcul)</string>
     <string name="event_periodlength">L\'últim cicle va durar %s dies</string>
     <string name="event_ignored">S\'ha ignorat la durada del cicle</string>
     <string name="event_periodfirst">Primera entrada</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">ca/help.html</string>
     <string name="label_details_period">Període</string>
     <string name="label_details_yes">Sí</string>
+    <string name="label_details_yes_nocalc">Sí, sense càlcul</string>
+    <string name="label_details_nocalc_info">Nota: els períodes sense càlcul no s\'utilitzaran per als càlculs de mitjanes. Feu servir això si teniu un cicle llarg o curt inusual que s\'ha d\'ignorar per al càlcul.</string>
     <string name="label_details_no">No</string>
     <string name="label_details_intensity">Intensitat</string>
     <string name="label_details_intensity1">1</string>

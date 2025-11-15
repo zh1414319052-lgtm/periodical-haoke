@@ -50,6 +50,7 @@
     <string name="permissions_needed">Ehtiyat kopiyaların yaradılması üçün icazə tələb olunur.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Menstrual dövrün başlanması</string>
+    <string name="event_periodstart_nocalc">Dövr başladı (hesablama olmadan)</string>
     <string name="event_periodlength">Sonuncu dövrün müddəti %s gün</string>
     <string name="event_ignored">Dövrünün uzunluğunu nəzərə almamaq</string>
     <string name="event_periodfirst">Birinci qeyd</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">az/help.html</string>
     <string name="label_details_period">Menstrual dövr</string>
     <string name="label_details_yes">Bəli</string>
+    <string name="label_details_yes_nocalc">Bəli, hesablama olmadan</string>
+    <string name="label_details_nocalc_info">Qeyd: hesablanmayan dövrlər orta hesablamalar üçün istifadə edilməyəcək. Hesablama üçün nəzərə alınmamalı olan qeyri-adi uzun və ya qısa dövrəniz varsa bundan istifadə edin.</string>
     <string name="label_details_no">Xeyr</string>
     <string name="label_details_intensity">İntensivlik</string>
     <string name="label_details_intensity1">1</string>

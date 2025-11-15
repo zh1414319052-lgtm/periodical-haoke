@@ -50,6 +50,7 @@
     <string name="permissions_needed">Per poter creare o ripristinare i backup, Periodical necessita dei permessi per accedere all\'archiviazione dei file.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Il ciclo è iniziato</string>
+    <string name="event_periodstart_nocalc">Il periodo è iniziato (senza calcolo)</string>
     <string name="event_periodlength">L\'ultimo ciclo è stato di %s giorni</string>
     <string name="event_ignored">Durata del ciclo ignorata</string>
     <string name="event_periodfirst">Prima voce</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">it/help.html</string>
     <string name="label_details_period">Ciclo</string>
     <string name="label_details_yes">Sì</string>
+    <string name="label_details_yes_nocalc">Sì, senza calcolo</string>
+    <string name="label_details_nocalc_info">Nota: i periodi senza calcolo non saranno utilizzati per i calcoli medi. Usalo se hai un ciclo insolito lungo o corto che dovrebbe essere ignorato per il calcolo.</string>
     <string name="label_details_no">No</string>
     <string name="label_details_intensity">Intensità</string>
     <string name="label_details_intensity1">1</string>

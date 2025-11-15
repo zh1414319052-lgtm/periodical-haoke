@@ -50,6 +50,7 @@
     <string name="permissions_needed">Για να δημιουργήσετε ή να επαναφέρετε αρχεία, το Periodical χρειάζεται άδεια πρόσβασης στο σύστημα αποθήκευσης.</string>
     <string name="permissions_needed_ok">ΟΚ</string>
     <string name="event_periodstart">Η περίοδος έχει ξεκινήσει</string>
+    <string name="event_periodstart_nocalc">Η περίοδος ξεκίνησε (χωρίς υπολογισμό)</string>
     <string name="event_periodlength">Ο τελευταίος κύκλος είχε %s ημέρες</string>
     <string name="event_ignored">Η διάρκεια του κύκλου αγνοείται</string>
     <string name="event_periodfirst">Πρώτη καταχώρηση</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">el/help.html</string>
     <string name="label_details_period">Περίοδος</string>
     <string name="label_details_yes">Ναι</string>
+    <string name="label_details_yes_nocalc">Ναι, χωρίς υπολογισμό</string>
+    <string name="label_details_nocalc_info">Σημείωση: οι περίοδοι χωρίς υπολογισμό δεν χρησιμοποιούνται για τους μέσους υπολογισμούς. Χρησιμοποιήστε αυτό αν έχετε έναν ασυνήθιστο μακρύ ή βραχύ κύκλο που θα πρέπει να αγνοηθεί για τον υπολογισμό.</string>
     <string name="label_details_no">Όχι</string>
     <string name="label_details_intensity">Ένταση ροής</string>
     <string name="label_details_intensity1">1</string>

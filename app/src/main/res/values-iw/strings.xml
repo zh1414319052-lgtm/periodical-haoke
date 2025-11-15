@@ -50,6 +50,7 @@
     <string name="permissions_needed">כדי ליצור או לשחזר גיבויים, נדרשות ל־Periodical הרשאות לגשת לאחסון הקבצים.</string>
     <string name="permissions_needed_ok">אישור</string>
     <string name="event_periodstart">וסת החלה</string>
+    <string name="event_periodstart_nocalc">הווסת החלה (ללא חישוב)</string>
     <string name="event_periodlength">המחזור האחרון נמשך %s ימים</string>
     <string name="event_ignored">התעלמת מאורך המחזור</string>
     <string name="event_periodfirst">רשומה ראשונה</string>
@@ -139,7 +140,7 @@
     <string name="invalid_maximum_cycle_length">האורך המרבי למחזור חייב להיות 60 לפחות!</string>
     <string name="pref_direct_details">מעבר ישיר לפרטים</string>
     <string name="pref_show_cycle">הצגת יום במחזור</string>
-    <string name="pref_show_fertility">הצג פוריות</string>
+    <string name="pref_show_fertility">הצגת פוריות</string>
     <string name="previous_month">החודש הקודם</string>
     <string name="next_month">החודש הבא</string>
     <string name="label_cycle_count">מספר מחזורים</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">iw/help.html</string>
     <string name="label_details_period">וסת</string>
     <string name="label_details_yes">כן</string>
+    <string name="label_details_yes_nocalc">כן, בלי חישוב</string>
+    <string name="label_details_nocalc_info">הערה: מקרי וסת ללא חישוב לא ישמשו לחישובי ממוצע. השתמשי באפשרות הזאת אם יש לך מחזור ארוך או קצר יוצא דופן שיש להתעלם ממנו בחישוב.</string>
     <string name="label_details_no">לא</string>
     <string name="label_details_intensity">עוצמה</string>
     <string name="label_details_intensity1">1</string>

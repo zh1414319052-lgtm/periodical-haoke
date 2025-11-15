@@ -50,6 +50,7 @@
     <string name="permissions_needed">Vir die backups om te werk moet Periodical toestemming kry tot die file stoor area.</string>
     <string name="permissions_needed_ok">Goed</string>
     <string name="event_periodstart">Periode het begin</string>
+    <string name="event_periodstart_nocalc">Periode het begin (sonder berekening)</string>
     <string name="event_periodlength">Laaste sieklus was %s dae</string>
     <string name="event_ignored">Siklus lengte ge-ignoreer</string>
     <string name="event_periodfirst">Eerste inset</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">af/help.html</string>
     <string name="label_details_period">Periode</string>
     <string name="label_details_yes">Ja</string>
+    <string name="label_details_yes_nocalc">Ja, sonder berekening</string>
+    <string name="label_details_nocalc_info">Let wel: periodes sonder berekening sal nie vir gemiddelde berekeninge gebruik word nie. Gebruik dit as jy \'n ongewone lang of kort siklus het wat vir die berekening geïgnoreer moet word.</string>
     <string name="label_details_no">Nee</string>
     <string name="label_details_intensity">Intensiteit</string>
     <string name="label_details_intensity1">1</string>

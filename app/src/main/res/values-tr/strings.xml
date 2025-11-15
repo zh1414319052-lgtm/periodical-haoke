@@ -50,6 +50,7 @@
     <string name="permissions_needed">Yedekler oluşturmak ve geri yüklemek için Periodical, depolama erişimine gerek duymaktadır.</string>
     <string name="permissions_needed_ok">Tamam</string>
     <string name="event_periodstart">Âdet dönemi başladı</string>
+    <string name="event_periodstart_nocalc">Dönem başladı (hesaplama yapılmadan)</string>
     <string name="event_periodlength">Son döngü %s gündü</string>
     <string name="event_ignored">Döngü uzunluğu yok sayıldı</string>
     <string name="event_periodfirst">İlk giri</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">tr/help.html</string>
     <string name="label_details_period">Âdet Dönemi</string>
     <string name="label_details_yes">Evet</string>
+    <string name="label_details_yes_nocalc">Evet, hesaplama yapmadan</string>
+    <string name="label_details_nocalc_info">Not: Hesaplama yapılmayan dönemler ortalama hesaplamalarında kullanılmayacaktır. Hesaplamada göz ardı edilmesi gereken alışılmadık uzun veya kısa bir döngünüz varsa bunu kullanın.</string>
     <string name="label_details_no">Hayır</string>
     <string name="label_details_intensity">Yoğunluk</string>
     <string name="label_details_intensity1">1</string>

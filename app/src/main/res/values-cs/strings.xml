@@ -50,6 +50,7 @@
     <string name="permissions_needed">Chcete-li vytvořit nebo obnovit zálohy, Periodical potřebuje oprávnění pro přístup k ukládání souborů.</string>
     <string name="permissions_needed_ok">Ano</string>
     <string name="event_periodstart">Perioda začala</string>
+    <string name="event_periodstart_nocalc">Menstruace začala (bez výpočtu)</string>
     <string name="event_periodlength">Poslední cyklus měl %s dní</string>
     <string name="event_ignored">Délka cyklu se nezohledňuje</string>
     <string name="event_periodfirst">První položka</string>
@@ -139,7 +140,7 @@
     <string name="invalid_maximum_cycle_length">Maximální délka cyklu musí být nejméně 60!</string>
     <string name="pref_direct_details">Přejít přímo na podrobnosti</string>
     <string name="pref_show_cycle">Zobrazit den cyklu</string>
-    <string name="pref_show_fertility">Ukázat plodnost</string>
+    <string name="pref_show_fertility">Zobrazit plodnost</string>
     <string name="previous_month">Minulý měsíc</string>
     <string name="next_month">Další měsíc</string>
     <string name="label_cycle_count">Počet cyklů</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">cs/help.html</string>
     <string name="label_details_period">Doba</string>
     <string name="label_details_yes">Ano</string>
+    <string name="label_details_yes_nocalc">Ano, bez výpočtu</string>
+    <string name="label_details_nocalc_info">Poznámka: Menstruace bez výpočtu nebudou použity pro výpočty průměru. Použijte tuto možnost, pokud máte neobvykle dlouhý nebo krátký cyklus, který by měl být při výpočtu ignorován.</string>
     <string name="label_details_no">Ne</string>
     <string name="label_details_intensity">Intenzita</string>
     <string name="label_details_intensity1">1</string>

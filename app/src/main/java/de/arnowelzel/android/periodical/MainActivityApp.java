@@ -56,6 +56,7 @@ import java.util.Objects;
 
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
+import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
 
 /**
  * The main activity of the app
@@ -843,12 +844,12 @@ public class MainActivityApp extends AppCompatActivity
 
             final GregorianCalendar date = new GregorianCalendar(yearCurrent, monthCurrent - 1, day);
             int type = dbMain.getEntryType(date);
-            if (type != PERIOD_START && type != PERIOD_CONFIRMED) {
+            if (type != PERIOD_START && type != PERIOD_START_NOCALC && type != PERIOD_CONFIRMED) {
                 EditCalendarEntryDialogFragment.newInstance(EditCalendarEntryDialogFragment.TYPE_ADD, yearCurrent, monthCurrent, day).show(
                         getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG
                 );
             } else {
-                if (type == PERIOD_START) {
+                if (type == PERIOD_START || type == PERIOD_START_NOCALC) {
                     EditCalendarEntryDialogFragment.newInstance(EditCalendarEntryDialogFragment.TYPE_REMOVE_PERIOD, yearCurrent, monthCurrent, day).show(
                             getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG
                     );

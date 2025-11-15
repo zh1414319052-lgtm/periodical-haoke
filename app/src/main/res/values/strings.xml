@@ -50,6 +50,7 @@
     <string name="permissions_needed">To create or restore backups, Periodical needs permission to access file storage.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Period has started</string>
+    <string name="event_periodstart_nocalc">Period has started (without calculation)</string>
     <string name="event_periodlength">Last cycle had %s days</string>
     <string name="event_ignored">Cycle length ignored</string>
     <string name="event_periodfirst">First entry</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">en/help.html</string>
     <string name="label_details_period">Period</string>
     <string name="label_details_yes">Yes</string>
+    <string name="label_details_yes_nocalc">Yes, without calculation</string>
+    <string name="label_details_nocalc_info">Note: periods without calculation will not be used for average calculations. Use this if you have an unusual long or short cycle which should be ignored for the calculation.</string>
     <string name="label_details_no">No</string>
     <string name="label_details_intensity">Intensity</string>
     <string name="label_details_intensity1">1</string>

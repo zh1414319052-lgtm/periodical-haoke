@@ -50,6 +50,7 @@
     <string name="permissions_needed">バックアップの作成または復元には、Periodical はファイルストレージへのアクセス許可が必要です。</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">月経期の始まり</string>
+    <string name="event_periodstart_nocalc">期間が開始されました (計算なし)</string>
     <string name="event_periodlength">前回の月経期は %s 日でした</string>
     <string name="event_ignored">周期長を無視しました</string>
     <string name="event_periodfirst">最初の登録</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">ja/help.html</string>
     <string name="label_details_period">月経期</string>
     <string name="label_details_yes">はい</string>
+    <string name="label_details_yes_nocalc">はい、計算なしです</string>
+    <string name="label_details_nocalc_info">注: 計算がない期間は平均計算には使用されません。 計算で無視すべき異常な長周期または短周期がある場合は、これを使用します。</string>
     <string name="label_details_no">いいえ</string>
     <string name="label_details_intensity">強さ</string>
     <string name="label_details_intensity1">1</string>

@@ -50,6 +50,7 @@
     <string name="permissions_needed">Pour créer ou restaurer des sauvegardes, Periodical a besoin d\'une autorisation pour accéder au stockage des fichiers.</string>
     <string name="permissions_needed_ok">Oui</string>
     <string name="event_periodstart">Début des règles</string>
+    <string name="event_periodstart_nocalc">La période a commencé (sans calcul)</string>
     <string name="event_periodlength">Le dernier cycle avait %s jours</string>
     <string name="event_ignored">La durée du cycle est ignorée</string>
     <string name="event_periodfirst">Première entrée</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">fr/help.html</string>
     <string name="label_details_period">Règles</string>
     <string name="label_details_yes">Oui</string>
+    <string name="label_details_yes_nocalc">Oui, sans calcul</string>
+    <string name="label_details_nocalc_info">Remarque : les périodes sans calcul ne seront pas utilisées pour les calculs moyens. Utilisez ceci si vous avez un cycle long ou court inhabituel qui doit être ignoré pour le calcul.</string>
     <string name="label_details_no">Non</string>
     <string name="label_details_intensity">Intensité</string>
     <string name="label_details_intensity1">1</string>

@@ -50,6 +50,7 @@
     <string name="permissions_needed">Aby tworzyć lub przywracać zapasowe kopie danych, Periodical potrzebuje uprawnień do zarządzania plikami na urządzeniu.</string>
     <string name="permissions_needed_ok">OK</string>
     <string name="event_periodstart">Okres się rozpoczął</string>
+    <string name="event_periodstart_nocalc">Okres rozpoczął się (bez obliczeń)</string>
     <string name="event_periodlength">Ostatni cykl miał %s dni</string>
     <string name="event_ignored">Długośc cyklu ignorowana</string>
     <string name="event_periodfirst">Pierwszy wpis</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">pl/help.html</string>
     <string name="label_details_period">Okres</string>
     <string name="label_details_yes">Tak</string>
+    <string name="label_details_yes_nocalc">Tak, bez obliczeń</string>
+    <string name="label_details_nocalc_info">Note: periods without calculation will not be used for average calculations. Use this if you have an unusual long or short cycle which should be ignored for the calculation.</string>
     <string name="label_details_no">Nie</string>
     <string name="label_details_intensity">Intensywność</string>
     <string name="label_details_intensity1">1</string>

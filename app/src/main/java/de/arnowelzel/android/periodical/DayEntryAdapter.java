@@ -141,6 +141,11 @@ class DayEntryAdapter extends ArrayAdapter<PeriodicalDatabase.DayEntry> {
                         dateFormat.format(currentEntry.date.getTime()) + " — " +
                                 resources.getString(R.string.event_periodstart));
                 break;
+            case PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC:
+                view.setText(
+                        dateFormat.format(currentEntry.date.getTime()) + " — " +
+                                resources.getString(R.string.event_periodstart_nocalc));
+                break;
             case PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED:
                 view.setText(
                         dateFormat.format(currentEntry.date.getTime()) + " — " +

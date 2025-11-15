@@ -50,6 +50,7 @@
     <string name="permissions_needed">За да създава или възстановява резервни копия, Periodical се нуждае от разрешение за достъп до хранилището с файлове.</string>
     <string name="permissions_needed_ok">Добре</string>
     <string name="event_periodstart">Цикълът започна</string>
+    <string name="event_periodstart_nocalc">Периодът е започнал (без изчисление)</string>
     <string name="event_periodlength">Последният цикъл продължи %s дена</string>
     <string name="event_ignored">Продължителността на цикъла се игнорира</string>
     <string name="event_periodfirst">Първо въвеждане</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">bg/help.html</string>
     <string name="label_details_period">Цикъл</string>
     <string name="label_details_yes">Да</string>
+    <string name="label_details_yes_nocalc">Да, без изчисления</string>
+    <string name="label_details_nocalc_info">Забележка: периоди без изчисление няма да се използват за изчисления на средни стойности. Използвайте това, ако имате необичайно дълъг или къс цикъл, който трябва да се игнорира при изчислението.</string>
     <string name="label_details_no">Не</string>
     <string name="label_details_intensity">Интензивност</string>
     <string name="label_details_intensity1">1</string>

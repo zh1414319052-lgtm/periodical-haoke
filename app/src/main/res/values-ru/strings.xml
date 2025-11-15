@@ -50,6 +50,7 @@
     <string name="permissions_needed">Для создания или восстановления резервных копий, Periodical необходимо разрешение на доступ к хранилищу файлов.</string>
     <string name="permissions_needed_ok">ОК</string>
     <string name="event_periodstart">Начало менструации</string>
+    <string name="event_periodstart_nocalc">Период запущен (без расчета)</string>
     <string name="event_periodlength">Длительность последнего цикла %s дней</string>
     <string name="event_ignored">Длина цикла игнорируется</string>
     <string name="event_periodfirst">Первая запись</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">ru/help.html</string>
     <string name="label_details_period">Менструация</string>
     <string name="label_details_yes">Да</string>
+    <string name="label_details_yes_nocalc">Да, без расчета</string>
+    <string name="label_details_nocalc_info">Примечание: периоды без расчета не будут использоваться для расчета среднего значения. Используйте это, если у вас есть необычный длинный или короткий цикл, который должен быть проигнорирован для расчета.</string>
     <string name="label_details_no">Нет</string>
     <string name="label_details_intensity">Интенсивность</string>
     <string name="label_details_intensity1">1</string>

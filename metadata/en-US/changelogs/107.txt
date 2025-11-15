@@ -1,0 +1,71 @@
+<en-US>
+A cycle can start without change of the average calculation.
+</en-US>
+
+<az-AZ>
+Orta hesablama dəyişmədən bir dövr başlaya bilər.
+</az-AZ>
+
+<cs-CZ>
+Cyklus může začít beze změny ve výpočtu průměru.
+</cs-CZ>
+
+<de-DE>
+Ein Zyklus kann beginnen, ohne dass sich die Durchschnittsberechnung ändert.
+</de-DE>
+
+<es-ES>
+Un ciclo puede comenzar sin modificar el cálculo del promedio.
+</es-ES>
+
+<fr-FR>
+Un cycle peut démarrer sans modification du calcul de la moyenne.
+</fr-FR>
+
+<it-IT>
+Un ciclo può iniziare senza modificare il calcolo della media.
+</it-IT>
+
+<nl-NL>
+Een cyclus kan starten zonder dat de gemiddelde berekening verandert.
+</nl-NL>
+
+<ru-RU>
+Цикл может начаться без изменения расчета среднего значения.
+</ru-RU>
+
+<af>
+'n Siklus kan begin sonder verandering van die gemiddelde berekening.
+</af>
+
+<pt-BR>
+Um ciclo pode começar sem que se altere o cálculo da média.
+</pt-BR>
+
+<pl-PL>
+Cykl można rozpocząć bez zmiany obliczenia średniej.
+</pl-PL>
+
+<el-GR>
+Ένας κύκλος μπορεί να ξεκινήσει χωρίς αλλαγή στον υπολογισμό του μέσου όρου.
+</el-GR>
+
+<ja-JP>
+平均計算を変更せずにサイクルを開始できます。
+</ja-JP>
+
+<iw-IL>
+מחזור יכול להתחיל ללא שינוי בחישוב הממוצע.
+</iw-IL>
+
+<tr-TR>
+Ortalama hesaplamasında değişiklik yapılmadan bir çevrim başlatılabilir.
+</tr-TR>
+
+<uk>
+Цикл може розпочатися без зміни розрахунку середнього значення.
+</uk>
+
+<zh-CN>
+一个周期可以在平均值计算不变的情况下开始。
+</zh-CN>

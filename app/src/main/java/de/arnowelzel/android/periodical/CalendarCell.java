@@ -174,6 +174,10 @@ public class CalendarCell extends Button {
      */
     private final Bitmap bitmapPeriod;
     /**
+     * Bitmap for entries of type "period without calculation"
+     */
+    private final Bitmap bitmapPeriodNoCalc;
+    /**
      * Bitmap for entries of type "ovulation"
      */
     private final Bitmap bitmapOvulation;
@@ -277,6 +281,8 @@ public class CalendarCell extends Button {
         paintBitmap.setFilterBitmap(true);
         bitmapPeriod = BitmapFactory.decodeResource(getResources(),
                 R.drawable.ic_start);
+        bitmapPeriodNoCalc = BitmapFactory.decodeResource(getResources(),
+                R.drawable.ic_start_nocalc);
         bitmapOvulation = BitmapFactory.decodeResource(getResources(),
                 R.drawable.ic_ovulation);
         bitmapOvulationFuture = BitmapFactory.decodeResource(getResources(),
@@ -335,6 +341,7 @@ public class CalendarCell extends Button {
 
             switch (type) {
                 case DayEntry.PERIOD_START: // Start of period
+                case DayEntry.PERIOD_START_NOCALC: // Start of period without calculation
                 case DayEntry.PERIOD_CONFIRMED: // Confirmed period day
                     gradient = gradientPeriodConfirmed;
                     colorLabel = colorLabelPeriodConfirmed;
@@ -384,8 +391,13 @@ public class CalendarCell extends Button {
                     (int) rectCanvas.height() - (int) ((2 + overlaysize) * metrics.density),
                     (int) ((overlaysize + 2) * metrics.density),
                     (int) rectCanvas.height() - (int) (4 * metrics.density));
-            if (type == DayEntry.PERIOD_START) {
-                canvas.drawBitmap(bitmapPeriod, null, rectOverlay, paintBitmap);
+            switch (type) {
+                case DayEntry.PERIOD_START:
+                    canvas.drawBitmap(bitmapPeriod, null, rectOverlay, paintBitmap);
+                    break;
+                case DayEntry.PERIOD_START_NOCALC:
+                    canvas.drawBitmap(bitmapPeriodNoCalc, null, rectOverlay, paintBitmap);
+                    break;
             }
 
             // Draw ovulation indicator

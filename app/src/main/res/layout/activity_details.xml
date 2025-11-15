@@ -66,6 +66,13 @@
                 android:orientation="horizontal">
 
                 <RadioButton
+                    android:id="@+id/periodNo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_details_no"
+                    android:textSize="18sp" />
+
+                <RadioButton
                     android:id="@+id/periodYes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -73,12 +80,24 @@
                     android:textSize="18sp" />
 
                 <RadioButton
-                    android:id="@+id/periodNo"
+                    android:id="@+id/periodYesNoCalc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/label_details_no"
+                    android:text="@string/label_details_yes_nocalc"
                     android:textSize="18sp" />
             </RadioGroup>
+
+            <TextView
+                android:id="@+id/labelPeriodNoCalc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_details_nocalc_info"
+                android:textSize="18sp"
+                android:labelFor="@+id/periodIntensity"/>
 
             <!-- Period intensity -->
 

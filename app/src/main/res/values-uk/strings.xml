@@ -50,6 +50,7 @@
     <string name="permissions_needed">Щоб створити або відновити резервні копії, Periodical потребує дозволу на доступ до сховища файлів.</string>
     <string name="permissions_needed_ok">ОК</string>
     <string name="event_periodstart">Період розпочався</string>
+    <string name="event_periodstart_nocalc">Період почався (без розрахунку)</string>
     <string name="event_periodlength">Останній цикл мав %s днів</string>
     <string name="event_ignored">Тривалість циклу ігнорується</string>
     <string name="event_periodfirst">Перший запис</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">uk/help.html</string>
     <string name="label_details_period">Період</string>
     <string name="label_details_yes">Так</string>
+    <string name="label_details_yes_nocalc">Так, без розрахунку</string>
+    <string name="label_details_nocalc_info">Примітка: періоди без обчислень не будуть використовуватися для середніх обчислень. Використовуйте це, якщо ви маєте незвичний довгий або короткий цикл, який слід ігнорувати для обчислення.</string>
     <string name="label_details_no">Ніт</string>
     <string name="label_details_intensity">Інтенсивність</string>
     <string name="label_details_intensity1">1</string>

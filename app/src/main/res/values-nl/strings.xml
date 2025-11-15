@@ -50,6 +50,7 @@
     <string name="permissions_needed">Voor back-up en het terug zetten van gegevens moet Periodical toestemming hebben het bestandsopslag te gebruiken.</string>
     <string name="permissions_needed_ok">Oké</string>
     <string name="event_periodstart">Menstruatiecyclus is begonnen</string>
+    <string name="event_periodstart_nocalc">Menstruatie is begonnen (zonder berekening)</string>
     <string name="event_periodlength">Laatste cyclus duurde %s dagen</string>
     <string name="event_ignored">Cycluslengte wordt genegeerd</string>
     <string name="event_periodfirst">Eerste item</string>
@@ -157,6 +158,8 @@
     <string name="asset_help">nl/help.html</string>
     <string name="label_details_period">Menstruatie</string>
     <string name="label_details_yes">Ja</string>
+    <string name="label_details_yes_nocalc">Ja, zonder berekening</string>
+    <string name="label_details_nocalc_info">Let op: periodes zonder berekening worden niet gebruikt voor de berekening van het gemiddelde. Gebruik deze optie als u een ongewoon lange of korte cyclus hebt die niet meegerekend mag worden.</string>
     <string name="label_details_no">Nee</string>
     <string name="label_details_intensity">Intensiteit</string>
     <string name="label_details_intensity1">1</string>
