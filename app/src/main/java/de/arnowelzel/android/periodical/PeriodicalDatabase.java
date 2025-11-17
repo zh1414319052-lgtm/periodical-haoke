@@ -572,7 +572,7 @@ class PeriodicalDatabase {
             if (null == day) {
                 break;
             }
-            if (day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_START_NOCALC || day.type == DayEntry.PERIOD_CONFIRMED) {
+            if (day.type == DayEntry.EMPTY || day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_START_NOCALC || day.type == DayEntry.PERIOD_CONFIRMED) {
                 if (day.notes.isEmpty() && day.symptoms.isEmpty()) {
                     statement = format(
                             Locale.ENGLISH,

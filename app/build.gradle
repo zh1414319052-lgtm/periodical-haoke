@@ -6,8 +6,8 @@ android {
         compileSdkVersion 36
         minSdkVersion 21
         targetSdkVersion 36
-        versionCode 107
-        versionName "1.94"
+        versionCode 108
+        versionName "1.95"
         buildConfigField "String", "VERSION_YEAR", "\"2025\""
         // Required when setting minSdkVersion to 20 or lower
         multiDexEnabled true
