@@ -24,6 +24,7 @@ import android.app.backup.BackupManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -49,10 +50,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ViewFlipper;
 
+import java.text.SimpleDateFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.Objects;
+
+import org.woheller69.freeDroidWarn.FreeDroidWarn;
 
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
@@ -142,6 +146,9 @@ public class MainActivityApp extends AppCompatActivity
         super.onCreate(savedInstanceState);
         final Context context = getApplicationContext();
         assert context != null;
+
+        // Add FreeDroidWarn
+        FreeDroidWarn.showWarningOnUpgrade(this, BuildConfig.VERSION_CODE);
 
         // Get current locale
         PreferenceUtils preferenceUtils = new PreferenceUtils(this);
@@ -497,8 +504,14 @@ public class MainActivityApp extends AppCompatActivity
 
         // Output current year/month
         TextView displayDate = findViewById(R.id.displaydate);
-        DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("LLLL yyyy");
-        String formatted = dateFormat.format(cal.toZonedDateTime());
+        String formatted = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("LLLL yyyy");
+            formatted = dateFormat.format(cal.toZonedDateTime());
+        } else {
+            @SuppressLint("SimpleDateFormat") SimpleDateFormat dateFormat = new SimpleDateFormat("MMMM yyyy");
+            formatted = dateFormat.format(cal.getTime());
+        }
         displayDate.setText(String.format("%s", formatted));
         displayDate.setContentDescription(String.format("%s", formatted));
 
