@@ -3,7 +3,26 @@ A calendar to track your menstruation and calculate possible fertile days
 
 Copyright (C) 2012-2026 Arno Welzel
 
-Translation:
+WARNING: It is not recommended to use this calendar to avoid pregnancy!
+There are more accurate methods, like measuring the basal body temperature. 
+
+Source:
+https://codeberg.org/askaaron/periodical
+
+Download latest version at Google Play:  
+https://play.google.com/store/apps/details?id=de.arnowelzel.android.periodical
+
+Download latest version at F-Droid:  
+https://f-droid.org/repository/browse/?fdid=de.arnowelzel.android.periodical
+
+Download latest version as APK:  
+http://arnowelzel.de/download/Periodical.apk
+
+## My position on using AI in my free software projects
+
+AI-generated contributions will never be knowingly accepted. If and where unknowingly accepted, help in pointing out and eliminating the slop portions is generally welcome.
+
+## Translation
 
 Albert Kannemeyer, Sébastien Gravier, Primokorn, Valerio Bozzolan, Ingrid Spangler,
 Wjatscheslaw Stoljarski, Pander, Laura Arjona Reina, Naofumi Fukue, Tomasz Terka,
@@ -12,6 +31,7 @@ Rza Sharifi, Mevlüt Erdem Güven
 
 If you want to help with the translation, you can join the [project on Crowdin](https://crowdin.com/project/periodical/).
 
+## License
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -29,22 +49,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 "Periodical" is a menstruation calendar with calculation of the fertile days
 according to Knaus-Ogino originally developed by Arno Welzel.
 
-WARNING: It is not recommended to use this calendar to avoid pregnancy!
-There are more accurate methods, like measuring the basal body temperature. 
-
-Source:
-https://codeberg.org/askaaron/periodical
-
-Download latest version at Google Play:  
-https://play.google.com/store/apps/details?id=de.arnowelzel.android.periodical
-
-Download latest version at F-Droid:  
-https://f-droid.org/repository/browse/?fdid=de.arnowelzel.android.periodical
-
-Download latest version as APK:  
-http://arnowelzel.de/download/Periodical.apk
-
-**Tools to used to build this project:**
+## Tools to used to build this project
 
 Android Studio  
 http://developer.android.com/tools/studio/index.html
