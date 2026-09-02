@@ -56,8 +56,6 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.Objects;
 
-import org.woheller69.freeDroidWarn.FreeDroidWarn;
-
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
@@ -146,9 +144,6 @@ public class MainActivityApp extends AppCompatActivity
         super.onCreate(savedInstanceState);
         final Context context = getApplicationContext();
         assert context != null;
-
-        // Add FreeDroidWarn
-        FreeDroidWarn.showWarningOnUpgrade(this, BuildConfig.VERSION_CODE);
 
         // Get current locale
         PreferenceUtils preferenceUtils = new PreferenceUtils(this);
