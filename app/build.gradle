@@ -6,8 +6,8 @@ android {
         compileSdkVersion 36
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 109
-        versionName "1.96"
+        versionCode 110
+        versionName "1.97"
         buildConfigField "String", "VERSION_YEAR", "\"2026\""
     }
     buildTypes {
