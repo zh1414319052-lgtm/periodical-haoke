@@ -18,3 +18,12 @@
 
 -keepclassmembers class **.R$* {public static <fields>;}
 -keep class **.R$*
+
+# Preserve Android XML android:onClick handler and Haoke signed client updater verification markers
+-keepclassmembers class * extends android.app.Activity {
+    public void handleCalendarButton(android.view.View);
+}
+-keep class de.arnowelzel.android.periodical.HaokeUpdateClient { *; }
+-keep class de.arnowelzel.android.periodical.HaokeUpdateClient$* { *; }
+-keep class de.arnowelzel.android.periodical.HaokeUpdateManager { *; }
+-keep class de.arnowelzel.android.periodical.Ed25519Verifier { *; }

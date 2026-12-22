@@ -1,6 +1,7 @@
 /*
- * Periodical "details" activity
+ * Periodical "details" activity with BBT, cervical mucus, pinned & custom tags
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,80 +19,109 @@
 
 package de.arnowelzel.android.periodical;
 
-import android.annotation.SuppressLint;
 import android.app.backup.BackupManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.CheckBox;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.MultiAutoCompleteTextView;
 import android.widget.RadioButton;
+import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatCheckBox;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 
-import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
 
 /**
- * Activity to handle the "Help" command
+ * Activity to view and edit details for a specific calendar day, including period status,
+ * flow intensity, BBT, cervical mucus, notes, built-in tags, pinned tags, and custom tags.
  */
-public class DetailsActivity extends AppCompatActivity implements View.OnClickListener, TextWatcher {
+public class DetailsActivity extends BaseLocaleActivity implements View.OnClickListener {
+    private static final long SAVE_DEBOUNCE_MS = 300L;
+
     private PeriodicalDatabase dbMain;
     private PeriodicalDatabase.DayEntry entry;
     private RadioButton buttonPeriodIntensity1;
     private RadioButton buttonPeriodIntensity2;
     private RadioButton buttonPeriodIntensity3;
     private RadioButton buttonPeriodIntensity4;
+    private MultiAutoCompleteTextView editNotes;
+    private EditText editBbt;
+    private Spinner spinnerMucus;
 
-    /**
-     * Called when the activity starts
-     */
+    private TextView labelPinned;
+    private LinearLayout groupPinned;
+    private LinearLayout groupCustom;
+    private LinearLayout groupEvents;
+    private LinearLayout groupMood;
+    private LinearLayout groupSymptoms;
+
+    private List<CustomSymptomManager.CustomTag> customTags = new ArrayList<>();
+    private Set<Integer> pinnedIds;
+    private final Map<Integer, List<AppCompatCheckBox>> checkboxesById = new HashMap<>();
+
+    private boolean spinnerInitialized = false;
+    private final Handler saveHandler = new Handler(Looper.getMainLooper());
+    private boolean pendingTextSave = false;
+    private final Runnable saveTextRunnable = this::flushPendingTextSave;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        final Context context = getApplicationContext();
-        assert context != null;
         super.onCreate(savedInstanceState);
+        final Context appContext = getApplicationContext();
+        assert appContext != null;
 
-        // Set up view
         setContentView(R.layout.activity_details);
 
-        // Set up main toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(R.string.details_title);
 
-        // Get details
+        applySystemBarInsets(findViewById(R.id.root_details), toolbar, findViewById(R.id.detailsview));
+
         Intent intent = getIntent();
         int year = intent.getIntExtra("year", 1970);
         int month = intent.getIntExtra("month", 1);
         int day = intent.getIntExtra("day", 1);
 
-        dbMain = new PeriodicalDatabase(context);
+        dbMain = new PeriodicalDatabase(appContext);
         dbMain.loadCalculatedData();
         entry = dbMain.getEntryWithDetails(year, month, day);
+        customTags = dbMain.getCustomTags();
+        pinnedIds = dbMain.getPinnedSymptomIds();
 
-        // Set header using the entry date
-        DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.LONG);
-        ((TextView) findViewById(R.id.labelDetailsHeader)).setText(
-                String.format("%s", dateFormat.format(entry.date.getTime())));
+        TextView header = findViewById(R.id.labelDetailsHeader);
+        header.setText(AppLocaleManager.formatDateLong(this, entry.date.getTime()));
 
-        // Set period status
         RadioButton buttonPeriodYes = findViewById(R.id.periodYes);
         RadioButton buttonPeriodYesNoCalc = findViewById(R.id.periodYesNoCalc);
         RadioButton buttonPeriodNo = findViewById(R.id.periodNo);
@@ -109,7 +139,6 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
                 break;
             default:
                 buttonPeriodNo.setChecked(true);
-                // Default intensity for new period days
                 entry.intensity = 2;
                 break;
         }
@@ -118,7 +147,6 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
         buttonPeriodYes.setOnClickListener(this);
         buttonPeriodYesNoCalc.setOnClickListener(this);
 
-        // Set period intensity
         buttonPeriodIntensity1 = findViewById(R.id.periodIntensity1);
         buttonPeriodIntensity2 = findViewById(R.id.periodIntensity2);
         buttonPeriodIntensity3 = findViewById(R.id.periodIntensity3);
@@ -137,200 +165,435 @@ public class DetailsActivity extends AppCompatActivity implements View.OnClickLi
             case 4:
                 buttonPeriodIntensity4.setChecked(true);
                 break;
+            default:
+                buttonPeriodIntensity2.setChecked(true);
+                entry.intensity = 2;
+                break;
         }
 
-        buttonPeriodIntensity1.setEnabled(intensityEnabled);
-        buttonPeriodIntensity2.setEnabled(intensityEnabled);
-        buttonPeriodIntensity3.setEnabled(intensityEnabled);
-        buttonPeriodIntensity4.setEnabled(intensityEnabled);
+        setIntensityButtonsEnabled(intensityEnabled);
         buttonPeriodIntensity1.setOnClickListener(this);
         buttonPeriodIntensity2.setOnClickListener(this);
         buttonPeriodIntensity3.setOnClickListener(this);
         buttonPeriodIntensity4.setOnClickListener(this);
 
-        // Transfer notes
-        MultiAutoCompleteTextView editNotes = findViewById(R.id.editNotes);
-        editNotes.setText(entry.notes);
-        editNotes.addTextChangedListener(this);
+        // Basal Body Temperature input (existing eventtemp column)
+        editBbt = findViewById(R.id.editBbt);
+        if (entry.bbt > 0.0) {
+            editBbt.setText(String.format(Locale.ENGLISH, "%.2f", entry.bbt));
+        }
+        editBbt.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
-        // Build list of events and symptoms
-        LinearLayout groupEvents = findViewById(R.id.groupEvents);
-        LinearLayout groupMood = findViewById(R.id.groupMood);
-        LinearLayout groupSymptoms = findViewById(R.id.groupSymptoms);
-        String packageName = getPackageName();
-        Resources resources = getResources();
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        int marginLeft = (int) (12 * Resources.getSystem().getDisplayMetrics().density);
-        int marginRight = (int) (12 * Resources.getSystem().getDisplayMetrics().density);
-        layoutParams.setMargins(marginLeft, 0, marginRight, 0);
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
 
-        // Elements 0-1 are events, 2-6 moods, 7-22 are symptoms
-        int[] eventIds = {
-                1,  // Intercourse
-                18, // Contraceptive pill
-                20, // Tired
-                21, // Energized
-                22, // Sad
-                14, // Grumpiness
-                23, // Edgy
-                19, // Spotting
-                9,  // Intense bleeding
-                2,  // Cramps
-                17, // Headache/migraine
-                3,  // Back pain
-                4,  // Middle pain left
-                5,  // Middle pain right
-                6,  // Breast pain/dragging pain
-                7,  // Thrush/candida
-                8,  // Discharge
-                10, // Temperature fluctuations
-                11, // Pimples
-                12, // Bloating
-                13, // Fainting
-                15, // Nausea
-                16, // Cravings
-        };
-        int num = 0;
-        for (int eventId : eventIds) {
-            String resName = String.format(Locale.ENGLISH, "label_details_ev%d", eventId);
-            @SuppressLint("DiscouragedApi") int resId = resources.getIdentifier(resName, "string", packageName);
-            if (resId != 0) {
-                AppCompatCheckBox option = new AppCompatCheckBox(this);
-                option.setLayoutParams(layoutParams);
-                option.setTextSize(18);
-                option.setText(resId);
-                option.setId(resId);
-                if (entry.symptoms.contains(eventId)) option.setChecked(true);
-                option.setOnClickListener(this);
-                if (num < 2) {
-                    groupEvents.addView(option);
-                } else if(num < 7) {
-                    groupMood.addView(option);
-                } else {
-                    groupSymptoms.addView(option);
+            @Override
+            public void afterTextChanged(Editable s) {
+                scheduleTextSave();
+            }
+        });
+        editBbt.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                validateAndApplyBbt(true);
+            }
+        });
+
+        // Cervical Mucus selector (existing eventcvx column)
+        spinnerMucus = findViewById(R.id.spinnerMucus);
+        String[] mucusOptions = getResources().getStringArray(R.array.list_cervical_mucus);
+        ArrayAdapter<String> mucusAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, mucusOptions);
+        mucusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerMucus.setAdapter(mucusAdapter);
+        int initialMucus = (entry.cervicalMucus >= 0 && entry.cervicalMucus < mucusOptions.length)
+                ? entry.cervicalMucus : 0;
+        spinnerMucus.setSelection(initialMucus, false);
+        spinnerMucus.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (!spinnerInitialized) {
+                    spinnerInitialized = true;
+                    return;
+                }
+                if (entry.cervicalMucus != position) {
+                    entry.cervicalMucus = position;
+                    saveEntryDetailsOnly();
                 }
             }
-            num++;
-        }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        // Mark initialized after layout pass if selection callback didn't fire synchronously
+        spinnerMucus.post(() -> spinnerInitialized = true);
+
+        // Notes input
+        editNotes = findViewById(R.id.editNotes);
+        editNotes.setText(entry.notes);
+        editNotes.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                entry.notes = editable != null ? editable.toString() : "";
+                scheduleTextSave();
+            }
+        });
+
+        labelPinned = findViewById(R.id.labelPinned);
+        groupPinned = findViewById(R.id.groupPinned);
+        groupCustom = findViewById(R.id.groupCustom);
+        groupEvents = findViewById(R.id.groupEvents);
+        groupMood = findViewById(R.id.groupMood);
+        groupSymptoms = findViewById(R.id.groupSymptoms);
+
+        Button btnAddCustom = findViewById(R.id.buttonAddCustomTag);
+        btnAddCustom.setOnClickListener(v -> showAddCustomTagDialog());
+
+        rebuildAllTagGroups();
     }
 
-    /**
-     * Handler for ICS "home" button
-     */
+    private void rebuildAllTagGroups() {
+        checkboxesById.clear();
+        groupPinned.removeAllViews();
+        groupCustom.removeAllViews();
+        groupEvents.removeAllViews();
+        groupMood.removeAllViews();
+        groupSymptoms.removeAllViews();
+
+        Map<Integer, String> idToName = new HashMap<>();
+        for (SymptomCatalog.Item item : SymptomCatalog.ITEMS) {
+            String label = getString(item.labelRes);
+            idToName.put(item.id, label);
+            AppCompatCheckBox cb = createTagCheckbox(item.id, label, false);
+            if (item.category == SymptomCatalog.CATEGORY_EVENT) {
+                groupEvents.addView(cb);
+            } else if (item.category == SymptomCatalog.CATEGORY_MOOD) {
+                groupMood.addView(cb);
+            } else {
+                groupSymptoms.addView(cb);
+            }
+        }
+
+        for (CustomSymptomManager.CustomTag tag : customTags) {
+            idToName.put(tag.id, tag.name);
+            AppCompatCheckBox cb = createTagCheckbox(tag.id, tag.name, true);
+            groupCustom.addView(cb);
+        }
+
+        // Populate pinned quick section
+        int pinnedCount = 0;
+        for (Integer pinnedId : pinnedIds) {
+            String name = idToName.get(pinnedId);
+            if (name == null) continue;
+            boolean isCustom = pinnedId >= CustomSymptomManager.FIRST_CUSTOM_ID;
+            AppCompatCheckBox cb = createTagCheckbox(pinnedId, "★ " + name, isCustom);
+            groupPinned.addView(cb);
+            pinnedCount++;
+        }
+
+        int pinnedVis = pinnedCount > 0 ? View.VISIBLE : View.GONE;
+        labelPinned.setVisibility(pinnedVis);
+        groupPinned.setVisibility(pinnedVis);
+    }
+
+    private AppCompatCheckBox createTagCheckbox(int tagId, String label, boolean isCustom) {
+        float density = getResources().getDisplayMetrics().density;
+        int marginHoriz = (int) (12 * density);
+        int minHeight = (int) (44 * density);
+        int textColor = ContextCompat.getColor(this, R.color.colorTextPrimary);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(marginHoriz, 0, marginHoriz, 0);
+
+        AppCompatCheckBox cb = new AppCompatCheckBox(this);
+        cb.setLayoutParams(lp);
+        cb.setMinHeight(minHeight);
+        cb.setTextSize(16);
+        cb.setTextColor(textColor);
+        cb.setText(label);
+        cb.setChecked(entry.symptoms.contains(tagId));
+
+        cb.setOnClickListener(v -> {
+            boolean checked = cb.isChecked();
+            if (checked) {
+                if (!entry.symptoms.contains(tagId)) {
+                    entry.symptoms.add(tagId);
+                }
+            } else {
+                entry.symptoms.remove(Integer.valueOf(tagId));
+            }
+            // Keep duplicate checkbox (pinned + original category) in sync
+            List<AppCompatCheckBox> linked = checkboxesById.get(tagId);
+            if (linked != null) {
+                for (AppCompatCheckBox other : linked) {
+                    if (other != cb) {
+                        other.setChecked(checked);
+                    }
+                }
+            }
+            saveEntryDetailsOnly();
+        });
+
+        cb.setOnLongClickListener(v -> {
+            if (isCustom) {
+                showCustomTagActionsDialog(tagId);
+            } else {
+                togglePinTag(tagId);
+            }
+            return true;
+        });
+
+        List<AppCompatCheckBox> group = checkboxesById.get(tagId);
+        if (group == null) {
+            group = new ArrayList<>();
+            checkboxesById.put(tagId, group);
+        }
+        group.add(cb);
+        return cb;
+    }
+
+    private void togglePinTag(int tagId) {
+        boolean nowPinned;
+        if (pinnedIds.contains(tagId)) {
+            pinnedIds.remove(tagId);
+            nowPinned = false;
+        } else {
+            pinnedIds.add(tagId);
+            nowPinned = true;
+        }
+        if (dbMain != null) {
+            dbMain.savePinnedSymptomIds(pinnedIds);
+        }
+        Toast.makeText(this,
+                nowPinned ? R.string.toast_symptom_pinned : R.string.toast_symptom_unpinned,
+                Toast.LENGTH_SHORT).show();
+        rebuildAllTagGroups();
+    }
+
+    private void showAddCustomTagDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setHint(R.string.dialog_add_custom_tag_hint);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout container = new LinearLayout(this);
+        container.setPadding(pad, pad / 2, pad, 0);
+        container.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_add_custom_tag_title)
+                .setView(container)
+                .setPositiveButton(R.string.backup_ok, (dialog, which) -> {
+                    String name = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (name.isEmpty()) {
+                        Toast.makeText(this, R.string.custom_tag_empty_error, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    for (CustomSymptomManager.CustomTag existing : customTags) {
+                        if (existing.name.equalsIgnoreCase(name)) {
+                            Toast.makeText(this, R.string.custom_tag_duplicate_error, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                    }
+                    int nextId = CustomSymptomManager.allocateNextCustomId(customTags);
+                    customTags.add(new CustomSymptomManager.CustomTag(nextId, name));
+                    if (dbMain != null) {
+                        dbMain.saveCustomTags(customTags);
+                    }
+                    Toast.makeText(this, R.string.custom_tag_added, Toast.LENGTH_SHORT).show();
+                    rebuildAllTagGroups();
+                })
+                .setNegativeButton(R.string.backup_cancel, null)
+                .show();
+    }
+
+    private void showCustomTagActionsDialog(int tagId) {
+        CustomSymptomManager.CustomTag found = null;
+        for (CustomSymptomManager.CustomTag t : customTags) {
+            if (t.id == tagId) {
+                found = t;
+                break;
+            }
+        }
+        if (found == null) return;
+        final CustomSymptomManager.CustomTag target = found;
+        boolean currentlyPinned = pinnedIds.contains(tagId);
+        String pinAction = getString(currentlyPinned
+                ? R.string.toast_symptom_unpinned
+                : R.string.toast_symptom_pinned);
+        String deleteAction = getString(R.string.dialog_delete_custom_tag_title);
+
+        new AlertDialog.Builder(this)
+                .setTitle(target.name)
+                .setItems(new CharSequence[]{pinAction, deleteAction}, (dialog, which) -> {
+                    if (which == 0) {
+                        togglePinTag(tagId);
+                    } else if (which == 1) {
+                        confirmDeleteCustomTag(target);
+                    }
+                })
+                .show();
+    }
+
+    private void confirmDeleteCustomTag(CustomSymptomManager.CustomTag target) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_delete_custom_tag_title)
+                .setMessage(getString(R.string.dialog_delete_custom_tag_message, target.name))
+                .setPositiveButton(R.string.backup_ok, (dialog, which) -> {
+                    customTags.remove(target);
+                    pinnedIds.remove(target.id);
+                    entry.symptoms.remove(Integer.valueOf(target.id));
+                    if (dbMain != null) {
+                        dbMain.saveCustomTags(customTags);
+                        dbMain.savePinnedSymptomIds(pinnedIds);
+                        dbMain.addEntryDetails(entry);
+                    }
+                    Toast.makeText(this, R.string.custom_tag_deleted, Toast.LENGTH_SHORT).show();
+                    rebuildAllTagGroups();
+                })
+                .setNegativeButton(R.string.backup_cancel, null)
+                .show();
+    }
+
+    private void setIntensityButtonsEnabled(boolean enabled) {
+        buttonPeriodIntensity1.setEnabled(enabled);
+        buttonPeriodIntensity2.setEnabled(enabled);
+        buttonPeriodIntensity3.setEnabled(enabled);
+        buttonPeriodIntensity4.setEnabled(enabled);
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {// Home icon in action bar clicked, then close activity
+        if (item.getItemId() == android.R.id.home) {
+            flushPendingTextSave();
             Intent intent = getIntent();
             setResult(RESULT_OK, intent);
             finish();
             return true;
         }
-        return true;
+        return super.onOptionsItemSelected(item);
     }
 
-    /**
-     * Listener for clicks on the radio buttons and checkboxes
-     */
-    @SuppressLint("DiscouragedApi")
+    @Override
     public void onClick(View v) {
         int id = v.getId();
         if (id == R.id.periodYes) {
-            entry.type = PeriodicalDatabase.DayEntry.PERIOD_START;
+            flushPendingTextSave();
+            entry.type = PERIOD_START;
             dbMain.addPeriod(entry.date, entry.type);
-            databaseChanged();
-            buttonPeriodIntensity1.setEnabled(true);
-            buttonPeriodIntensity2.setEnabled(true);
-            buttonPeriodIntensity3.setEnabled(true);
-            buttonPeriodIntensity4.setEnabled(true);
+            dbMain.addEntryDetails(entry);
+            notifyPeriodStructureChanged();
+            setIntensityButtonsEnabled(true);
         } else if (id == R.id.periodYesNoCalc) {
-            entry.type = PeriodicalDatabase.DayEntry.PERIOD_START_NOCALC;
+            flushPendingTextSave();
+            entry.type = PERIOD_START_NOCALC;
             dbMain.addPeriod(entry.date, entry.type);
-            databaseChanged();
-            buttonPeriodIntensity1.setEnabled(true);
-            buttonPeriodIntensity2.setEnabled(true);
-            buttonPeriodIntensity3.setEnabled(true);
-            buttonPeriodIntensity4.setEnabled(true);
+            dbMain.addEntryDetails(entry);
+            notifyPeriodStructureChanged();
+            setIntensityButtonsEnabled(true);
         } else if (id == R.id.periodNo) {
+            flushPendingTextSave();
             entry.type = PeriodicalDatabase.DayEntry.EMPTY;
             dbMain.removePeriod(entry.date);
-            databaseChanged();
-            buttonPeriodIntensity1.setEnabled(false);
-            buttonPeriodIntensity2.setEnabled(false);
-            buttonPeriodIntensity3.setEnabled(false);
-            buttonPeriodIntensity4.setEnabled(false);
+            notifyPeriodStructureChanged();
+            setIntensityButtonsEnabled(false);
         } else if (id == R.id.periodIntensity1) {
             entry.intensity = 1;
-            dbMain.addEntryDetails(entry);
-            databaseChanged();
+            saveEntryDetailsOnly();
         } else if (id == R.id.periodIntensity2) {
             entry.intensity = 2;
-            dbMain.addEntryDetails(entry);
-            databaseChanged();
+            saveEntryDetailsOnly();
         } else if (id == R.id.periodIntensity3) {
             entry.intensity = 3;
-            dbMain.addEntryDetails(entry);
-            databaseChanged();
+            saveEntryDetailsOnly();
         } else if (id == R.id.periodIntensity4) {
             entry.intensity = 4;
-            dbMain.addEntryDetails(entry);
-            databaseChanged();
-        } else {
-            String packageName = getPackageName();
-            int resId;
-            entry.symptoms.clear();
-            int num = 1;
-            while (num < 24) {
-                String resName = String.format(Locale.ENGLISH, "label_details_ev%d", num);
-                resId = getResources().getIdentifier(resName, "string", packageName);
-                if (resId != 0) {
-                    CheckBox option = findViewById(resId);
-                    if (option.isChecked()) entry.symptoms.add(num);
-                }
-                num++;
-            }
-            dbMain.addEntryDetails(entry);
-            databaseChanged();
+            saveEntryDetailsOnly();
         }
     }
 
-    /**
-     * Handler for text changes in edit fields
-     */
-    @Override
-    public void beforeTextChanged(CharSequence s, int start, int before, int count) {
+    private void scheduleTextSave() {
+        pendingTextSave = true;
+        saveHandler.removeCallbacks(saveTextRunnable);
+        saveHandler.postDelayed(saveTextRunnable, SAVE_DEBOUNCE_MS);
+    }
+
+    private void validateAndApplyBbt(boolean showToastOnInvalid) {
+        if (editBbt == null) return;
+        String raw = editBbt.getText() != null ? editBbt.getText().toString().trim() : "";
+        if (raw.isEmpty()) {
+            entry.bbt = 0.0;
+            return;
+        }
+        try {
+            double val = Double.parseDouble(raw.replace(',', '.'));
+            if (PeriodicalDatabase.isValidBbt(val)) {
+                entry.bbt = Math.round(val * 100.0) / 100.0;
+            } else if (showToastOnInvalid) {
+                Toast.makeText(this, R.string.invalid_bbt_value, Toast.LENGTH_SHORT).show();
+            }
+        } catch (NumberFormatException e) {
+            if (showToastOnInvalid) {
+                Toast.makeText(this, R.string.invalid_bbt_value, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void flushPendingTextSave() {
+        saveHandler.removeCallbacks(saveTextRunnable);
+        if (pendingTextSave && dbMain != null) {
+            pendingTextSave = false;
+            if (editNotes != null && editNotes.getText() != null) {
+                entry.notes = editNotes.getText().toString();
+            }
+            validateAndApplyBbt(false);
+            saveEntryDetailsOnly();
+        }
+    }
+
+    private void saveEntryDetailsOnly() {
+        if (dbMain != null) {
+            dbMain.addEntryDetails(entry);
+            new BackupManager(this).dataChanged();
+        }
+    }
+
+    private void notifyPeriodStructureChanged() {
+        if (dbMain != null) {
+            dbMain.loadCalculatedData();
+            new BackupManager(this).dataChanged();
+            ReminderScheduler.rescheduleAll(this);
+            PeriodicalWidgetProvider.requestUpdate(this);
+        }
     }
 
     @Override
-    public void onTextChanged(CharSequence s, int start, int before, int count) {
+    protected void onPause() {
+        flushPendingTextSave();
+        super.onPause();
     }
 
-    @Override
-    public void afterTextChanged(Editable editable) {
-        entry.notes = ((MultiAutoCompleteTextView) findViewById(R.id.editNotes)).getText().toString();
-        dbMain.addEntryDetails(entry);
-        databaseChanged();
-    }
-
-    /**
-     * Called when the activity is destroyed
-     */
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-
-        if (dbMain != null)
+        flushPendingTextSave();
+        if (dbMain != null) {
             dbMain.close();
-    }
-
-    /**
-     * Helper to handle changes in the database
-     */
-    private void databaseChanged() {
-        dbMain.loadCalculatedData();
-
-        BackupManager bm = new BackupManager(this);
-        bm.dataChanged();
+            dbMain = null;
+        }
+        super.onDestroy();
     }
 }

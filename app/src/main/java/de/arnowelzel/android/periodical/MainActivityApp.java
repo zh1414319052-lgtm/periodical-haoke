@@ -1,6 +1,7 @@
 /*
  * Periodical main activity
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,40 +22,37 @@ package de.arnowelzel.android.periodical;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.backup.BackupManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
-import com.google.android.material.navigation.NavigationView;
-import com.yariksoffice.lingver.Lingver;
-
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.FragmentResultListener;
-
 import android.view.GestureDetector;
 import android.view.GestureDetector.SimpleOnGestureListener;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ViewFlipper;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+
+import com.google.android.material.navigation.NavigationView;
+
 import java.text.SimpleDateFormat;
-import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_CONFIRMED;
 import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIOD_START;
@@ -63,7 +61,7 @@ import static de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry.PERIO
 /**
  * The main activity of the app
  */
-public class MainActivityApp extends AppCompatActivity
+public class MainActivityApp extends BaseLocaleActivity
         implements NavigationView.OnNavigationItemSelectedListener {
     private final int[] calButtonIds = {R.id.cal01, R.id.cal02, R.id.cal03,
             R.id.cal04, R.id.cal05, R.id.cal06, R.id.cal07, R.id.cal08,
@@ -86,100 +84,103 @@ public class MainActivityApp extends AppCompatActivity
             R.id.cal36_2, R.id.cal37_2, R.id.cal38_2, R.id.cal39_2,
             R.id.cal40_2, R.id.cal41_2, R.id.cal42_2};
 
-    private final String STATE_MONTH = "month";
-    private final String STATE_YEAR = "year";
-
-    private static final int PERMISSION_CONFIRM_BACKUP = 1;
-    private static final int PERMISSION_CONFIRM_RESTORE = 2;
+    private static final String STATE_MONTH = "month";
+    private static final String STATE_YEAR = "year";
 
     private GestureDetector gestureDetector;
-
     private int viewCurrent = R.id.calendar;
-
     private int monthCurrent, yearCurrent;
-
-    /* First day of the week (0 = sunday) */
     private int firstDayOfWeek;
 
     private PeriodicalDatabase dbMain;
-
-    /* Status of the main navigation drawer */
+    private final ExecutorService storageExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean storageOpInProgress = false;
     private boolean navigationDrawerActive = false;
 
-    /* Last active local in this view */
-    private String currentLocale = "";
-
-    /* Flag for Webview fix */
-    private boolean webviewFixRequired = true;
-
-    /* Launchers for activities with result */
     private ActivityResultLauncher<Intent> pickDateResultLauncher;
     private ActivityResultLauncher<Intent> setOptionsResultLauncher;
     private ActivityResultLauncher<Intent> detailsResultLauncher;
     private ActivityResultLauncher<Intent> setOptionsResultStorageAccessSelectBackup;
     private ActivityResultLauncher<Intent> setOptionsResultStorageAccessSelectRestore;
+    private ActivityResultLauncher<Intent> exportCsvResultLauncher;
 
-    // For unknown reasons, the very first creation of a [WebView] (either programmatically
-    // or via inflation) resets an application locale to the system default.
-    // More on that: https://issuetracker.google.com/issues/37113860
-    //
-    // The workaround is to create a webview once, destroy it and set the locale again
-    private void webviewFix() {
-        if (webviewFixRequired) {
-            webviewFixRequired = false;
-
-            Context context = getApplicationContext();
-            WebView webView = new WebView(context);
-            webView.destroy();
-            Lingver lingver = Lingver.getInstance();
-            lingver.setLocale(context, lingver.getLocale());
-        }
-    }
-
-    /**
-     * Called when activity starts
-     */
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        final Context context = getApplicationContext();
-        assert context != null;
+        final Context appContext = getApplicationContext();
+        assert appContext != null;
 
-        // Get current locale
-        PreferenceUtils preferenceUtils = new PreferenceUtils(this);
-        currentLocale = preferenceUtils.getString("locale", "system");
-
-        // Set up main view with navigation drawer
         setContentView(R.layout.activity_main);
 
-        // Set up main toolbar
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        View rootMain = findViewById(R.id.root_main);
+        View headerBar = findViewById(R.id.header_bar);
+        View mainView = findViewById(R.id.mainview);
+        applySystemBarInsets(rootMain, headerBar, mainView);
 
         DrawerLayout drawer = findViewById(R.id.drawer_layout);
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
-        drawer.addDrawerListener(toggle);
-        toggle.syncState();
+        drawer.setScrimColor(ContextCompat.getColor(this, R.color.colorDrawerScrim));
 
-        // Listener to detect when the navigation drawer is opening, so we
-        // avoid the main view to handle the swipe of the navigation drawer
+        View buttonMenu = findViewById(R.id.buttonMenu);
+        if (buttonMenu != null) {
+            buttonMenu.setOnClickListener(v -> drawer.openDrawer(GravityCompat.START));
+            AnimationHelper.attachTactilePress(buttonMenu);
+        }
+
+        View buttonInfo = findViewById(R.id.buttoninfo);
+        if (buttonInfo != null) {
+            buttonInfo.setOnClickListener(this::showInfo);
+            AnimationHelper.attachTactilePress(buttonInfo);
+        }
+
+        View buttonPrev = findViewById(R.id.buttonprev);
+        if (buttonPrev != null) {
+            buttonPrev.setOnClickListener(this::goPrev);
+        }
+        View buttonNext = findViewById(R.id.buttonnext);
+        if (buttonNext != null) {
+            buttonNext.setOnClickListener(this::goNext);
+        }
+        View buttonToday = findViewById(R.id.buttontoday);
+        if (buttonToday != null) {
+            buttonToday.setOnClickListener(this::goCurrent);
+            AnimationHelper.attachTactilePress(buttonToday);
+        }
+        View statusBannerCard = findViewById(R.id.statusBannerCard);
+        if (statusBannerCard != null) {
+            statusBannerCard.setOnClickListener(this::showInfo);
+            AnimationHelper.attachTactilePress(statusBannerCard);
+        }
+        View buttonLogToday = findViewById(R.id.buttonLogToday);
+        if (buttonLogToday != null) {
+            buttonLogToday.setOnClickListener(v -> {
+                GregorianCalendar now = new GregorianCalendar();
+                showDetailsActivity(
+                        now.get(Calendar.YEAR),
+                        now.get(Calendar.MONTH) + 1,
+                        now.get(Calendar.DAY_OF_MONTH)
+                );
+            });
+            AnimationHelper.attachTactilePress(buttonLogToday);
+        }
+        View buttonStatsBottom = findViewById(R.id.buttonStatsBottom);
+        if (buttonStatsBottom != null) {
+            buttonStatsBottom.setOnClickListener(this::showInfo);
+            AnimationHelper.attachTactilePress(buttonStatsBottom);
+        }
+
         drawer.addDrawerListener(new DrawerLayout.DrawerListener() {
             @Override
-            public void onDrawerSlide(@NonNull View drawerView, float slideOffset)
-            {
+            public void onDrawerSlide(@NonNull View drawerView, float slideOffset) {
                 navigationDrawerActive = true;
             }
 
             @Override
-            public void onDrawerOpened(@NonNull View drawerView)
-            {
+            public void onDrawerOpened(@NonNull View drawerView) {
                 navigationDrawerActive = true;
             }
 
             @Override
-            public void onDrawerClosed(@NonNull View drawerView)
-            {
+            public void onDrawerClosed(@NonNull View drawerView) {
                 navigationDrawerActive = false;
             }
 
@@ -190,35 +191,20 @@ public class MainActivityApp extends AppCompatActivity
 
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
-
-        // Setup gesture handling
-        gestureDetector = new GestureDetector(context, new CalendarGestureDetector());
-        @SuppressWarnings("unused")
-        View.OnTouchListener gestureListener = new View.OnTouchListener() {
-            @SuppressLint("ClickableViewAccessibility")
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        gestureDetector.onTouchEvent(event);
-                        break;
-                    case MotionEvent.ACTION_UP:
-                        v.performClick();
-                        break;
-                    default:
-                        break;
-                }
-                return true;
+        if (navigationView.getHeaderCount() > 0) {
+            View headerView = navigationView.getHeaderView(0);
+            TextView navSub = headerView.findViewById(R.id.navHeaderSubtitle);
+            if (navSub != null) {
+                navSub.setText(String.format(Locale.US, "Periodical · %s", BuildConfig.VERSION_NAME));
             }
-        };
+        }
 
-        // Setup database
-        dbMain = new PeriodicalDatabase(context);
+        gestureDetector = new GestureDetector(this, new CalendarGestureDetector());
+        setupCalendarLongClickListeners();
 
-        // Restore preferences from database to make sure, we got the correct datatypes
+        dbMain = new PeriodicalDatabase(appContext);
         dbMain.restorePreferences();
 
-        // If savedInstanceState exists, restore the last
-        // instance state, otherwise use current month as start value
         if (savedInstanceState == null) {
             initMonth();
         } else {
@@ -226,32 +212,21 @@ public class MainActivityApp extends AppCompatActivity
             yearCurrent = savedInstanceState.getInt(STATE_YEAR);
         }
 
-        // Update calculated values
         dbMain.loadCalculatedData();
 
-        // Register activity result launchers
         pickDateResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK) {
-                        assert result.getData() != null;
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                         handleActivityResultPickDate(result.getData());
                     }
                 });
         setOptionsResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    // We ignore the result since the activity may just
-                    // have been closed by using the Android "back" gesture
-                    loadOptions();
-                });
+                result -> loadOptions());
         detailsResultLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    // We ignore the result since the activity may just
-                    // have been closed by using the Android "back" gesture
-                    updateCalendarView();
-                });
+                result -> updateCalendarView());
         setOptionsResultStorageAccessSelectBackup = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -266,114 +241,124 @@ public class MainActivityApp extends AppCompatActivity
                         handleActivityResultStorageAccessSelectRestore(result.getData());
                     }
                 });
+        exportCsvResultLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Uri targetUri = result.getData().getData();
+                        if (targetUri != null) {
+                            runCsvExportAsync(targetUri);
+                        }
+                    }
+                });
 
-        // Fragment listener for dialogs
         getSupportFragmentManager().setFragmentResultListener(
-            BackupConfirmationDialogFragment.RESULT_BUNDLE_KEY,
-            this,
-            new FragmentResultListener() {
-                @Override
-                public void onFragmentResult(@NonNull String requestKey, @NonNull Bundle bundle) {
-                    handleBackupConfirmation(
-                            bundle.getInt(BackupConfirmationDialogFragment.RESULT_CHOICE)
-                    );
-                }
-        });
+                BackupConfirmationDialogFragment.RESULT_BUNDLE_KEY,
+                this,
+                (requestKey, bundle) -> handleBackupConfirmation(
+                        bundle.getInt(BackupConfirmationDialogFragment.RESULT_CHOICE)));
         getSupportFragmentManager().setFragmentResultListener(
                 BackupSelectLocationDialogFragment.RESULT_BUNDLE_KEY,
                 this,
-                new FragmentResultListener() {
-                    @Override
-                    public void onFragmentResult(@NonNull String requestKey, @NonNull Bundle bundle) {
-                        handleBackupSelectLocation(
-                                bundle.getInt(BackupSelectLocationDialogFragment.RESULT_CHOICE)
-                        );
-                    }
-                });
+                (requestKey, bundle) -> handleBackupSelectLocation(
+                        bundle.getInt(BackupSelectLocationDialogFragment.RESULT_CHOICE)));
         getSupportFragmentManager().setFragmentResultListener(
                 RestoreConfirmationDialogFragment.RESULT_BUNDLE_KEY,
                 this,
-                new FragmentResultListener() {
-                    @Override
-                    public void onFragmentResult(@NonNull String requestKey, @NonNull Bundle bundle) {
-                        handleRestoreConfirmation(
-                                bundle.getInt(RestoreConfirmationDialogFragment.RESULT_CHOICE)
-                        );
-                    }
-                });
+                (requestKey, bundle) -> handleRestoreConfirmation(
+                        bundle.getInt(RestoreConfirmationDialogFragment.RESULT_CHOICE)));
         getSupportFragmentManager().setFragmentResultListener(
                 RestoreSelectLocationDialogFragment.RESULT_BUNDLE_KEY,
                 this,
-                new FragmentResultListener() {
-                    @Override
-                    public void onFragmentResult(@NonNull String requestKey, @NonNull Bundle bundle) {
-                        handleRestoreSelectLocation(
-                                bundle.getInt(RestoreSelectLocationDialogFragment.RESULT_CHOICE)
-                        );
-                    }
-                });
+                (requestKey, bundle) -> handleRestoreSelectLocation(
+                        bundle.getInt(RestoreSelectLocationDialogFragment.RESULT_CHOICE)));
         getSupportFragmentManager().setFragmentResultListener(
                 EditCalendarEntryDialogFragment.RESULT_BUNDLE_KEY,
                 this,
-                new FragmentResultListener() {
-                    @Override
-                    public void onFragmentResult(@NonNull String requestKey, @NonNull Bundle bundle) {
-                        handleEditCalendarEntry(
-                                bundle.getInt(EditCalendarEntryDialogFragment.RESULT_TYPE),
-                                bundle.getInt(EditCalendarEntryDialogFragment.RESULT_CHOICE),
-                                bundle.getInt(EditCalendarEntryDialogFragment.RESULT_YEAR),
-                                bundle.getInt(EditCalendarEntryDialogFragment.RESULT_MONTH),
-                                bundle.getInt(EditCalendarEntryDialogFragment.RESULT_DAY)
-                        );
-                    }
-                });
+                (requestKey, bundle) -> handleEditCalendarEntry(
+                        bundle.getInt(EditCalendarEntryDialogFragment.RESULT_TYPE),
+                        bundle.getInt(EditCalendarEntryDialogFragment.RESULT_CHOICE),
+                        bundle.getInt(EditCalendarEntryDialogFragment.RESULT_YEAR),
+                        bundle.getInt(EditCalendarEntryDialogFragment.RESULT_MONTH),
+                        bundle.getInt(EditCalendarEntryDialogFragment.RESULT_DAY)));
     }
 
     /**
-     * Called when the activity starts interacting with the user
+     * Long-pressing any visible calendar date jumps straight into DetailsActivity.
      */
+    private void setupCalendarLongClickListeners() {
+        View.OnLongClickListener listener = v -> {
+            int day = resolveDayForButton(v);
+            if (day >= 1 && day <= 31) {
+                showDetailsActivity(yearCurrent, monthCurrent, day);
+                return true;
+            }
+            return false;
+        };
+        for (int id : calButtonIds) {
+            View cell = findViewById(id);
+            if (cell != null) cell.setOnLongClickListener(listener);
+        }
+        for (int id : calButtonIds_2) {
+            View cell = findViewById(id);
+            if (cell != null) cell.setOnLongClickListener(listener);
+        }
+    }
+
+    private int resolveDayForButton(View v) {
+        if (v == null || v.getVisibility() != View.VISIBLE) {
+            return -1;
+        }
+        int idButton = v.getId();
+        int[] activeButtonIds = (viewCurrent == R.id.calendar) ? this.calButtonIds : calButtonIds_2;
+        for (int i = 0; i < 42; i++) {
+            if (activeButtonIds[i] == idButton) {
+                return i - firstDayOfWeek + 2;
+            }
+        }
+        return -1;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-
-        // Update calendar view
-        calendarUpdate();
+        if (!isFinishing() && !isDestroyed()) {
+            calendarUpdate();
+            if (!PrivacyLockManager.shouldRequireUnlock(this)) {
+                HaokeUpdateManager.onHomeForegroundSettled(this);
+            }
+        }
     }
 
-    /**
-     * Called to save the current instance state
-     *
-     * @param outState Bundle to place the saved state
-     */
+    @Override
+    protected void onPause() {
+        HaokeUpdateManager.cancelForegroundWork();
+        super.onPause();
+    }
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-
         outState.putInt(STATE_MONTH, monthCurrent);
         outState.putInt(STATE_YEAR, yearCurrent);
     }
 
-    /**
-     * Called when the activity is destroyed
-     */
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-
-        if (dbMain != null)
+        HaokeUpdateManager.cancelForegroundWork();
+        storageExecutor.shutdown();
+        if (dbMain != null) {
             dbMain.close();
+        }
+        super.onDestroy();
     }
 
-    /**
-     * Handle navigation item selection
-     */
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         DrawerLayout drawer = findViewById(R.id.drawer_layout);
         drawer.closeDrawer(GravityCompat.START);
 
         int id = item.getItemId();
-
         if (id == R.id.list) {
             showList();
         } else if (id == R.id.listdetails) {
@@ -386,8 +371,12 @@ public class MainActivityApp extends AppCompatActivity
             doBackup();
         } else if (id == R.id.restore) {
             doRestore();
+        } else if (id == R.id.export_csv) {
+            doExportCsv();
         } else if (id == R.id.options) {
             showOptions();
+        } else if (id == R.id.check_update) {
+            HaokeUpdateManager.checkManually(this);
         } else if (id == R.id.exit) {
             finishAndRemoveTask();
         }
@@ -395,72 +384,168 @@ public class MainActivityApp extends AppCompatActivity
         return true;
     }
 
-    /**
-     * Handler for "Help" menu action
-     */
     private void showHelp() {
-        webviewFix();
-        startActivity(
-                new Intent(MainActivityApp.this, HelpActivity.class));
+        startActivity(new Intent(MainActivityApp.this, HelpActivity.class));
     }
 
-    /**
-     * Handler for "About" menu action
-     */
     private void showAbout() {
-        webviewFix();
-        startActivity(
-                new Intent(MainActivityApp.this, AboutActivity.class));
+        startActivity(new Intent(MainActivityApp.this, AboutActivity.class));
     }
 
-    /**
-     * Handler for "List" menu action
-     */
     private void showList() {
         pickDateResultLauncher.launch(new Intent(MainActivityApp.this, ListActivity.class));
     }
 
-    /**
-     * Handler for "List, details" menu action
-     */
     private void showListDetails() {
-        pickDateResultLauncher.launch(
-                new Intent(MainActivityApp.this, ListDetailsActivity.class)
-        );
+        pickDateResultLauncher.launch(new Intent(MainActivityApp.this, ListDetailsActivity.class));
     }
 
-    /**
-     * Handler for "Options" menu action
-     */
     private void showOptions() {
-        setOptionsResultLauncher.launch(
-                new Intent(MainActivityApp.this, SettingsActivity.class)
-        );
+        setOptionsResultLauncher.launch(new Intent(MainActivityApp.this, SettingsActivity.class));
     }
 
-    /**
-     * Update calendar data and view
-     */
+    private String formatShortMonthDay(GregorianCalendar date) {
+        if (date == null) {
+            return "—";
+        }
+        if (AppLocaleManager.isChinese(this)) {
+            return String.format(Locale.CHINA, "%d月%d日",
+                    date.get(Calendar.MONTH) + 1, date.get(Calendar.DAY_OF_MONTH));
+        }
+        return new SimpleDateFormat("MMM d", Locale.US).format(date.getTime());
+    }
+
+    private void updateStatusBanner(PreferenceUtils preferences) {
+        View bannerCard = findViewById(R.id.statusBannerCard);
+        if (bannerCard == null) return;
+
+        boolean showBanner = preferences.getBoolean("show_status_banner", true);
+        if (!showBanner) {
+            bannerCard.setVisibility(View.GONE);
+            return;
+        }
+        bannerCard.setVisibility(View.VISIBLE);
+
+        CycleRingView ringView = findViewById(R.id.cycleRingView);
+        TextView headlineView = findViewById(R.id.statusHeadline);
+        TextView subtitleView = findViewById(R.id.statusSubtitle);
+
+        CycleStatusSummary summary = dbMain.getTodayStatusSummary();
+        int avg = dbMain.cycleAverage > 0 ? dbMain.cycleAverage : 28;
+        String unitDay = getString(R.string.hero_unit_day);
+
+        String ringNum;
+        String ringUnit;
+        float ringProgress;
+        String headline;
+        String subtitle;
+
+        switch (summary.state) {
+            case CycleStatusSummary.STATE_PAUSED:
+                ringNum = "||";
+                ringUnit = "";
+                ringProgress = 0f;
+                headline = getString(R.string.hero_headline_paused);
+                subtitle = getString(R.string.hero_sub_paused);
+                break;
+            case CycleStatusSummary.STATE_IN_PERIOD:
+                ringNum = String.valueOf(summary.periodDay);
+                ringUnit = unitDay;
+                ringProgress = Math.min(1f, summary.cycleDay / (float) avg);
+                headline = getString(R.string.hero_headline_period_day, summary.periodDay);
+                subtitle = (dbMain.hasCycleStats && dbMain.cycleAverage > 0)
+                        ? getString(R.string.hero_sub_period, summary.cycleDay, dbMain.cycleAverage)
+                        : getString(R.string.hero_sub_period_no_avg, summary.cycleDay);
+                break;
+            case CycleStatusSummary.STATE_COUNTDOWN:
+                ringNum = String.valueOf(summary.cycleDay);
+                ringUnit = unitDay;
+                ringProgress = Math.min(1f, summary.cycleDay / (float) avg);
+                headline = getString(R.string.hero_headline_countdown, summary.daysUntilNextPeriod);
+                subtitle = getString(R.string.hero_sub_countdown,
+                        summary.cycleDay, formatShortMonthDay(summary.estimatedNextPeriodStart), avg);
+                break;
+            case CycleStatusSummary.STATE_DUE_TODAY:
+                ringNum = String.valueOf(summary.cycleDay);
+                ringUnit = unitDay;
+                ringProgress = 1f;
+                headline = getString(R.string.hero_headline_due_today);
+                subtitle = getString(R.string.hero_sub_period, summary.cycleDay, avg);
+                break;
+            case CycleStatusSummary.STATE_DELAYED:
+                ringNum = "+" + summary.daysDelayed;
+                ringUnit = unitDay;
+                ringProgress = 1f;
+                headline = getString(R.string.hero_headline_delayed, summary.daysDelayed);
+                subtitle = getString(R.string.hero_sub_period, summary.cycleDay, avg);
+                break;
+            case CycleStatusSummary.STATE_NEED_MORE:
+                ringNum = String.valueOf(summary.cycleDay);
+                ringUnit = unitDay;
+                ringProgress = Math.min(1f, summary.cycleDay / 28f);
+                headline = getString(R.string.hero_headline_need_more, summary.cycleDay);
+                subtitle = getString(R.string.hero_sub_need_more);
+                break;
+            case CycleStatusSummary.STATE_NO_DATA:
+            default:
+                ringNum = "—";
+                ringUnit = "";
+                ringProgress = 0f;
+                headline = getString(R.string.hero_headline_no_data);
+                subtitle = getString(R.string.hero_sub_no_data);
+                break;
+        }
+
+        if (ringView != null) {
+            ringView.setRingState(ringNum, ringUnit, ringProgress);
+        }
+        if (headlineView != null) {
+            headlineView.setText(headline);
+        }
+        if (subtitleView != null) {
+            subtitleView.setText(subtitle);
+        }
+    }
+
+    private static int resolveBandGroup(PeriodicalDatabase.DayEntry entry, boolean showFertility) {
+        if (entry == null) {
+            return 0;
+        }
+        if (PeriodicalDatabase.DayEntry.isConfirmedPeriodType(entry.type)) {
+            return 1;
+        }
+        if (entry.type == PeriodicalDatabase.DayEntry.PERIOD_PREDICTED) {
+            return 2;
+        }
+        if (showFertility && (
+                entry.type == PeriodicalDatabase.DayEntry.FERTILITY_PREDICTED
+                        || entry.type == PeriodicalDatabase.DayEntry.FERTILITY_FUTURE
+                        || entry.type == PeriodicalDatabase.DayEntry.FERTILITY_STANDARD_PREDICTED
+                        || entry.type == PeriodicalDatabase.DayEntry.FERTILITY_STANDARD_FUTURE
+                        || entry.type == PeriodicalDatabase.DayEntry.OVULATION_PREDICTED
+                        || entry.type == PeriodicalDatabase.DayEntry.OVULATION_FUTURE
+        )) {
+            return 3;
+        }
+        return 0;
+    }
+
     @SuppressWarnings("WrongConstant")
     @SuppressLint("DefaultLocale")
     private void calendarUpdate() {
-        final Context context = getApplicationContext();
-        assert context != null;
+        int[] calendarCells = (viewCurrent == R.id.calendar) ? calButtonIds : calButtonIds_2;
 
-        // Initialize control ids for the target view to be used
-        int[] calendarCells;
-        if (viewCurrent == R.id.calendar) {
-            calendarCells = calButtonIds;
-        } else {
-            calendarCells = calButtonIds_2;
+        PreferenceUtils preferences = new PreferenceUtils(this);
+        int startOfWeek = preferences.getInt("startofweek", 1);
+        if (startOfWeek < 0 || startOfWeek > 6) {
+            startOfWeek = 1;
         }
+        boolean showCycle = preferences.getBoolean("show_cycle", true);
+        boolean showFertility = preferences.getBoolean("show_fertility", true);
+        boolean showLunar = preferences.getBoolean("show_lunar", false);
 
-        PreferenceUtils preferences = new PreferenceUtils(context);
+        updateStatusBanner(preferences);
 
-        // Set weekday labels depending on selected start of week
-        int startOfWeek = preferences.getInt("startofweek", 0);
-        int column = 0;
-        int dayIndex = startOfWeek;
         int[] dayLabels = {
                 R.string.main_calday_su,
                 R.string.main_calday_mo,
@@ -470,76 +555,117 @@ public class MainActivityApp extends AppCompatActivity
                 R.string.main_calday_fr,
                 R.string.main_calday_sa
         };
-        int[][] dayIds = {
-                { R.id.daylabel0_0, R.id.daylabel1_0},
-                { R.id.daylabel0_1, R.id.daylabel1_1},
-                { R.id.daylabel0_2, R.id.daylabel1_2},
-                { R.id.daylabel0_3, R.id.daylabel1_3},
-                { R.id.daylabel0_4, R.id.daylabel1_4},
-                { R.id.daylabel0_5, R.id.daylabel1_5},
-                { R.id.daylabel0_6, R.id.daylabel1_6}
+        int[] dayDescriptions = {
+                R.string.main_calday_su_description,
+                R.string.main_calday_mo_description,
+                R.string.main_calday_tu_description,
+                R.string.main_calday_we_description,
+                R.string.main_calday_th_description,
+                R.string.main_calday_fr_description,
+                R.string.main_calday_sa_description
         };
-        while (column<7) {
+        int[][] dayIds = {
+                {R.id.daylabel0_0, R.id.daylabel1_0},
+                {R.id.daylabel0_1, R.id.daylabel1_1},
+                {R.id.daylabel0_2, R.id.daylabel1_2},
+                {R.id.daylabel0_3, R.id.daylabel1_3},
+                {R.id.daylabel0_4, R.id.daylabel1_4},
+                {R.id.daylabel0_5, R.id.daylabel1_5},
+                {R.id.daylabel0_6, R.id.daylabel1_6}
+        };
+
+        int dayIndex = startOfWeek;
+        for (int column = 0; column < 7; column++) {
             TextView view1 = findViewById(dayIds[column][0]);
             TextView view2 = findViewById(dayIds[column][1]);
             view1.setText(dayLabels[dayIndex]);
             view2.setText(dayLabels[dayIndex]);
-            column++;
-            dayIndex++;
-            if (dayIndex>6) {
-                dayIndex = 0;
-            }
+            String desc = getString(dayDescriptions[dayIndex]);
+            view1.setContentDescription(desc);
+            view2.setContentDescription(desc);
+            dayIndex = (dayIndex + 1) % 7;
         }
 
-        // Show day of cycle?
-        boolean show_cycle = preferences.getBoolean("show_cycle", true);
-
-        // Create calendar object for current month
         GregorianCalendar cal = new GregorianCalendar(yearCurrent, monthCurrent - 1, 1);
 
-        // Output current year/month
         TextView displayDate = findViewById(R.id.displaydate);
-        String formatted = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("LLLL yyyy");
-            formatted = dateFormat.format(cal.toZonedDateTime());
-        } else {
-            @SuppressLint("SimpleDateFormat") SimpleDateFormat dateFormat = new SimpleDateFormat("MMMM yyyy");
-            formatted = dateFormat.format(cal.getTime());
-        }
-        displayDate.setText(String.format("%s", formatted));
-        displayDate.setContentDescription(String.format("%s", formatted));
+        String formatted = AppLocaleManager.formatMonthYear(this, cal);
+        displayDate.setText(formatted);
+        displayDate.setContentDescription(formatted);
 
-        // Calculate first week day of month
         firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
         int daysCount = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
 
-        // Adjust first day of week to selected start day of week
         firstDayOfWeek -= startOfWeek;
-        if (firstDayOfWeek <= 0) firstDayOfWeek += 7;
+        if (firstDayOfWeek <= 0) {
+            firstDayOfWeek += 7;
+        }
+
+        boolean needsRow6 = (firstDayOfWeek - 1 + daysCount) > 35;
+        View row6Active = findViewById(viewCurrent == R.id.calendar ? R.id.rowcal3642 : R.id.rowcal3642_2);
+        if (row6Active != null) {
+            row6Active.setVisibility(needsRow6 ? View.VISIBLE : View.GONE);
+        }
 
         GregorianCalendar calToday = new GregorianCalendar();
         int dayToday = calToday.get(GregorianCalendar.DATE);
         int monthToday = calToday.get(GregorianCalendar.MONTH) + 1;
         int yearToday = calToday.get(GregorianCalendar.YEAR);
 
-        // Adjust calendar elements
-        for (int i = 1; i <= 42; i++) {
-            CalendarCell cell = findViewById(calendarCells[i - 1]);
-            if (i < firstDayOfWeek || i >= firstDayOfWeek + daysCount) {
-                cell.setVisibility(android.view.View.INVISIBLE);
-                // TODO Display days of previous/next month as "disabled" buttons
-            } else {
-                // This cell is part of the current month,
-                // label text is the day of the month
-                int day = i - firstDayOfWeek + 1;
-                cell.setText(String.format("%d", day));
-                cell.setVisibility(android.view.View.VISIBLE);
-                PeriodicalDatabase.DayEntry entry = dbMain.getEntry(cal);
+        PeriodicalDatabase.DayEntry[] slotEntries = new PeriodicalDatabase.DayEntry[42];
+        int[] slotDays = new int[42];
+        int[] bandGroups = new int[42];
 
+        for (int idx = 0; idx < 42; idx++) {
+            int pos = idx + 1;
+            if (pos >= firstDayOfWeek && pos < firstDayOfWeek + daysCount) {
+                slotDays[idx] = pos - firstDayOfWeek + 1;
+                PeriodicalDatabase.DayEntry entry = dbMain.getEntry(cal);
+                slotEntries[idx] = entry;
+                bandGroups[idx] = resolveBandGroup(entry, showFertility);
+                cal.add(GregorianCalendar.DATE, 1);
+            }
+        }
+
+        for (int idx = 0; idx < 42; idx++) {
+            CalendarCell cell = findViewById(calendarCells[idx]);
+            cell.setShowCycle(showCycle);
+            cell.setShowFertility(showFertility);
+
+            int day = slotDays[idx];
+            if (day <= 0) {
+                cell.setVisibility(View.INVISIBLE);
+                cell.setDay(0);
+                cell.setLunarLabel("");
+                cell.setBandPosition(CalendarCell.BAND_NONE);
+            } else {
+                cell.setText(String.format(Locale.ENGLISH, "%d", day));
+                cell.setVisibility(View.VISIBLE);
+                cell.setLunarLabel(showLunar
+                        ? ChineseLunarCalendar.getCompactLabel(yearCurrent, monthCurrent, day)
+                        : "");
+
+                int g = bandGroups[idx];
+                if (g == 0) {
+                    cell.setBandPosition(CalendarCell.BAND_NONE);
+                } else {
+                    int col = idx % 7;
+                    boolean sameLeft = col > 0 && bandGroups[idx - 1] == g;
+                    boolean sameRight = col < 6 && bandGroups[idx + 1] == g;
+                    if (sameLeft && sameRight) {
+                        cell.setBandPosition(CalendarCell.BAND_MIDDLE);
+                    } else if (sameLeft) {
+                        cell.setBandPosition(CalendarCell.BAND_END);
+                    } else if (sameRight) {
+                        cell.setBandPosition(CalendarCell.BAND_START);
+                    } else {
+                        cell.setBandPosition(CalendarCell.BAND_SINGLE);
+                    }
+                }
+
+                PeriodicalDatabase.DayEntry entry = slotEntries[idx];
                 boolean current = day == dayToday && monthCurrent == monthToday && yearCurrent == yearToday;
 
-                // Set other button attributes
                 cell.setYear(yearCurrent);
                 cell.setMonth(monthCurrent);
                 cell.setDay(day);
@@ -549,160 +675,116 @@ public class MainActivityApp extends AppCompatActivity
 
                 if (entry != null) {
                     cell.setType(entry.type);
-                    cell.setDayofcycle(show_cycle ? entry.dayofcycle : 0);
+                    cell.setDayofcycle(showCycle ? entry.dayofcycle : 0);
                     cell.setIntensity(entry.intensity);
 
                     for (int s : entry.symptoms) {
-                        if (s == 1) cell.setIntercourse(true);
-                        else cell.setNotes(true);
+                        if (s == SymptomCatalog.ID_INTERCOURSE) {
+                            cell.setIntercourse(true);
+                        } else {
+                            cell.setNotes(true);
+                        }
                     }
 
-                    if (!entry.notes.isEmpty()) cell.setNotes(true);
+                    if (!entry.notes.isEmpty() || entry.bbt > 0.0 || entry.cervicalMucus > 0) {
+                        cell.setNotes(true);
+                    }
                 } else {
                     cell.setType(PeriodicalDatabase.DayEntry.EMPTY);
                     cell.setDayofcycle(0);
+                    cell.setIntensity(0);
                 }
 
-                // Set content description for TalkBack
                 cell.updateContentDescription();
-
-                cal.add(GregorianCalendar.DATE, 1);
+                cell.invalidate();
             }
         }
     }
 
-    /**
-     * Handler for "previous month" button in main view
-     */
     @SuppressWarnings({"UnusedParameters", "SameParameterValue"})
     public void goPrev(View v) {
-        // Update calendar
         monthCurrent--;
         if (monthCurrent < 1) {
             monthCurrent = 12;
             yearCurrent--;
         }
 
-        if (viewCurrent == R.id.calendar) {
-            viewCurrent = R.id.calendar_2;
-        } else {
-            viewCurrent = R.id.calendar;
-        }
-
+        viewCurrent = (viewCurrent == R.id.calendar) ? R.id.calendar_2 : R.id.calendar;
         calendarUpdate();
 
-        // Show slide animation from left to right
         ViewFlipper flipper = findViewById(R.id.mainwidget);
         flipper.setInAnimation(AnimationHelper.inFromLeftAnimation());
         flipper.setOutAnimation(AnimationHelper.outToRightAnimation());
         flipper.showNext();
     }
 
-    /**
-     * Handler for "next month" button in main view
-     */
     @SuppressWarnings({"UnusedParameters", "SameParameterValue"})
     public void goNext(View v) {
-        // Update calendar
         monthCurrent++;
         if (monthCurrent > 12) {
             monthCurrent = 1;
             yearCurrent++;
         }
 
-        if (viewCurrent == R.id.calendar) {
-            viewCurrent = R.id.calendar_2;
-        } else {
-            viewCurrent = R.id.calendar;
-        }
-
+        viewCurrent = (viewCurrent == R.id.calendar) ? R.id.calendar_2 : R.id.calendar;
         calendarUpdate();
 
-        // Show slide animation from right to left
         ViewFlipper flipper = findViewById(R.id.mainwidget);
         flipper.setInAnimation(AnimationHelper.inFromRightAnimation());
         flipper.setOutAnimation(AnimationHelper.outToLeftAnimation());
         flipper.showPrevious();
     }
 
-    /**
-     * Handler for "current" button in main view
-     */
     @SuppressWarnings({"UnusedParameters", "SameParameterValue"})
     public void goCurrent(View v) {
         initMonth();
         calendarUpdate();
     }
 
-    /**
-     * Handler for "show info" button in main view
-     */
     @SuppressWarnings({"UnusedParameters", "SameParameterValue"})
     public void showInfo(View v) {
-        pickDateResultLauncher.launch(
-                new Intent(MainActivityApp.this, InfoActivity.class)
-        );
+        pickDateResultLauncher.launch(new Intent(MainActivityApp.this, InfoActivity.class));
     }
 
-    /**
-     * Change to current month
-     */
     private void initMonth() {
         Calendar cal = new GregorianCalendar();
         monthCurrent = cal.get(Calendar.MONTH) + 1;
         yearCurrent = cal.get(Calendar.YEAR);
     }
 
-    /**
-     * Handler for "backup" menu action
-     */
-    private void doBackup() {
-        final Context context = getApplicationContext();
-        assert context != null;
+    private Intent createOpenDocumentTreeIntent() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        return intent;
+    }
 
-        Uri uriBackup = getUriBackup(context);
-        if (uriBackup != null) {
-            // The backup location is already selected, just use this
-            new BackupConfirmationDialogFragment().show(
-                    getSupportFragmentManager(), BackupConfirmationDialogFragment.TAG
-            );
-        } else {
-            // There is no backup location stored yet, ask the user to select one
-            new BackupSelectLocationDialogFragment().show(
-                    getSupportFragmentManager(), BackupSelectLocationDialogFragment.TAG
-            );
+    private void launchDocumentTreePicker(ActivityResultLauncher<Intent> launcher) {
+        try {
+            PrivacyLockManager.suppressNextLockOnce();
+            launcher.launch(createOpenDocumentTreeIntent());
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.storage_picker_unavailable, Toast.LENGTH_LONG).show();
         }
     }
 
-    /**
-     * Handler for backup confirmation dialog
-     */
+    private void doBackup() {
+        Uri uriBackup = getUriBackup(this);
+        if (uriBackup != null) {
+            new BackupConfirmationDialogFragment().show(
+                    getSupportFragmentManager(), BackupConfirmationDialogFragment.TAG);
+        } else {
+            new BackupSelectLocationDialogFragment().show(
+                    getSupportFragmentManager(), BackupSelectLocationDialogFragment.TAG);
+        }
+    }
+
     private void handleBackupConfirmation(int choice) {
-        final Context context = getApplicationContext();
-        assert context != null;
-
-        Uri uriBackup = getUriBackup(context);
-
-        switch(choice) {
+        Uri uriBackup = getUriBackup(this);
+        switch (choice) {
             case BackupConfirmationDialogFragment.CHOICE_OK:
-                boolean ok = dbMain.backupToUri(context, uriBackup);
-                String text;
-                if (ok) {
-                    text = getResources().getString(R.string.backup_finished);
-                } else {
-                    text = getResources().getString(R.string.backup_failed);
-                }
-                Toast toast = Toast.makeText(context, text, Toast.LENGTH_SHORT);
-                toast.show();
-
-                // When the backup failed, ask for a new backup location
-                if (!ok) {
-                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                    intent.addCategory(Intent.CATEGORY_DEFAULT);
-                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                    setOptionsResultStorageAccessSelectBackup.launch(intent);
-                }
+                runBackupAsync(uriBackup);
                 break;
 
             case BackupConfirmationDialogFragment.CHOICE_NEW_LOCATION:
@@ -713,20 +795,34 @@ public class MainActivityApp extends AppCompatActivity
         }
     }
 
-    /**
-     * Handler for backup select location dialog
-     */
-    private void handleBackupSelectLocation(int choice) {
-        final Context context = getApplicationContext();
-        assert context != null;
+    private void runBackupAsync(Uri uriBackup) {
+        if (storageOpInProgress) return;
+        storageOpInProgress = true;
+        final Context appContext = getApplicationContext();
+        storageExecutor.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = dbMain.backupToUri(appContext, uriBackup);
+            } finally {
+                storageOpInProgress = false;
+            }
+            final boolean resultOk = ok;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(this,
+                        resultOk ? R.string.backup_finished : R.string.backup_failed,
+                        resultOk ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                if (!resultOk) {
+                    launchDocumentTreePicker(setOptionsResultStorageAccessSelectBackup);
+                }
+            });
+        });
+    }
 
+    private void handleBackupSelectLocation(int choice) {
         switch (choice) {
             case BackupSelectLocationDialogFragment.CHOICE_OK:
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                intent.addCategory(Intent.CATEGORY_DEFAULT);
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                setOptionsResultStorageAccessSelectBackup.launch(intent);
+                launchDocumentTreePicker(setOptionsResultStorageAccessSelectBackup);
                 break;
             case BackupSelectLocationDialogFragment.CHOICE_HELP:
                 showHelp();
@@ -734,59 +830,22 @@ public class MainActivityApp extends AppCompatActivity
         }
     }
 
-    /**
-     * Handler for "restore" menu action
-     */
     private void doRestore() {
-        final Context context = getApplicationContext();
-        assert context != null;
-
-        Uri uriBackup = getUriBackup(context);
+        Uri uriBackup = getUriBackup(this);
         if (uriBackup != null) {
-            // The backup location is already selected, just use this
             new RestoreConfirmationDialogFragment().show(
-                    getSupportFragmentManager(), RestoreConfirmationDialogFragment.TAG
-            );
+                    getSupportFragmentManager(), RestoreConfirmationDialogFragment.TAG);
         } else {
-            // There is no backup location stored yet, ask the user to select one
             new RestoreSelectLocationDialogFragment().show(
-                    getSupportFragmentManager(), RestoreSelectLocationDialogFragment.TAG
-            );
+                    getSupportFragmentManager(), RestoreSelectLocationDialogFragment.TAG);
         }
     }
 
-    /**
-     * Handler for restore confirmation dialog
-     */
     private void handleRestoreConfirmation(int choice) {
-        final Context context = getApplicationContext();
-        assert context != null;
-
-        Uri uriBackup = getUriBackup(context);
-
-        switch(choice) {
+        Uri uriBackup = getUriBackup(this);
+        switch (choice) {
             case RestoreConfirmationDialogFragment.CHOICE_OK:
-                boolean ok = dbMain.restoreFromUri(context, uriBackup);
-                dbMain.restorePreferences();
-                dbMain.loadCalculatedData();
-                calendarUpdate();
-                String text;
-                if (ok) {
-                    text = getResources().getString(R.string.restore_finished);
-                } else {
-                    text = getResources().getString(R.string.restore_failed);
-                }
-                Toast toast = Toast.makeText(context, text, Toast.LENGTH_SHORT);
-                toast.show();
-
-                // When the restore failed, ask for a new backup location
-                if (!ok) {
-                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                    intent.addCategory(Intent.CATEGORY_DEFAULT);
-                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                    setOptionsResultStorageAccessSelectRestore.launch(intent);
-                }
+                runRestoreAsync(uriBackup);
                 break;
 
             case RestoreConfirmationDialogFragment.CHOICE_NEW_LOCATION:
@@ -797,20 +856,44 @@ public class MainActivityApp extends AppCompatActivity
         }
     }
 
-    /**
-     * Handler for restore select location dialog
-     */
-    private void handleRestoreSelectLocation(int choice) {
-        final Context context = getApplicationContext();
-        assert context != null;
+    private void runRestoreAsync(Uri uriBackup) {
+        if (storageOpInProgress) return;
+        storageOpInProgress = true;
+        final Context appContext = getApplicationContext();
+        storageExecutor.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = dbMain.restoreFromUri(appContext, uriBackup);
+                if (ok) {
+                    dbMain.restorePreferences();
+                    dbMain.loadCalculatedData();
+                }
+            } finally {
+                storageOpInProgress = false;
+            }
+            final boolean resultOk = ok;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (resultOk) {
+                    AppThemeManager.applySavedTheme(this);
+                    calendarUpdate();
+                    ReminderScheduler.rescheduleAll(this);
+                    PeriodicalWidgetProvider.requestUpdate(this);
+                }
+                Toast.makeText(this,
+                        resultOk ? R.string.restore_finished : R.string.restore_failed,
+                        resultOk ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
+                if (!resultOk) {
+                    launchDocumentTreePicker(setOptionsResultStorageAccessSelectRestore);
+                }
+            });
+        });
+    }
 
+    private void handleRestoreSelectLocation(int choice) {
         switch (choice) {
             case RestoreSelectLocationDialogFragment.CHOICE_OK:
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-                intent.addCategory(Intent.CATEGORY_DEFAULT);
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                setOptionsResultStorageAccessSelectRestore.launch(intent);
+                launchDocumentTreePicker(setOptionsResultStorageAccessSelectRestore);
                 break;
             case RestoreSelectLocationDialogFragment.CHOICE_HELP:
                 showHelp();
@@ -818,67 +901,78 @@ public class MainActivityApp extends AppCompatActivity
         }
     }
 
-    /**
-     * Handler for the selection of one day in the calendar
-     */
+    private void doExportCsv() {
+        if (dbMain.dayEntries.isEmpty()) {
+            Toast.makeText(this, R.string.export_csv_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String stamp = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(new Date());
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("text/csv");
+        intent.putExtra(Intent.EXTRA_TITLE, "Periodical-export-" + stamp + ".csv");
+        try {
+            PrivacyLockManager.suppressNextLockOnce();
+            exportCsvResultLauncher.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.storage_picker_unavailable, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void runCsvExportAsync(@NonNull Uri targetUri) {
+        if (storageOpInProgress) return;
+        storageOpInProgress = true;
+        final Context localizedContext = AppLocaleManager.wrapContext(getApplicationContext());
+        storageExecutor.execute(() -> {
+            boolean ok = false;
+            try {
+                ok = dbMain.exportCsvToUri(localizedContext, targetUri);
+            } finally {
+                storageOpInProgress = false;
+            }
+            final boolean resultOk = ok;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(this,
+                        resultOk ? R.string.export_csv_finished : R.string.export_csv_failed,
+                        Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
     public void handleCalendarButton(View v) {
-        final Context context = getApplicationContext();
-
-        // Determine selected date
-        int idButton = v.getId();
-        int nButtonClicked = 0;
-
-        int[] calButtonIds;
-        if (viewCurrent == R.id.calendar) {
-            calButtonIds = this.calButtonIds;
-        } else {
-            calButtonIds = calButtonIds_2;
+        final int day = resolveDayForButton(v);
+        if (day < 1 || day > 31) {
+            return;
         }
 
-        while (nButtonClicked < 42) {
-            if (calButtonIds[nButtonClicked] == idButton)
-                break;
-            nButtonClicked++;
-        }
-        final int day = nButtonClicked - firstDayOfWeek + 2;
-
-        // If "direct details" is set by the user, just open the details
-        PreferenceUtils preferences = new PreferenceUtils(context);
-
+        PreferenceUtils preferences = new PreferenceUtils(this);
         if (preferences.getBoolean("direct_details", false)) {
             showDetailsActivity(yearCurrent, monthCurrent, day);
         } else {
-            // Set or remove entry with confirmation
-
             final GregorianCalendar date = new GregorianCalendar(yearCurrent, monthCurrent - 1, day);
             int type = dbMain.getEntryType(date);
             if (type != PERIOD_START && type != PERIOD_START_NOCALC && type != PERIOD_CONFIRMED) {
-                EditCalendarEntryDialogFragment.newInstance(EditCalendarEntryDialogFragment.TYPE_ADD, yearCurrent, monthCurrent, day).show(
-                        getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG
-                );
+                EditCalendarEntryDialogFragment.newInstance(
+                        EditCalendarEntryDialogFragment.TYPE_ADD, yearCurrent, monthCurrent, day
+                ).show(getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG);
+            } else if (type == PERIOD_START || type == PERIOD_START_NOCALC) {
+                EditCalendarEntryDialogFragment.newInstance(
+                        EditCalendarEntryDialogFragment.TYPE_REMOVE_PERIOD, yearCurrent, monthCurrent, day
+                ).show(getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG);
             } else {
-                if (type == PERIOD_START || type == PERIOD_START_NOCALC) {
-                    EditCalendarEntryDialogFragment.newInstance(EditCalendarEntryDialogFragment.TYPE_REMOVE_PERIOD, yearCurrent, monthCurrent, day).show(
-                            getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG
-                    );
-                } else {
-                    EditCalendarEntryDialogFragment.newInstance(EditCalendarEntryDialogFragment.TYPE_REMOVE, yearCurrent, monthCurrent, day).show(
-                            getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG
-                    );
-                }
+                EditCalendarEntryDialogFragment.newInstance(
+                        EditCalendarEntryDialogFragment.TYPE_REMOVE, yearCurrent, monthCurrent, day
+                ).show(getSupportFragmentManager(), EditCalendarEntryDialogFragment.TAG);
             }
         }
     }
 
-    /**
-     * Handle calender edit dialog result
-     */
     private void handleEditCalendarEntry(int type, int choice, int year, int month, int day) {
-        final GregorianCalendar date = new GregorianCalendar(yearCurrent, monthCurrent - 1, day);
+        final GregorianCalendar date = new GregorianCalendar(year, month - 1, day);
 
         if (choice == EditCalendarEntryDialogFragment.CHOICE_DETAILS) {
             showDetailsActivity(year, month, day);
-
             return;
         }
 
@@ -886,22 +980,14 @@ public class MainActivityApp extends AppCompatActivity
             if (type == EditCalendarEntryDialogFragment.TYPE_ADD) {
                 dbMain.addPeriod(date);
                 databaseChanged();
-
-                return;
-            }
-
-            if (type == EditCalendarEntryDialogFragment.TYPE_REMOVE || type == EditCalendarEntryDialogFragment.TYPE_REMOVE_PERIOD) {
+            } else if (type == EditCalendarEntryDialogFragment.TYPE_REMOVE
+                    || type == EditCalendarEntryDialogFragment.TYPE_REMOVE_PERIOD) {
                 dbMain.removePeriod(date);
                 databaseChanged();
-
-                return;
             }
         }
     }
 
-    /**
-     * Helper to show the details activity for a specific day
-     */
     private void showDetailsActivity(int year, int month, int day) {
         Intent details = new Intent(MainActivityApp.this, DetailsActivity.class);
         details.putExtra("year", year);
@@ -910,123 +996,105 @@ public class MainActivityApp extends AppCompatActivity
         detailsResultLauncher.launch(details);
     }
 
-    /**
-     * Helper to handle changes in the database
-     */
     private void databaseChanged() {
-        // Update calculated values
         dbMain.loadCalculatedData();
         calendarUpdate();
 
-        // Notify backup agent about the change and mark DB as clean
         BackupManager bm = new BackupManager(this);
         bm.dataChanged();
+
+        ReminderScheduler.rescheduleAll(this);
+        PeriodicalWidgetProvider.requestUpdate(this);
     }
 
     private Uri getUriBackup(Context context) {
         PreferenceUtils preferences = new PreferenceUtils(context);
         String backupUriString = preferences.getString("backup_uri", "");
-
-        if (backupUriString.isEmpty()) {
+        if (backupUriString == null || backupUriString.isEmpty()) {
             return null;
         }
-
         return Uri.parse(backupUriString);
     }
 
-    /**
-     * Handler for date selection in list views
-     */
     protected void handleActivityResultPickDate(Intent data) {
         Bundle extras = data.getExtras();
         if (extras != null) {
-            monthCurrent = Integer.parseInt(Objects.requireNonNull(extras.getString("month"))) + 1;
-            yearCurrent = Integer.parseInt(Objects.requireNonNull(extras.getString("year")));
-            calendarUpdate();
+            String monthStr = extras.getString("month");
+            String yearStr = extras.getString("year");
+            if (monthStr != null && yearStr != null) {
+                monthCurrent = Integer.parseInt(Objects.requireNonNull(monthStr)) + 1;
+                yearCurrent = Integer.parseInt(Objects.requireNonNull(yearStr));
+                calendarUpdate();
+            }
         }
     }
 
-    /**
-     * Handler for activity result - options changed
-     */
     protected void loadOptions() {
-        PreferenceUtils preferenceUtils = new PreferenceUtils(this);
-        String locale = preferenceUtils.getString("locale", "system");
-        currentLocale = locale;
+        dbMain.restorePreferences();
+        dbMain.loadCalculatedData();
+        AppThemeManager.applySavedTheme(this);
+        ReminderScheduler.rescheduleAll(this);
+        PeriodicalWidgetProvider.requestUpdate(this);
         this.recreate();
-        /*
-        if(currentLocale.equals(locale)) {
-            databaseChanged();
-            calendarUpdate();
-        } else {
-            currentLocale = locale;
-            this.recreate();
-        }
-        */
     }
 
-    /**
-     * Update calendar view
-     */
     protected void updateCalendarView() {
         dbMain.loadCalculatedData();
         calendarUpdate();
+        ReminderScheduler.rescheduleAll(this);
+        PeriodicalWidgetProvider.requestUpdate(this);
     }
 
-    /**
-     * Handler for activity result - storage selection for backup
-     */
+    private boolean takePersistableTreePermission(@NonNull Uri storageUri, int intentFlags) {
+        int takeFlags = intentFlags & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        if (takeFlags == 0) {
+            takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+        }
+        try {
+            getContentResolver().takePersistableUriPermission(storageUri, takeFlags);
+            return true;
+        } catch (SecurityException e) {
+            try {
+                getContentResolver().takePersistableUriPermission(
+                        storageUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                return false;
+            } catch (SecurityException ignored) {
+                return false;
+            }
+        }
+    }
+
     protected void handleActivityResultStorageAccessSelectBackup(Intent data) {
-        if (data != null) {
-            Uri storageUri = data.getData();
-            assert storageUri != null;
-            getContentResolver().takePersistableUriPermission(
-                    storageUri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            dbMain.setOption("backup_uri", storageUri.toString());
-            dbMain.restorePreferences();
-            doBackup();
+        if (data == null || data.getData() == null) return;
+        Uri storageUri = data.getData();
+        boolean granted = takePersistableTreePermission(storageUri, data.getFlags());
+        if (!granted) {
+            Toast.makeText(this, R.string.storage_permission_denied, Toast.LENGTH_LONG).show();
+            return;
         }
+        dbMain.setOption("backup_uri", storageUri.toString());
+        dbMain.restorePreferences();
+        doBackup();
     }
 
-    /**
-     * Handler for activity result - storage selection for restore
-     */
     protected void handleActivityResultStorageAccessSelectRestore(Intent data) {
-        if (data != null) {
-            Uri storageUri = data.getData();
-            assert storageUri != null;
-            getContentResolver().takePersistableUriPermission(
-                    storageUri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            dbMain.setOption("backup_uri", storageUri.toString());
-            dbMain.restorePreferences();
-            doRestore();
-        }
+        if (data == null || data.getData() == null) return;
+        Uri storageUri = data.getData();
+        takePersistableTreePermission(storageUri, data.getFlags());
+        dbMain.setOption("backup_uri", storageUri.toString());
+        dbMain.restorePreferences();
+        doRestore();
     }
-
-    /**
-     * Touch dispatcher to pass events to the gesture detector to detect swipes on the UI
-     */
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
         boolean result = super.dispatchTouchEvent(e);
-
-        // Only dispatch touch event to gesture detector,
-        // if the navigation drawer is not active (opening, closing etc.)
         if (!navigationDrawerActive) {
             return gestureDetector.onTouchEvent(e);
         }
-
         return result;
     }
 
-    /**
-     * Gesture detector to handle swipes on the UI
-     */
     private class CalendarGestureDetector extends SimpleOnGestureListener {
         private static final int SWIPE_MIN_DISTANCE = 120;
         private static final int SWIPE_MAX_OFF_PATH = 250;
@@ -1035,11 +1103,9 @@ public class MainActivityApp extends AppCompatActivity
         @Override
         public boolean onFling(MotionEvent e1, @NonNull MotionEvent e2, float velocityX, float velocityY) {
             try {
-                // if swipe is not straight enough then ignore
-                if (Math.abs(e1.getY() - e2.getY()) > SWIPE_MAX_OFF_PATH) {
+                if (e1 == null || Math.abs(e1.getY() - e2.getY()) > SWIPE_MAX_OFF_PATH) {
                     return false;
                 }
-
                 if (e1.getX() - e2.getX() > SWIPE_MIN_DISTANCE
                         && Math.abs(velocityX) > SWIPE_THRESHOLD_VELOCITY) {
                     goNext(null);
@@ -1047,11 +1113,9 @@ public class MainActivityApp extends AppCompatActivity
                         && Math.abs(velocityX) > SWIPE_THRESHOLD_VELOCITY) {
                     goPrev(null);
                 }
-            } catch (Exception e) {
-                // nothing
+            } catch (Exception ignored) {
             }
             return false;
         }
     }
 }
-

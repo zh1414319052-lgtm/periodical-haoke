@@ -1,6 +1,7 @@
 /*
  * Periodical settings activity
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,24 +23,24 @@ import android.os.Bundle;
 import android.view.MenuItem;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends BaseLocaleActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        // Set up main toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(R.string.options_title);
 
-        // Add settings fragment to view
+        applySystemBarInsets(findViewById(R.id.root_settings), toolbar, findViewById(R.id.idFrameLayout));
+
         if (findViewById(R.id.idFrameLayout) != null) {
             if (savedInstanceState != null) {
                 return;
@@ -51,12 +52,9 @@ public class SettingsActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * Handler for ICS "home" button
-     */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {// Home icon in action bar clicked, then close activity
+        if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
         }

@@ -2,25 +2,88 @@
 <html lang="en-US">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>About</title>
+<style type="text/css">
+:root { color-scheme: light dark; }
+body {
+    font-family: sans-serif;
+    line-height: 1.6;
+    margin: 14px;
+    font-size: 14.5px;
+    background-color: transparent;
+    color: #1E2433;
+}
+body.dark {
+    background-color: transparent;
+    color: #F4F7FC;
+}
+h1 { font-size: 1.32em; margin: 0 0 6px 0; letter-spacing: -0.01em; }
+h2 { font-size: 0.96em; font-weight: normal; color: #5E677D; margin: 0 0 12px 0; }
+body.dark h2 { color: #A7B2C8; }
+a { color: #D8486B; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; word-break: break-all; }
+body.dark a { color: #F68FA5; }
+.card {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background-color: rgba(234, 109, 135, 0.08);
+    border: 1px solid rgba(234, 109, 135, 0.22);
+    margin: 12px 0;
+}
+body.dark .card {
+    background-color: rgba(242, 128, 152, 0.12);
+    border-color: rgba(242, 128, 152, 0.26);
+}
+.privacy {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background-color: rgba(83, 159, 212, 0.10);
+    border: 1px solid rgba(83, 159, 212, 0.24);
+    margin: 12px 0;
+}
+body.dark .privacy {
+    background-color: rgba(114, 187, 236, 0.12);
+    border-color: rgba(114, 187, 236, 0.26);
+}
+</style>
 <script type="text/javascript">
 function replace(id, newContent)
 {
-    document.getElementById(id).innerHTML = newContent;
+    var el = document.getElementById(id);
+    if (el) el.textContent = newContent;
+}
+function setDarkMode(enabled)
+{
+    if (enabled) {
+        document.body.classList.add('dark');
+    } else {
+        document.body.classList.remove('dark');
+    }
 }
 </script>
 </head>
 <body>
 <h1>Periodical <span id="version"></span></h1>
 
-<h2>A calendar to track your menstruation and calculate possible fertile days<br />
-Copyright © 2012-<span id="year"></span> Arno Welzel</h2>
+<h2>A privacy-first calendar to track your menstruation and estimate fertile days (Frosted Glass Edition)<br />
+Copyright © 2012-<span id="year"></span> Arno Welzel &amp; Haoke Community Contributors</h2>
 
-<p>Backup path on device:</p>
+<div class="card">
+<p style="margin:0;"><strong>Community-enhanced build based on Periodical</strong> (upstream <span id="upstream_version"></span>, GPL-3.0-or-later).<br />
+Upstream repository: <a href="https://codeberg.org/askaaron/periodical">https://codeberg.org/askaaron/periodical</a><br />
+Modified source repository: <a href="https://github.com/zh1414319052-lgtm/periodical-haoke">https://github.com/zh1414319052-lgtm/periodical-haoke</a><br />
+Haoke software page: <a href="https://www.haoke.org/software/6b78767588e04f8d">https://www.haoke.org/software/6b78767588e04f8d</a></p>
+</div>
+
+<div class="privacy">
+<p style="margin:0;"><strong>Privacy &amp; Network Disclosure:</strong> All cycle dates, BBT logs, symptoms, notes, custom tags, and your privacy PIN remain 100% local on your device and are never uploaded. Network access is used solely to fetch read-only Ed25519-signed release metadata from <code>haoke.org</code> for optional update verification—zero ads, zero accounts, zero analytics.</p>
+</div>
+
+<p><strong>Backup path on device:</strong></p>
 
 <p><span style="word-break: break-all;" id="backupfolder"></span></p>
 
-<p>Translation:</p>
+<p><strong>Translation contributors:</strong></p>
 
 <p><span id="translation"></span></p>
 
@@ -33,6 +96,6 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Gen
 more details.</p>
 
 <p>You should have received a copy of the GNU General Public License along with this program.
-If not, see <a href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</a>.</p>
+If not, see <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
 </body>
 </html>

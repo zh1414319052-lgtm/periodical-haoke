@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Periodical</string>
+    <string name="app_name">月经周期日历</string>
     <string name="menuitem_help">帮助</string>
-    <string name="menuitem_about">关于 …</string>
+    <string name="menuitem_about">关于</string>
     <string name="current_day">今天</string>
-    <string name="menuitem_list">列表</string>
-    <string name="menuitem_listdetails">详情列表</string>
-    <string name="menuitem_copy">备份</string>
-    <string name="menuitem_restore">还原</string>
-    <string name="menuitem_options">首选项</string>
+    <string name="menuitem_list">经期列表</string>
+    <string name="menuitem_listdetails">详情清单</string>
+    <string name="menuitem_copy">备份数据</string>
+    <string name="menuitem_restore">还原数据</string>
+    <string name="menuitem_export_csv">导出 CSV 表格</string>
+    <string name="menuitem_options">设置</string>
     <string name="menuitem_exit">退出</string>
-    <string name="main_calday_su">周日</string>
-    <string name="main_calday_mo">周一</string>
-    <string name="main_calday_tu">周二</string>
-    <string name="main_calday_we">周三</string>
-    <string name="main_calday_th">周四</string>
-    <string name="main_calday_fr">周五</string>
-    <string name="main_calday_sa">周六</string>
+    <string name="main_calday_su">日</string>
+    <string name="main_calday_mo">一</string>
+    <string name="main_calday_tu">二</string>
+    <string name="main_calday_we">三</string>
+    <string name="main_calday_th">四</string>
+    <string name="main_calday_fr">五</string>
+    <string name="main_calday_sa">六</string>
     <string name="main_calday_su_description">周日</string>
     <string name="main_calday_mo_description">周一</string>
     <string name="main_calday_tu_description">周二</string>
@@ -24,99 +25,77 @@
     <string name="main_calday_th_description">周四</string>
     <string name="main_calday_fr_description">周五</string>
     <string name="main_calday_sa_description">周六</string>
-    <string name="details_title">详情</string>
-    <string name="list_title">列表</string>
-    <string name="list_details_title">详情列表</string>
-    <string name="info_title">信息</string>
-    <string name="about_title">关于 …</string>
-    <string name="help_title">帮助</string>
+    <string name="details_title">单日详情</string>
+    <string name="list_title">经期列表</string>
+    <string name="list_details_title">详情清单</string>
+    <string name="info_title">周期统计与图例</string>
+    <string name="about_title">关于</string>
+    <string name="help_title">使用帮助</string>
     <string name="backup_title">备份数据</string>
-    <string name="backup_text">您想要备份当前数据吗？这将替换上一次备份！</string>
-    <string name="backup_selectfolder">请选择保存备份的位置。 需要您授权应用访问此位置，此位置将用于当前以及以后的备份。\n\n要了解更多备份相关内容，请参阅帮助菜单。</string>
-    <string name="backup_ok">OK</string>
+    <string name="backup_text">确定要备份当前数据吗？这将覆盖所选位置的上一次备份。</string>
+    <string name="backup_selectfolder">请选择保存备份文件的文件夹，并授予应用访问该位置的权限，后续备份也会继续使用此位置。\n\n如需了解备份说明，请查看“帮助”。</string>
+    <string name="backup_ok">确定</string>
     <string name="backup_cancel">取消</string>
-    <string name="backup_newfolder">选择新位置</string>
+    <string name="backup_newfolder">重新选择位置</string>
     <string name="backup_help">帮助</string>
     <string name="backup_finished">备份完成</string>
-    <string name="backup_noruiyet">未选定任何位置</string>
-    <string name="backup_failed">备份失败！</string>
+    <string name="backup_noruiyet">尚未选择备份位置</string>
+    <string name="backup_failed">备份失败，请检查文件夹写入权限或重新选择位置。</string>
     <string name="restore_title">还原数据</string>
-    <string name="restore_selectfolder">请选择备份保存的位置(此位置将创建一个名为\"de.arnowelzel.android.periodal\"的备份目录)。</string>
-    <string name="restore_text">是否要恢复上次的备份？\n这将覆盖当前数据！</string>
-    <string name="restore_ok">OK</string>
+    <string name="restore_selectfolder">请选择保存备份文件（Periodical-backup.json.gz）的文件夹，同时也兼容旧版子目录备份。</string>
+    <string name="restore_text">确定要还原上次备份吗？\n这将覆盖当前的全部本地记录！</string>
+    <string name="restore_ok">确定</string>
     <string name="restore_cancel">取消</string>
     <string name="restore_finished">还原完成</string>
-    <string name="restore_failed">还原失败！</string>
-    <string name="permissions_needed">想要创建或还原备份，Periodical 需要获取访问文件存储权限。</string>
-    <string name="permissions_needed_ok">OK</string>
-    <string name="event_periodstart">周期已开始</string>
-    <string name="event_periodlength">上一生理周期有 %s 天</string>
-    <string name="event_ignored">周期被忽略</string>
+    <string name="restore_failed">还原失败，所选文件夹中未找到有效的备份文件。</string>
+    <string name="export_csv_finished">CSV 表格导出完成</string>
+    <string name="export_csv_failed">CSV 表格导出失败！</string>
+    <string name="export_csv_empty">暂无可导出的经期记录</string>
+    <string name="storage_picker_unavailable">当前设备未提供系统文件选择器，无法选择保存位置</string>
+    <string name="storage_permission_denied">未能获取该文件夹的读写权限，请改选其他目录</string>
+    <string name="browser_unavailable">未找到可打开此链接的浏览器应用</string>
+    <string name="permissions_needed">创建或还原备份需要授予文件夹访问权限。</string>
+    <string name="permissions_needed_ok">确定</string>
+    <string name="event_periodstart">经期开始</string>
+    <string name="event_periodstart_nocalc">经期开始（不计入平均）</string>
+    <string name="event_periodlength">上一周期共 %s 天</string>
+    <string name="event_ignored">周期长度已忽略</string>
     <string name="event_periodfirst">首条记录</string>
     <string name="calendaraction_title">编辑日历记录</string>
-    <string name="calendaraction_add">将这天标为“经期”？</string>
+    <string name="calendaraction_add">将这一天标记为“经期”？</string>
     <string name="calendaraction_remove">移除当天的“经期”标记？</string>
-    <string name="calendaraction_removeperiod">移除此次周期记录？</string>
-    <string name="calendaraction_ok">是的</string>
-    <string name="calendaraction_cancel">不是</string>
+    <string name="calendaraction_removeperiod">移除此次经期记录？</string>
+    <string name="calendaraction_ok">是</string>
+    <string name="calendaraction_cancel">否</string>
     <string name="calendaraction_details">编辑详情</string>
-    <string name="options_title">首选项</string>
+    <string name="options_title">设置</string>
     <string name="pref_locale">语言</string>
     <string-array name="list_locales">
-        <item>默认</item>
-        <item>南非荷兰语</item>
-        <item>Azərbaycan</item>
-        <item>Euskara</item>
-        <item>Българска</item>
-        <item>Català</item>
-        <item>Čeština</item>
-        <item>Nederlands</item>
-        <item>English</item>
-        <item>Français</item>
-        <item>Deutsch</item>
-        <item>Ελληνικά</item>
-        <item>עִברִית</item>
-        <item>Italiana</item>
-        <item>日本語</item>
-        <item>فارسی</item>
-        <item>Polski</item>
-        <item>Português no Brasil</item>
-        <item>Русский</item>
-        <item>Española</item>
-        <item>Türkçe</item>
-        <item>Українська</item>
+        <item>跟随系统（中/英）</item>
         <item>简体中文</item>
+        <item>English</item>
     </string-array>
     <string-array name="values_locales">
         <item>system</item>
-        <item>af</item>
-        <item>az</item>
-        <item>eu</item>
-        <item>bg</item>
-        <item>ca</item>
-        <item>cs</item>
-        <item>nl</item>
-        <item>en</item>
-        <item>fr</item>
-        <item>de</item>
-        <item>el</item>
-        <item>iw</item>
-        <item>it</item>
-        <item>ja</item>
-        <item>fa</item>
-        <item>pl</item>
-        <item>pt-rBR</item>
-        <item>ru</item>
-        <item>es</item>
-        <item>tr</item>
-        <item>uk</item>
         <item>zh</item>
+        <item>en</item>
     </string-array>
-    <string name="pref_periodlength">默认经期长度 (天)</string>
-    <string name="invalid_period_length">默认的经期天数必须介于 1 到 14 之间 ！</string>
-    <string name="pref_luteallength">黄体期(天)</string>
-    <string name="invalid_luteal_length">黄体期至少 1 天！</string>
-    <string name="pref_startofweek">每周开始</string>
+    <string name="pref_theme">外观主题</string>
+    <string-array name="list_themes">
+        <item>跟随系统</item>
+        <item>浅色模式</item>
+        <item>深色模式</item>
+    </string-array>
+    <string-array name="values_themes">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+    <string name="pref_periodlength">默认经期长度（天）</string>
+    <string name="invalid_period_length">默认经期长度必须介于 1 到 14 天之间！</string>
+    <string name="pref_luteallength">黄体期长度（天）</string>
+    <string name="invalid_luteal_length">黄体期长度至少为 1 天！</string>
+    <string name="pref_startofweek">每周起始日</string>
     <string-array name="list_startofweek">
         <item>星期日</item>
         <item>星期一</item>
@@ -135,61 +114,294 @@
         <item>5</item>
         <item>6</item>
     </string-array>
-    <string name="pref_maximum_cycle_length">最大经期长度</string>
-    <string name="invalid_maximum_cycle_length">最大周期长度至少为 60！</string>
-    <string name="pref_direct_details">查看详情</string>
-    <string name="pref_show_cycle">显示经期第几天</string>
+    <string name="pref_maximum_cycle_length">最大周期长度（天）</string>
+    <string name="invalid_maximum_cycle_length">最大周期长度至少为 60 天！</string>
+    <string name="pref_predicted_cycles">预测未来周期数</string>
+    <string-array name="list_predicted_cycles">
+        <item>2 个周期</item>
+        <item>3 个周期（默认）</item>
+        <item>4 个周期</item>
+        <item>5 个周期</item>
+        <item>6 个周期</item>
+    </string-array>
+    <string-array name="values_predicted_cycles">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string name="pref_predicted_cycles_warning">超过 3 个周期的远期预测仅按历史均值推算，可能与实际日期存在较大偏差。</string>
+    <string name="pref_continuous_cycle_count">预测期连续累计周期天数</string>
+    <string name="pref_continuous_cycle_count_summary">在预测周期内不重新从第 1 天计数，方便直观查看当前周期已持续天数</string>
+    <string name="pref_direct_details">点击日期直接打开详情</string>
+    <string name="pref_show_cycle">显示周期第几天</string>
+    <string name="pref_show_fertility">显示易受孕期与排卵日</string>
     <string name="previous_month">上个月</string>
     <string name="next_month">下个月</string>
-    <string name="label_cycle_count">周期数</string>
+    <string name="label_cycle_count">已记录周期数</string>
     <string name="label_average_cycle">平均周期</string>
+    <string name="label_median_cycle">周期中位数</string>
     <string name="label_shortest_cycle">最短周期</string>
-    <string name="label_longest_cycle">最长经期</string>
+    <string name="label_longest_cycle">最长周期</string>
+    <string name="label_days_value">%d 天</string>
+    <string name="label_not_available">—</string>
+    <string name="info_insufficient_cycles">至少记录 2 次经期开始日期后，将自动计算周期统计并预测未来周期。</string>
+    <string name="info_legend_title">日历颜色与符号说明</string>
+    <string name="info_legend_period">已记录经期（顶部圆点代表经期流量强度）</string>
+    <string name="info_legend_predicted">预测经期</string>
+    <string name="info_legend_fertile">估算易受孕期（冰川蓝「排卵」代表估算排卵日）</string>
+    <string name="info_legend_infertile">估算不易受孕期</string>
+    <string name="info_legend_icons">心形 = 同房 · 光点 = 备注或症状 · 玫瑰环 = 今天</string>
+    <string name="info_medical_notice">提示：周期与易受孕期仅按 Knaus-Ogino 日历法估算，仅供个人记录参考，不可作为可靠避孕依据。</string>
+    <string name="list_empty_periods">暂无经期记录。\n点击日历中的任意日期即可快速记录经期。</string>
+    <string name="list_empty_details">暂无详情记录。\n打开任意日期的详情页即可记录流量、备注、心情或症状。</string>
+    <string name="list_empty_filtered">当前筛选条件下暂无匹配记录。</string>
+    <string name="filter_search_hint">搜索备注、心情或症状…</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_period">仅经期</string>
+    <string name="filter_notes">含备注</string>
+    <string name="filter_intercourse">同房</string>
+    <string name="filter_symptoms">含症状</string>
     <string name="label_infertile">不易受孕</string>
     <string name="label_fertile">易受孕</string>
     <string name="label_fertile_standard">易受孕</string>
     <string name="label_period_started">经期开始</string>
+    <string name="label_period_started_nocalc">经期开始（不计入平均）</string>
     <string name="label_period">经期</string>
     <string name="label_period_predicted">预测经期</string>
-    <string name="label_ovulation">排卵</string>
+    <string name="label_ovulation">排卵日</string>
     <string name="asset_about">zh/about.html</string>
     <string name="asset_help">zh/help.html</string>
-    <string name="label_details_period">经期</string>
+    <string name="label_details_period">经期状态</string>
     <string name="label_details_yes">是</string>
+    <string name="label_details_yes_nocalc">是（不计入平均）</string>
+    <string name="label_details_nocalc_info">说明：勾选“不计入平均”的经期不会影响平均周期长度与预测计算。适用于因特殊情况出现明显偏长或偏短周期时。</string>
     <string name="label_details_no">否</string>
-    <string name="label_details_intensity">症状强度</string>
+    <string name="label_details_intensity">经期流量强度</string>
     <string name="label_details_intensity1">1</string>
     <string name="label_details_intensity2">2</string>
     <string name="label_details_intensity3">3</string>
-    <string name="label_details_intensity4">4(强烈)</string>
+    <string name="label_details_intensity4">4（较强）</string>
     <string name="label_details_notes">备注</string>
+    <string name="label_details_notes_hint">在此输入当日备注…</string>
     <string name="label_details_events">事件</string>
     <string name="label_details_mood">心情</string>
     <string name="label_details_symptoms">症状</string>
     <string name="label_details_ev1" tools:keep="@string/label_details_ev1">同房</string>
-    <string name="label_details_ev2" tools:keep="@string/label_details_ev2">腹痛</string>
+    <string name="label_details_ev2" tools:keep="@string/label_details_ev2">腹痛/痛经</string>
     <string name="label_details_ev3" tools:keep="@string/label_details_ev3">背痛</string>
-    <string name="label_details_ev4" tools:keep="@string/label_details_ev4">左侧中部痛</string>
-    <string name="label_details_ev5" tools:keep="@string/label_details_ev5">右侧中部痛</string>
-    <string name="label_details_ev6" tools:keep="@string/label_details_ev6">乳房疼痛/拉扯疼痛</string>
-    <string name="label_details_ev7" tools:keep="@string/label_details_ev7">鹅口疮/念珠菌</string>
+    <string name="label_details_ev4" tools:keep="@string/label_details_ev4">左侧排卵痛</string>
+    <string name="label_details_ev5" tools:keep="@string/label_details_ev5">右侧排卵痛</string>
+    <string name="label_details_ev6" tools:keep="@string/label_details_ev6">乳房胀痛/牵拉痛</string>
+    <string name="label_details_ev7" tools:keep="@string/label_details_ev7">念珠菌感染</string>
     <string name="label_details_ev8" tools:keep="@string/label_details_ev8">分泌物</string>
-    <string name="label_details_ev9" tools:keep="@string/label_details_ev9">大出血</string>
+    <string name="label_details_ev9" tools:keep="@string/label_details_ev9">经量过多</string>
     <string name="label_details_ev10" tools:keep="@string/label_details_ev10">体温波动</string>
-    <string name="label_details_ev11" tools:keep="@string/label_details_ev11">粉刺</string>
+    <string name="label_details_ev11" tools:keep="@string/label_details_ev11">长痘/粉刺</string>
     <string name="label_details_ev12" tools:keep="@string/label_details_ev12">腹胀</string>
-    <string name="label_details_ev13" tools:keep="@string/label_details_ev13">眩晕</string>
+    <string name="label_details_ev13" tools:keep="@string/label_details_ev13">头晕/乏力</string>
     <string name="label_details_ev14" tools:keep="@string/label_details_ev14">烦躁</string>
     <string name="label_details_ev15" tools:keep="@string/label_details_ev15">恶心</string>
-    <string name="label_details_ev16" tools:keep="@string/label_details_ev16">食欲</string>
+    <string name="label_details_ev16" tools:keep="@string/label_details_ev16">食欲增强/嘴馋</string>
     <string name="label_details_ev17" tools:keep="@string/label_details_ev17">头痛/偏头痛</string>
     <string name="label_details_ev18" tools:keep="@string/label_details_ev18">避孕药</string>
-    <string name="label_details_ev19" tools:keep="@string/label_details_ev19">少量出血</string>
+    <string name="label_details_ev19" tools:keep="@string/label_details_ev19">少量点滴出血</string>
     <string name="label_details_ev20" tools:keep="@string/label_details_ev20">疲劳</string>
     <string name="label_details_ev21" tools:keep="@string/label_details_ev21">精力充沛</string>
-    <string name="label_details_ev22" tools:keep="@string/label_details_ev22">悲伤</string>
-    <string name="label_details_ev23" tools:keep="@string/label_details_ev23">易怒</string>
-    <string name="label_period_day">经期，第%d天</string>
+    <string name="label_details_ev22" tools:keep="@string/label_details_ev22">情绪低落</string>
+    <string name="label_details_ev23" tools:keep="@string/label_details_ev23">焦虑/易怒</string>
+    <string name="label_details_ev24" tools:keep="@string/label_details_ev24">其他避孕方式</string>
+    <string name="label_period_day">经期第 %d 天</string>
     <string name="navigation_drawer_open">打开导航栏</string>
     <string name="navigation_drawer_close">关闭导航栏</string>
+
+    <!-- 设置分组 -->
+    <string name="pref_cat_general">显示与日历</string>
+    <string name="pref_cat_cycle">周期与预测</string>
+    <string name="pref_cat_reminders">本地定时提醒</string>
+    <string name="pref_cat_privacy">隐私与安全</string>
+
+    <!-- 首页状态条、农历与暂停预测 -->
+    <string name="pref_show_status_banner">显示首页周期状态条</string>
+    <string name="pref_show_lunar">显示农历与节气</string>
+    <string name="pref_show_lunar_summary">在月历格子内附带显示农历日期与二十四节气</string>
+    <string name="pref_direct_details_summary">提示：长按月历中任意日期均可直接打开单日详情</string>
+    <string name="pref_pause_prediction">暂停周期预测（孕期 / 调理期）</string>
+    <string name="pref_pause_prediction_summary">怀孕、哺乳或调理停经期间冻结未来预测，不干扰历史统计</string>
+    <string name="status_banner_paused">已暂停周期预测（孕期 / 调理模式）</string>
+    <string name="status_banner_no_data">点击日期快速标记经期 · 长按任意日期直达详情</string>
+    <string name="status_banner_period_day">经期第 %1$d 天 · 当前周期第 %2$d 天</string>
+    <string name="status_banner_countdown">周期第 %1$d 天 · 预计 %2$d 天后经期</string>
+    <string name="status_banner_due_today">周期第 %1$d 天 · 预计今日经期开始</string>
+    <string name="status_banner_delayed">周期第 %1$d 天 · 预计经期已推迟 %2$d 天</string>
+    <string name="status_banner_need_more">周期第 %1$d 天 · 记录满 2 次经期后开启自动预测</string>
+
+    <!-- 基础体温与宫颈黏液 -->
+    <string name="label_details_bbt">基础体温（℃）</string>
+    <string name="label_details_bbt_hint">例如 36.55（范围 34.0–42.0 ℃）</string>
+    <string name="invalid_bbt_value">体温须介于 34.0 至 42.0 ℃ 之间</string>
+    <string name="label_details_mucus">宫颈黏液状态</string>
+    <string-array name="list_cervical_mucus">
+        <item>未记录</item>
+        <item>干燥</item>
+        <item>黏稠</item>
+        <item>乳状</item>
+        <item>蛋清拉丝</item>
+        <item>水样</item>
+    </string-array>
+    <string name="label_bbt_short">基础体温：%.2f ℃</string>
+    <string name="label_mucus_short">宫颈黏液：%s</string>
+
+    <!-- 置顶与自定义标签 -->
+    <string name="label_details_pinned">常用置顶标签</string>
+    <string name="label_details_custom">自定义标签</string>
+    <string name="action_add_custom_tag">+ 新增自定义标签</string>
+    <string name="dialog_add_custom_tag_title">新增自定义标签</string>
+    <string name="dialog_add_custom_tag_hint">例如：布洛芬、熬夜、运动</string>
+    <string name="custom_tag_empty_error">请输入标签名称</string>
+    <string name="custom_tag_duplicate_error">该标签已存在</string>
+    <string name="custom_tag_added">已添加自定义标签</string>
+    <string name="custom_tag_deleted">已删除自定义标签</string>
+    <string name="dialog_delete_custom_tag_title">删除自定义标签</string>
+    <string name="dialog_delete_custom_tag_message">确定删除自定义标签“%s”吗？（不影响其他已记录日期数据）</string>
+    <string name="hint_pin_symptom">长按任意标签可置顶/取消置顶到顶部常用区</string>
+    <string name="toast_symptom_pinned">已置顶到常用标签</string>
+    <string name="toast_symptom_unpinned">已取消置顶</string>
+
+    <!-- 趋势图表与妇科就诊摘要 -->
+    <string name="label_average_period_duration">平均经期天数</string>
+    <string name="info_chart_cycle_title">近 12 次周期长度趋势</string>
+    <string name="info_chart_cycle_empty">至少记录 2 个完整周期后将自动绘制周期趋势图。</string>
+    <string name="info_chart_cycle_avg_legend">虚线 = 平均周期（%d 天）</string>
+    <string name="info_chart_bbt_title">基础体温（BBT）变化曲线</string>
+    <string name="info_chart_bbt_empty">在单日详情中输入基础体温后，将自动绘制体温曲线。</string>
+    <string name="info_paused_badge">当前已在设置中开启“暂停周期预测”。</string>
+    <string name="action_copy_medical_summary">复制就诊摘要</string>
+    <string name="action_export_medical_pdf">导出 PDF 报告</string>
+    <string name="medical_summary_copied">就诊摘要已复制到剪贴板</string>
+    <string name="medical_pdf_exported">PDF 就诊报告导出完成</string>
+    <string name="medical_pdf_failed">PDF 报告导出失败！</string>
+    <string name="medical_summary_title">月经周期就诊参考摘要</string>
+    <string name="medical_summary_generated">生成时间：%s</string>
+    <string name="medical_summary_lmp">末次月经开始日期（LMP）：%s</string>
+    <string name="medical_summary_stats">记录周期：%1$d 次｜平均：%2$s｜中位数：%3$s｜范围：%4$s–%5$s｜平均经期：%6$s</string>
+    <string name="medical_summary_recent_periods">近期经期记录（最多 12 次）：</string>
+    <string name="medical_summary_top_symptoms">近 6 个月高频症状与心情：</string>
+    <string name="medical_summary_bbt">近期基础体温记录（最多 30 条）：共 %1$d 次，区间 %2$.2f – %3$.2f ℃</string>
+    <string name="medical_summary_none">暂无记录</string>
+
+    <!-- 本地隐私锁与后台防窥 -->
+    <string name="pref_privacy_lock">启用本地隐私锁</string>
+    <string name="pref_privacy_lock_summary">打开应用或从后台返回时需验证 PIN 码或生物识别</string>
+    <string name="pref_privacy_change_pin">设置或修改 PIN 码</string>
+    <string name="pref_privacy_biometric">允许指纹 / 面容解锁</string>
+    <string name="pref_privacy_biometric_summary">在设备支持时优先调用系统生物识别验证</string>
+    <string name="pref_privacy_screen_secure">后台防窥屏与禁止截屏</string>
+    <string name="pref_privacy_screen_secure_summary">在系统多任务切换界面隐藏应用内容并禁止截屏</string>
+    <string name="pref_widget_discreet">桌面小组件隐私文案</string>
+    <string name="pref_widget_discreet_summary">在桌面只显示中性倒计时字样，不暴露“经期”等敏感词</string>
+    <string name="lock_title">解锁月经周期日历</string>
+    <string name="lock_subtitle">请输入隐私 PIN 码继续</string>
+    <string name="lock_pin_hint">请输入 4–8 位数字 PIN 码</string>
+    <string name="lock_unlock_button">解锁</string>
+    <string name="lock_biometric_button">指纹 / 面容解锁</string>
+    <string name="lock_wrong_pin">PIN 码错误，请重试</string>
+    <string name="lock_biometric_title">验证身份</string>
+    <string name="lock_biometric_subtitle">请使用生物识别解锁您的隐私日历</string>
+    <string name="lock_biometric_negative">改用 PIN 码</string>
+    <string name="dialog_set_pin_title">设置隐私 PIN 码</string>
+    <string name="dialog_set_pin_message">请输入 4–8 位数字 PIN 码（仅本地加盐哈希存储，不写入备份）：</string>
+    <string name="dialog_confirm_pin_hint">请再次输入以确认 PIN 码</string>
+    <string name="pin_too_short">PIN 码须为 4–8 位纯数字</string>
+    <string name="pin_mismatch">两次输入的 PIN 码不一致</string>
+    <string name="pin_saved">隐私 PIN 码已保存</string>
+    <string name="pin_disabled">已关闭本地隐私锁</string>
+
+    <!-- 本地定时提醒 -->
+    <string name="pref_reminder_period">经期临近提醒</string>
+    <string name="pref_reminder_period_summary">在预计经期到来前发送纯本地通知提醒</string>
+    <string name="pref_reminder_days_before">提前提醒天数</string>
+    <string-array name="list_reminder_days">
+        <item>提前 1 天</item>
+        <item>提前 2 天</item>
+        <item>提前 3 天</item>
+        <item>提前 5 天</item>
+        <item>提前 7 天</item>
+    </string-array>
+    <string-array name="values_reminder_days">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>7</item>
+    </string-array>
+    <string name="pref_reminder_ovulation">估算排卵日提醒</string>
+    <string name="pref_reminder_ovulation_summary">在估算排卵日当天发送本地提醒</string>
+    <string name="pref_reminder_pill">每日吃药 / 打卡提醒</string>
+    <string name="pref_reminder_pill_summary">每天在设定时间提醒服药或记录当日状态</string>
+    <string name="pref_reminder_time">提醒时间</string>
+    <string name="pref_reminder_discreet">通知栏使用隐私伪装文案</string>
+    <string name="pref_reminder_discreet_summary">锁屏通知仅显示“日历提醒”，避免泄露敏感健康信息</string>
+    <string name="reminder_permission_denied">未授予通知权限，无法发送本地提醒</string>
+    <string name="reminder_channel_name">本地定时提醒</string>
+    <string name="reminder_channel_desc">纯离线经期临近、排卵日与每日打卡提醒</string>
+    <string name="notif_discreet_title">日历提醒</string>
+    <string name="notif_discreet_body">您今天有一条个人日程记录提醒。</string>
+    <string name="notif_period_title">经期临近提醒</string>
+    <string name="notif_period_body">预计 %d 天后将迎来下次经期，请提前做好准备。</string>
+    <string name="notif_ovulation_title">估算排卵日提醒</string>
+    <string name="notif_ovulation_body">今天是系统估算的排卵日，仅供参考。</string>
+    <string name="notif_pill_title">每日服药与记录提醒</string>
+    <string name="notif_pill_body">别忘了按时服药或记录今天的身体状态。</string>
+
+    <!-- 桌面小组件 -->
+    <string name="widget_name">周期倒计时</string>
+    <string name="widget_discreet_label">日程提示</string>
+    <string name="widget_discreet_countdown">距下次 %d 天</string>
+    <string name="widget_discreet_day">第 %d 天</string>
+    <string name="widget_discreet_today">预计今日</string>
+    <string name="widget_discreet_delayed">已过 %d 天</string>
+    <string name="widget_discreet_paused">已暂停</string>
+    <string name="widget_no_data">点击记录</string>
+
+    <!-- 风格 D 柔雾琉璃首页与界面文案 -->
+    <string name="cta_log_today">+ 记录今天详情</string>
+    <string name="cta_stats_charts">统计图表</string>
+    <string name="btn_today_short">今天</string>
+    <string name="hero_unit_day">天</string>
+    <string name="hero_headline_countdown">距下次预计经期 %d 天</string>
+    <string name="hero_headline_due_today">预计今天开始经期</string>
+    <string name="hero_headline_delayed">预计经期已推迟 %d 天</string>
+    <string name="hero_headline_period_day">经期第 %d 天</string>
+    <string name="hero_headline_paused">已暂停周期预测</string>
+    <string name="hero_headline_no_data">点击日期开始记录</string>
+    <string name="hero_headline_need_more">周期第 %d 天</string>
+    <string name="hero_sub_countdown">周期第%1$d天 · 预计%2$s · 均值%3$d天</string>
+    <string name="hero_sub_period">当前周期第 %1$d 天 · 平均周期 %2$d 天</string>
+    <string name="hero_sub_period_no_avg">当前周期第 %d 天 · 长按日期直达详情</string>
+    <string name="hero_sub_paused">孕期/产后/停经模式 · 历史记录已保留</string>
+    <string name="hero_sub_no_data">轻触标记经期 · 长按日期直达详情</string>
+    <string name="hero_sub_need_more">再记录 1 次经期即可开启智能周期预测</string>
+    <string name="legend_short_period">已记录经期</string>
+    <string name="legend_short_predicted">预测经期</string>
+    <string name="legend_short_fertile">易受孕期</string>
+    <string name="legend_short_ovulation">排卵日</string>
+    <string name="cal_ovulation_badge">排卵</string>
+    <string name="cal_today_badge">今天</string>
+
+    <!-- 浩科签名更新检查 -->
+    <string name="pref_cat_about_updates">关于与更新</string>
+    <string name="pref_check_haoke_update">检查浩科版更新</string>
+    <string name="pref_check_haoke_update_summary">从 haoke.org 验证签名版本信息（绝不上传健康数据）</string>
+    <string name="menuitem_check_update">检查浩科版更新</string>
+    <string name="update_checking">正在检查浩科版更新…</string>
+    <string name="update_up_to_date">当前已是最新浩科版</string>
+    <string name="update_not_available">暂未发现可用的新版更新</string>
+    <string name="update_check_failed">无法连接更新服务，请稍后重试</string>
+    <string name="update_dialog_title">发现浩科新版 %s</string>
+    <string name="update_dialog_current_version">当前版本：%1$s → 新版本：%2$s</string>
+    <string name="update_action_open">前往下载页</string>
+    <string name="update_action_later">稍后提醒</string>
+    <string name="update_action_ignore">忽略此版本</string>
 </resources>

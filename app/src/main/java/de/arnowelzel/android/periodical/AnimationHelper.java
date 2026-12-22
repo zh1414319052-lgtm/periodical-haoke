@@ -1,94 +1,96 @@
 /*
- * Helper to create an animated calendar view
+ * Helper to create smooth GPU-composited calendar animations & tactile press motion
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package de.arnowelzel.android.periodical;
 
-import android.view.animation.AccelerateInterpolator;
+import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
+import android.os.Build;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
+import android.view.animation.AnimationSet;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.TranslateAnimation;
 
+import androidx.annotation.NonNull;
+
 /**
- * Helper for view animations
+ * Helper for calm, reduced-motion-aware view transitions and tactile capsule scale feedback.
  */
 class AnimationHelper {
-    /**
-     * Create an animation in from the right
-     *
-     * @return Animation into the view from the right
-     */
+    private static final long MONTH_DURATION_MS = 220L;
+
+    static boolean areAnimatorsEnabled() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+    }
+
+    private static Animation buildSlideFade(float fromX, float toX, float fromAlpha, float toAlpha) {
+        AnimationSet set = new AnimationSet(true);
+        if (!areAnimatorsEnabled()) {
+            set.setDuration(0);
+            return set;
+        }
+        TranslateAnimation translate = new TranslateAnimation(
+                Animation.RELATIVE_TO_PARENT, fromX,
+                Animation.RELATIVE_TO_PARENT, toX,
+                Animation.RELATIVE_TO_PARENT, 0f,
+                Animation.RELATIVE_TO_PARENT, 0f
+        );
+        AlphaAnimation alpha = new AlphaAnimation(fromAlpha, toAlpha);
+        set.addAnimation(translate);
+        set.addAnimation(alpha);
+        set.setDuration(MONTH_DURATION_MS);
+        set.setInterpolator(new DecelerateInterpolator(1.6f));
+        return set;
+    }
+
     static Animation inFromRightAnimation() {
-
-        Animation inFromRight = new TranslateAnimation(
-                Animation.RELATIVE_TO_PARENT, +1.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f);
-        inFromRight.setDuration(250);
-        inFromRight.setInterpolator(new AccelerateInterpolator());
-        return inFromRight;
+        return buildSlideFade(+0.28f, 0f, 0.35f, 1f);
     }
 
-    /**
-     * Create an animation out to the left
-     *
-     * @return Animation out of the view to the left
-     */
     static Animation outToLeftAnimation() {
-        Animation outtoLeft = new TranslateAnimation(
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, -1.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f);
-        outtoLeft.setDuration(250);
-        outtoLeft.setInterpolator(new AccelerateInterpolator());
-        return outtoLeft;
+        return buildSlideFade(0f, -0.28f, 1f, 0.2f);
     }
 
-    /**
-     * Create an animation in from the left
-     *
-     * @return Animation into the view from the left
-     */
     static Animation inFromLeftAnimation() {
-        Animation inFromLeft = new TranslateAnimation(
-                Animation.RELATIVE_TO_PARENT, -1.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f);
-        inFromLeft.setDuration(250);
-        inFromLeft.setInterpolator(new AccelerateInterpolator());
-        return inFromLeft;
+        return buildSlideFade(-0.28f, 0f, 0.35f, 1f);
+    }
+
+    static Animation outToRightAnimation() {
+        return buildSlideFade(0f, +0.28f, 1f, 0.2f);
     }
 
     /**
-     * Create an animation out to the right
-     *
-     * @return Animation out of the view to the right
+     * Attach calm tactile press scale (1.0 -> 0.97 -> 1.0) on primary/secondary frosted capsules.
+     * Respects reduced-motion and restores immediately on ACTION_CANCEL / slide-out.
      */
-    static Animation outToRightAnimation() {
-        Animation outtoRight = new TranslateAnimation(
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, +1.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f,
-                Animation.RELATIVE_TO_PARENT, 0.0f);
-        outtoRight.setDuration(250);
-        outtoRight.setInterpolator(new AccelerateInterpolator());
-        return outtoRight;
+    @SuppressLint("ClickableViewAccessibility")
+    static void attachTactilePress(@NonNull View view) {
+        view.setOnTouchListener((v, event) -> {
+            if (!areAnimatorsEnabled()) {
+                return false;
+            }
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.animate().cancel();
+                v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90L)
+                        .setInterpolator(new DecelerateInterpolator()).start();
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.animate().cancel();
+                v.animate().scaleX(1f).scaleY(1f).setDuration(130L)
+                        .setInterpolator(new DecelerateInterpolator()).start();
+            }
+            return false;
+        });
     }
 }
-

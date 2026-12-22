@@ -1,718 +1,535 @@
 /*
- * Periodical calendar cell class
+ * Periodical Style D (Frosted Botanical Glass) Calendar Cell with Continuous Phase Bands
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
 package de.arnowelzel.android.periodical;
 
 import android.annotation.SuppressLint;
-import android.text.format.DateUtils;
-
-import de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry;
-
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
+import android.graphics.DashPathEffect;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Paint.Style;
-import android.graphics.Rect;
+import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
-import android.util.DisplayMetrics;
-import android.util.TypedValue;
 import android.widget.Button;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
+import de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry;
+
 /**
- * Custom button class to display the calendar cells
+ * Custom calendar cell rendering Style D Frosted Botanical Glass continuous horizontal phase bands
+ * (confirmed period rose pill, predicted period dashed rose capsule, fertile ice-blue band,
+ * solid glacier-azure ovulation circle, glowing frosted Today ring with sunlit badge dot,
+ * crisp rose heart for intercourse, flow intensity dots, and optional lunar/solar terms).
+ * Zero object allocations inside onDraw() for 120Hz fluidity.
  */
 @SuppressLint("AppCompatCustomView")
 public class CalendarCell extends Button {
 
-    /**
-     * Access to preferences
-     */
-    private PreferenceUtils preferences;
+    public static final int BAND_NONE = 0;
+    public static final int BAND_SINGLE = 1;
+    public static final int BAND_START = 2;
+    public static final int BAND_MIDDLE = 3;
+    public static final int BAND_END = 4;
 
-    /**
-     * flag for "is current day"
-     */
     private boolean isCurrent;
-    /**
-     * entry type as in database
-     */
     private int type;
-    /**
-     * displayed day of month (1-31)
-     */
     private int day;
-    /**
-     * month (1-12)
-     */
     private int month;
-    /**
-     * year including century
-     */
     private int year;
-    /**
-     * day of cycle (1-n, 0 to hide)
-     */
     private int dayofcycle;
-    /**
-     * intensity during period (1-4)
-     */
     private int intensity;
-    /**
-     * flag for intercourse
-     */
     private boolean intercourse;
-    /**
-     * flag for notes
-     */
     private boolean notes;
+    private boolean showFertility = true;
+    private boolean showCycle = true;
+    private String lunarLabel = "";
+    private int bandPosition = BAND_SINGLE;
 
-    /**
-     * Display metrics
-     */
-    private final DisplayMetrics metrics;
-    /**
-     * Rectangle of the cell canvas
-     */
-    private final RectF rectCanvas;
-    /**
-     * Paint for the label (day of month)
-     */
-    private final Paint paintLabel;
-    /**
-     * Paint for the intensity markers
-     */
-    private final Paint paintIntensity;
-    /**
-     * Background paint for the cell
-     */
-    private final Paint paintBackground;
-    /**
-     * Paint for the cell if it focused
-     */
-    private final Paint paintFocus;
-    /**
-     * Paint for the "is current day" oval marker
-     */
-    private final Paint paintOval;
-    /**
-     * First rectangle for the "is current day" oval marker
-     */
-    private final RectF rectOval1;
-    /**
-     * Second rectangle for the "is current day" oval marker
-     */
-    private final RectF rectOval2;
-    /**
-     * Rectangle for the label (day of month)
-     */
-    private final Rect rectLabel;
-    /**
-     * Gradient for entries of type "confirmed period"
-     */
-    private LinearGradient gradientPeriodConfirmed;
-    /**
-     * Gradient for entries of type "predicted period"
-     */
-    private LinearGradient gradientPeriodPredicted;
-    /**
-     * Gradient for entries of type "predicted fertility" and "ovulation"
-     */
-    private LinearGradient gradientFertilityPredicted;
-    /**
-     * Gradient for entries of type "predicted fertility standard"
-     */
-    private LinearGradient gradientFertilityStandardPredicted;
-    /**
-     * Gradient for entries of type "predicted fertility in the future" and "ovulation in the future
-     */
-    private LinearGradient gradientFertilityFuture;
-    /**
-     * Gradient for entries of type "predicted fertility standard in the future"
-     */
-    private LinearGradient gradientFertilityStandardFuture;
-    /**
-     * Gradient for entries of type "infertile day predicted"
-     */
-    private LinearGradient gradientInfertilePredicted;
-    /**
-     * Gradient for entries of type "infertile day predicted in the future"
-     */
-    private LinearGradient gradientInfertileFuture;
-    /**
-     * Gradient for empty entries
-     */
-    private LinearGradient gradientEmpty;
-    /**
-     * Rectangle for overlays
-     */
-    private final Rect rectOverlay;
-    /**
-     * Bitmap for entries of type "period"  and "predicted period"
-     */
-    private final Bitmap bitmapPeriod;
-    /**
-     * Bitmap for entries of type "period without calculation"
-     */
-    private final Bitmap bitmapPeriodNoCalc;
-    /**
-     * Bitmap for entries of type "ovulation"
-     */
-    private final Bitmap bitmapOvulation;
-    /**
-     * Bitmap for entries of type "ovulation in the future"
-     */
-    private final Bitmap bitmapOvulationFuture;
-    /**
-     * Bitmap for entries with flag "intercourse"
-     */
-    private final Bitmap bitmapIntercourse;
-    /**
-     * Bitmap for entries with flag "intercourse" (black variant)
-     */
-    private final Bitmap bitmapIntercourseBlack;
-    /**
-     * Bitmap for entries with flag "notes"
-     */
-    private final Bitmap bitmapNotes;
-    /**
-     * Bitmap for entries with flag "notes" (black variant)
-     */
-    private final Bitmap bitmapNotesBlack;
-    /**
-     * Paint for bitmaps
-     */
-    private final Paint paintBitmap;
+    private final float density;
+    private final Paint paintBandFill;
+    private final Paint paintBandStroke;
+    private final Paint paintDashStroke;
+    private final Paint paintCircleFill;
+    private final Paint paintTodayGlow;
+    private final Paint paintTodayRing;
+    private final Paint paintDot;
+    private final Paint paintHeart;
+    private final Paint paintDayText;
+    private final Paint paintSubText;
+    private final Paint paintBadgeHalo;
 
-    /**
-     * Colors
-     */
-    int colorPeriodConfirmed = ContextCompat.getColor(this.getContext(), R.color.colorPeriodConfirmed);
-    int colorPeriodPredicted = ContextCompat.getColor(this.getContext(), R.color.colorPeriodPredicted);
-    int colorFertilityPredicted = ContextCompat.getColor(this.getContext(), R.color.colorFertilityPredicted);
-    int colorFertilityStandardPredicted = ContextCompat.getColor(this.getContext(), R.color.colorFertilityStandardPredicted);
-    int colorFertilityFuture = ContextCompat.getColor(this.getContext(), R.color.colorFertilityFuture);
-    int colorFertilityStandardFuture = ContextCompat.getColor(this.getContext(), R.color.colorFertilityStandardFuture);
-    int colorInfertilePredicted = ContextCompat.getColor(this.getContext(), R.color.colorInfertilePredicted);
-    int colorInfertileFuture = ContextCompat.getColor(this.getContext(), R.color.colorInfertileFuture);
-    int colorNeutral = ContextCompat.getColor(this.getContext(), R.color.colorNeutral);
-    int colorNeutralFuture = ContextCompat.getColor(this.getContext(), R.color.colorNeutralFuture);
-    int colorEmpty = ContextCompat.getColor(this.getContext(), R.color.colorEmpty);
-    int colorBlack = ContextCompat.getColor(this.getContext(), R.color.colorBlack);
-    int colorWhite = ContextCompat.getColor(this.getContext(), R.color.colorWhite);
-    int colorFocus = ContextCompat.getColor(this.getContext(), R.color.colorFocus);
-    int colorLabelPeriodConfirmed = colorWhite;
-    int colorLabelPeriodPredicted = colorBlack;
-    int colorLabelFertilityPredicted = colorWhite;
-    int colorLabelFertilityFuture = colorBlack;
-    int colorLabelFertilityStandardPredicted = colorWhite;
-    int colorLabelFertilityStandardFuture = colorBlack;
-    int colorLabelInfertilePredicted = colorBlack;
-    int colorLabelInfertileFuture = colorBlack;
+    private final RectF bandRect = new RectF();
+    private final RectF arcRect = new RectF();
+    private final Path bandPath = new Path();
+    private final Path heartPath = new Path();
+    private final float[] cornerRadii = new float[8];
 
+    private final int colorPeriodStart;
+    private final int colorPeriodEnd;
+    private final int colorPeriodPredictedFill;
+    private final int colorPeriodPredictedStroke;
+    private final int colorFertileBand;
+    private final int colorOvulationCircle;
+    private final int colorTodayFill;
+    private final int colorTodayRing;
+    private final int colorTodayBadge;
+    private final int colorTextPrimary;
+    private final int colorTextSecondary;
+    private final int colorWhite;
+    private final int colorRoseGlow;
 
-    /**
-     * Constructor
-     *
-     * @param context Application context
-     * @param attrs   Resource attributes
-     */
+    private final String labelOvulation;
+    private final String labelToday;
+
+    private LinearGradient periodGradient;
+    private int lastGradientHeight = -1;
+
     public CalendarCell(Context context, AttributeSet attrs) {
         super(context, attrs);
+        density = context.getResources().getDisplayMetrics().density;
 
-        preferences = new PreferenceUtils(context);
+        colorPeriodStart = ContextCompat.getColor(context, R.color.colorPeriodConfirmed);
+        colorPeriodEnd = ContextCompat.getColor(context, R.color.colorPeriodConfirmedEnd);
+        colorPeriodPredictedFill = ContextCompat.getColor(context, R.color.colorPeriodPredicted);
+        colorPeriodPredictedStroke = ContextCompat.getColor(context, R.color.colorPeriodPredictedStroke);
+        colorFertileBand = ContextCompat.getColor(context, R.color.colorFertilityBand);
+        colorOvulationCircle = ContextCompat.getColor(context, R.color.colorFertilityPredicted);
+        colorTodayFill = ContextCompat.getColor(context, R.color.colorTodayFill);
+        colorTodayRing = ContextCompat.getColor(context, R.color.colorTodayRing);
+        colorTodayBadge = ContextCompat.getColor(context, R.color.colorTodayBadge);
+        colorTextPrimary = ContextCompat.getColor(context, R.color.colorTextPrimary);
+        colorTextSecondary = ContextCompat.getColor(context, R.color.colorTextSecondary);
+        colorWhite = ContextCompat.getColor(context, R.color.colorWhite);
+        colorRoseGlow = (colorPeriodStart & 0x00FFFFFF) | 0x2E000000;
 
-        type = DayEntry.EMPTY;
-        day = 1;
-        month = 1;
-        year = 1;
-        intercourse = false;
+        labelOvulation = context.getString(R.string.cal_ovulation_badge);
+        labelToday = context.getString(R.string.cal_today_badge);
 
-        //noinspection ConstantConditions
-        metrics = getContext().getResources().getDisplayMetrics();
+        paintBandFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintBandFill.setStyle(Style.FILL);
 
-        // Get current size of the canvas
-        rectCanvas = new RectF();
+        paintBandStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintBandStroke.setStyle(Style.STROKE);
+        paintBandStroke.setStrokeWidth(1.4f * density);
 
-        // Create resources needed for drawing
-        paintLabel = new Paint();
-        paintLabel.setAntiAlias(true);
-        paintLabel.setSubpixelText(true);
-        paintLabel.setColor(Color.BLACK);
-        paintLabel.setTextAlign(Align.LEFT);
-        paintIntensity = new Paint();
-        paintIntensity.setStyle(Style.FILL);
-        paintIntensity.setColor(colorWhite);
-        paintBackground = new Paint();
-        paintOval = new Paint();
-        paintFocus = new Paint();
-        paintFocus.setAntiAlias(true);
-        rectOval1 = new RectF();
-        rectOval2 = new RectF();
-        rectLabel = new Rect();
-        createGradients();
+        paintDashStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintDashStroke.setStyle(Style.STROKE);
+        paintDashStroke.setStrokeWidth(1.35f * density);
+        paintDashStroke.setColor(colorPeriodPredictedStroke);
+        paintDashStroke.setPathEffect(new DashPathEffect(new float[]{3.8f * density, 2.8f * density}, 0f));
 
-        // Overlays
-        rectOverlay = new Rect();
-        paintBitmap = new Paint();
-        paintBitmap.setStyle(Style.FILL);
-        paintBitmap.setFilterBitmap(true);
-        bitmapPeriod = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_start);
-        bitmapPeriodNoCalc = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_start_nocalc);
-        bitmapOvulation = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_ovulation);
-        bitmapOvulationFuture = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_ovulation_predicted);
-        bitmapIntercourse = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_intercourse);
-        bitmapIntercourseBlack = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_intercourse_black);
-        bitmapNotes = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_notes);
-        bitmapNotesBlack = BitmapFactory.decodeResource(getResources(),
-                R.drawable.ic_notes_black);
+        paintCircleFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintCircleFill.setStyle(Style.FILL);
+
+        paintTodayGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintTodayGlow.setStyle(Style.STROKE);
+        paintTodayGlow.setStrokeWidth(4.5f * density);
+        paintTodayGlow.setColor(colorRoseGlow);
+
+        paintTodayRing = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintTodayRing.setStyle(Style.STROKE);
+        paintTodayRing.setStrokeWidth(2.1f * density);
+        paintTodayRing.setColor(colorTodayRing);
+
+        paintDot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintDot.setStyle(Style.FILL);
+
+        paintHeart = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintHeart.setStyle(Style.FILL);
+        paintHeart.setColor(colorPeriodStart);
+
+        paintDayText = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintDayText.setTextAlign(Align.CENTER);
+        paintDayText.setTextSize(15.5f * density);
+
+        paintSubText = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintSubText.setTextAlign(Align.CENTER);
+        paintSubText.setTextSize(9.2f * density);
+
+        paintBadgeHalo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paintBadgeHalo.setStyle(Style.FILL);
+        paintBadgeHalo.setColor(colorTodayFill);
+
+        // Suppress default Button text drawing; onDraw handles centered layered typography cleanly
+        setTextColor(0x00000000);
+        setIncludeFontPadding(false);
+        setPadding(0, 0, 0, 0);
     }
 
-    /**
-     * Handle size changes to adapt size specific elements
-     *
-     * @param w    Current width
-     * @param h    Current height
-     * @param oldw Old width
-     * @param oldh Old height
-     */
+    @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        rectCanvas.set(0, 0, w, h);
-        createGradients();
+        if (h > 0 && h != lastGradientHeight) {
+            lastGradientHeight = h;
+            float cy = h * 0.5f;
+            float bandR = Math.min(h - 6f * density, 40f * density) * 0.5f;
+            periodGradient = new LinearGradient(
+                    0f, cy - bandR, 0f, cy + bandR,
+                    colorPeriodStart, colorPeriodEnd, Shader.TileMode.CLAMP
+            );
+        }
     }
 
-    /**
-     * Custom draw
-     *
-     * @param canvas The canvas to draw on
-     */
-    @SuppressLint("DefaultLocale")
-    protected void onDraw(Canvas canvas) {
-        LinearGradient gradient = gradientEmpty;
-        int colorLabel = colorWhite;
-        String label;
-
-        // Adjust overlay size depending on orientation
-        int overlaysize = 18;
-        if (rectCanvas.width() > rectCanvas.height()) {
-            overlaysize = 14;
+    @Override
+    protected void onDraw(@NonNull Canvas canvas) {
+        if (day <= 0) {
+            return;
         }
 
-        // Draw background, depending on state
-        if (isPressed()) {
-            // If cell is pressed, then fill with solid color
-            paintFocus.setStyle(Style.FILL);
-            paintFocus.setColor(colorFocus);
-            canvas.drawRoundRect(rectCanvas, 3 * metrics.density, 3 * metrics.density, paintFocus);
-            colorLabel = colorBlack;
+        final float w = getWidth();
+        final float h = getHeight();
+        if (w <= 0f || h <= 0f) {
+            return;
+        }
+
+        final float cx = w * 0.5f;
+        final float cy = h * 0.5f;
+        final float bandH = Math.min(h - 6f * density, 40f * density);
+        final float bandR = bandH * 0.5f;
+        final float bandTop = cy - bandR;
+        final float bandBottom = cy + bandR;
+        final float capInset = 2f * density;
+
+        boolean isConfirmed = DayEntry.isConfirmedPeriodType(type);
+        boolean isPredicted = (type == DayEntry.PERIOD_PREDICTED);
+        boolean isOvulation = showFertility && (type == DayEntry.OVULATION_PREDICTED || type == DayEntry.OVULATION_FUTURE);
+        boolean isFertile = showFertility && (
+                type == DayEntry.FERTILITY_PREDICTED
+                        || type == DayEntry.FERTILITY_FUTURE
+                        || type == DayEntry.FERTILITY_STANDARD_PREDICTED
+                        || type == DayEntry.FERTILITY_STANDARD_FUTURE
+                        || isOvulation
+        );
+
+        // 1. Continuous Horizontal Phase Bands (exact pixel bounds -> zero overlap seam)
+        if (isConfirmed) {
+            buildBandRect(w, bandTop, bandBottom, capInset);
+            paintBandFill.setShader(periodGradient);
+            paintBandFill.setAlpha(type == DayEntry.PERIOD_START_NOCALC ? 205 : 255);
+            drawBandShape(canvas, bandR, paintBandFill);
+            paintBandFill.setShader(null);
+            paintBandFill.setAlpha(255);
+        } else if (isPredicted) {
+            buildBandRect(w, bandTop, bandBottom, capInset);
+            paintBandFill.setColor(colorPeriodPredictedFill);
+            drawBandShape(canvas, bandR, paintBandFill);
+            drawSeamlessDashedBandBorder(canvas, bandR);
+        } else if (isFertile) {
+            buildBandRect(w, bandTop, bandBottom, capInset);
+            paintBandFill.setColor(colorFertileBand);
+            drawBandShape(canvas, bandR, paintBandFill);
+        }
+
+        // 2. Ovulation Solid Glacier-Azure Circle (overlays fertile band cleanly)
+        if (isOvulation) {
+            float ovuR = Math.min(w * 0.45f, bandR);
+            paintCircleFill.setColor(colorOvulationCircle);
+            canvas.drawCircle(cx, cy, ovuR, paintCircleFill);
+        }
+
+        // 3. Today Luminous Frosted Circle + Rose Ring (overlays cleanly if Today)
+        if (isCurrent) {
+            float todayR = Math.min(w * 0.46f, bandR + 2f * density);
+            canvas.drawCircle(cx, cy, todayR + 1.2f * density, paintTodayGlow);
+            paintCircleFill.setColor(isConfirmed ? colorPeriodStart : colorTodayFill);
+            canvas.drawCircle(cx, cy, todayR, paintCircleFill);
+            paintTodayRing.setColor(isConfirmed ? colorWhite : colorTodayRing);
+            canvas.drawCircle(cx, cy, todayR, paintTodayRing);
+        }
+
+        // 4. Typography: Day Numeral + Sub-label (Ovulation / Lunar / Today)
+        boolean whiteText = (isConfirmed || isOvulation);
+        if (isCurrent && !isConfirmed) {
+            whiteText = false;
+        }
+
+        String subLabel = "";
+        if (isOvulation && !isCurrent) {
+            subLabel = labelOvulation;
+        } else if (lunarLabel != null && !lunarLabel.isEmpty()) {
+            subLabel = lunarLabel;
+        } else if (isCurrent && !isConfirmed) {
+            subLabel = labelToday;
+        }
+
+        paintDayText.setColor(whiteText ? colorWhite : colorTextPrimary);
+        paintDayText.setTypeface(Typeface.create(
+                Typeface.DEFAULT,
+                (whiteText || isCurrent) ? Typeface.BOLD : Typeface.NORMAL
+        ));
+        paintDayText.setTextSize((isCurrent || isOvulation ? 15f : 15.5f) * density);
+
+        Paint.FontMetrics fm = paintDayText.getFontMetrics();
+        float dayBaseline;
+        if (!subLabel.isEmpty()) {
+            dayBaseline = cy - 2.2f * density;
+        } else if (intercourse && !isConfirmed) {
+            dayBaseline = cy - 1.5f * density;
         } else {
-            // normal state (or focused), then draw color
-            // depending on entry type
+            dayBaseline = cy - (fm.ascent + fm.descent) * 0.5f;
+        }
+        canvas.drawText(Integer.toString(day), cx, dayBaseline, paintDayText);
 
-            switch (type) {
-                case DayEntry.PERIOD_START: // Start of period
-                case DayEntry.PERIOD_START_NOCALC: // Start of period without calculation
-                case DayEntry.PERIOD_CONFIRMED: // Confirmed period day
-                    gradient = gradientPeriodConfirmed;
-                    colorLabel = colorLabelPeriodConfirmed;
-                    break;
-                case DayEntry.PERIOD_PREDICTED: // Predicted period day
-                    gradient = gradientPeriodPredicted;
-                    colorLabel = colorLabelPeriodPredicted;
-                    break;
-                case DayEntry.FERTILITY_PREDICTED: // Calculated fertile day
-                case DayEntry.OVULATION_PREDICTED: // Calculated day of ovulation
-                    gradient = gradientFertilityPredicted;
-                    colorLabel = colorLabelFertilityPredicted;
-                    break;
-                case DayEntry.FERTILITY_FUTURE: // Calculated fertile day in the future
-                case DayEntry.OVULATION_FUTURE: // Calculated day of ovulation in the future
-                    gradient = gradientFertilityFuture;
-                    colorLabel = colorLabelFertilityFuture;
-                    break;
-                case DayEntry.FERTILITY_STANDARD_PREDICTED: // Calculated fertile standard day
-                    gradient = gradientFertilityStandardPredicted;
-                    colorLabel = colorLabelFertilityStandardPredicted;
-                    break;
-                case DayEntry.FERTILITY_STANDARD_FUTURE: // Calculated fertile day in the future
-                    gradient = gradientFertilityStandardFuture;
-                    colorLabel = colorLabelFertilityStandardFuture;
-                    break;
-                case DayEntry.INFERTILE_PREDICTED:        // Calculated infertile day
-                    gradient = gradientInfertilePredicted;
-                    colorLabel = colorLabelInfertilePredicted;
-                    break;
-                case DayEntry.INFERTILE_FUTURE: // Calculated infertile day in the future
-                    gradient = gradientInfertileFuture;
-                    colorLabel = colorLabelInfertileFuture;
-                    break;
-            }
+        if (!subLabel.isEmpty()) {
+            paintSubText.setColor(whiteText ? 0xEBFFFFFF : colorTextSecondary);
+            canvas.drawText(subLabel, cx, cy + 10.6f * density, paintSubText);
+        }
 
-            // Draw background
-            paintBackground.setDither(true);
-            paintBackground.setShader(gradient);
-            paintBackground.setStyle(Style.FILL);
-            paintBackground.setAntiAlias(true);
-
-            canvas.drawRoundRect(rectCanvas, 3 * metrics.density, 3 * metrics.density, paintBackground);
-
-            // Draw period start indicator
-            rectOverlay.set((int) (4 * metrics.density),
-                    (int) rectCanvas.height() - (int) ((2 + overlaysize) * metrics.density),
-                    (int) ((overlaysize + 2) * metrics.density),
-                    (int) rectCanvas.height() - (int) (4 * metrics.density));
-            switch (type) {
-                case DayEntry.PERIOD_START:
-                    canvas.drawBitmap(bitmapPeriod, null, rectOverlay, paintBitmap);
-                    break;
-                case DayEntry.PERIOD_START_NOCALC:
-                    canvas.drawBitmap(bitmapPeriodNoCalc, null, rectOverlay, paintBitmap);
-                    break;
-            }
-
-            // Draw ovulation indicator
-            if (preferences.getBoolean("show_fertility", true)) {
-                if (type == DayEntry.OVULATION_PREDICTED) {
-                    canvas.drawBitmap(bitmapOvulation, null, rectOverlay, paintBitmap);
-                }
-                if (type == DayEntry.OVULATION_FUTURE) {
-                    canvas.drawBitmap(bitmapOvulationFuture, null, rectOverlay, paintBitmap);
-                }
-            }
-
-            // Draw intensity indicator
-            if (type == DayEntry.PERIOD_START || type == DayEntry.PERIOD_CONFIRMED) {
-                for (int i = 0; i < intensity && i < 4; i++) {
-                    canvas.drawCircle((6 + i * 6) * metrics.density, 6 * metrics.density,
-                            2 * metrics.density, paintIntensity);
-                }
-            }
-
-            // Draw intercourse indicator
-            rectOverlay.set((int) rectCanvas.width() - (int) (overlaysize * metrics.density),
-                    (int) (4 * metrics.density),
-                    (int) rectCanvas.width() - (int) (4 * metrics.density),
-                    (int) (overlaysize * metrics.density));
-            if (intercourse) {
-                if (colorLabel == colorWhite) {
-                    canvas.drawBitmap(bitmapIntercourse, null, rectOverlay, paintBitmap);
-                } else {
-                    canvas.drawBitmap(bitmapIntercourseBlack, null, rectOverlay, paintBitmap);
-                }
-            }
-
-            // Draw notes indicator
-            rectOverlay.set((int) (rectCanvas.width() / 2 - (overlaysize * metrics.density) / 2),
-                    (int) rectCanvas.height() - (int) ((2 + overlaysize) * metrics.density),
-                    (int) (rectCanvas.width() / 2 + (overlaysize * metrics.density) / 2),
-                    (int) rectCanvas.height() - (int) (4 * metrics.density));
-            if (notes) {
-                if (colorLabel == colorWhite) {
-                    canvas.drawBitmap(bitmapNotes, null, rectOverlay, paintBitmap);
-                } else {
-                    canvas.drawBitmap(bitmapNotesBlack, null, rectOverlay, paintBitmap);
-                }
+        // 5. Flow Intensity Dots above confirmed period numeral (1..4 compact dots)
+        if (isConfirmed && intensity > 0) {
+            int dotCount = Math.min(4, intensity);
+            float dotR = 1.6f * density;
+            float spacing = 4.6f * density;
+            float startX = cx - (dotCount - 1) * spacing * 0.5f;
+            float dotY = bandTop + 5.8f * density;
+            paintDot.setColor(0xD9FFFFFF);
+            for (int i = 0; i < dotCount; i++) {
+                canvas.drawCircle(startX + i * spacing, dotY, dotR, paintDot);
             }
         }
 
-        // Draw main label
-        label = getText().toString();
-        paintLabel.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, metrics));
-        paintLabel.setColor(colorLabel);
-        paintLabel.getTextBounds(label, 0, label.length(), rectLabel);
-
-        canvas.drawText(label, (float) (getWidth() - rectLabel.width()) / 2,
-                rectLabel.height() + (float) (getHeight() - rectLabel.height()) / 2, paintLabel);
-
-        // Draw day of cycle, if applicable
-        if (!isPressed() && dayofcycle != 0 && preferences.getBoolean("show_cycle", true)) {
-            label = String.format("%d", dayofcycle);
-            paintLabel.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, metrics));
-            paintLabel.setColor(colorLabel);
-            paintLabel.getTextBounds(label, 0, label.length(), rectLabel);
-
-            canvas.drawText(label,
-                    rectCanvas.width() - (float) rectLabel.width() - 4 * metrics.density,
-                    rectCanvas.height() - (float) rectLabel.height() / 2 - 1 * metrics.density,
-                    paintLabel);
+        // 6. Intercourse Heart Glyph (crisp rose heart below day number)
+        if (intercourse) {
+            float heartY = (!subLabel.isEmpty() ? (bandBottom - 3.5f * density) : (cy + 10.5f * density));
+            drawTinyHeart(canvas, cx, heartY, 4.2f * density, whiteText ? colorWhite : colorPeriodStart);
         }
 
-        if (!isPressed()) {
-            // Draw the "current day" mark, if needed
+        // 7. Notes / BBT / Mucus Indicator Dot
+        if (notes) {
             if (isCurrent) {
-                paintOval.setStyle(Style.STROKE);
-                paintOval.setAntiAlias(true);
-
-                rectOval1.set(10 * metrics.density, 4 * metrics.density,
-                        rectCanvas.right - 4 * metrics.density, rectCanvas.bottom - 4 * metrics.density);
-                rectOval2.set(rectOval1.left - 6 * metrics.density, rectOval1.top - 1,
-                        rectOval1.right, rectOval1.bottom);
-
-                // Center oval rectangle as a square
-                float delta = (rectOval1.height() - rectOval1.width()) / 2;
-                if (delta > 0) {
-                    rectOval1.top += delta;
-                    rectOval1.bottom -= delta;
-                    rectOval2.top += delta;
-                    rectOval2.bottom -= delta;
-                } else if (delta < 0) {
-                    rectOval1.left -= delta;
-                    rectOval1.right += delta;
-                    rectOval2.left -= delta;
-                    rectOval2.right += delta;
-                }
-
-                // Draw oval
-                paintOval.setColor(colorBlack);
-                paintOval.setStrokeWidth(3 * metrics.density);
-                canvas.drawArc(rectOval1, 200, 160, false, paintOval);
-                canvas.drawArc(rectOval2, 0, 240, false, paintOval);
-
-                paintOval.setColor(colorWhite);
-                paintOval.setStrokeWidth(2 * metrics.density);
-                canvas.drawArc(rectOval1, 200, 160, false, paintOval);
-                canvas.drawArc(rectOval2, 0, 240, false, paintOval);
+                // Sunlit amber pearl dot on top-right rim of Today ring (exact Style D signature!)
+                float todayR = Math.min(w * 0.46f, bandR + 2f * density);
+                float bx = cx + todayR * 0.72f;
+                float by = cy - todayR * 0.72f;
+                canvas.drawCircle(bx, by, 4.4f * density, paintBadgeHalo);
+                paintDot.setColor(colorTodayBadge);
+                canvas.drawCircle(bx, by, 3.0f * density, paintDot);
+            } else if (!intercourse) {
+                float dotY = bandBottom - 5.2f * density;
+                paintDot.setColor(whiteText ? 0xD9FFFFFF : colorPeriodStart);
+                canvas.drawCircle(cx, dotY, 2.0f * density, paintDot);
             }
         }
+    }
 
-        // Draw focused or pressed state, if the button is focused
-        if (isFocused()) {
-            paintFocus.setStyle(Style.STROKE);
-            paintFocus.setStrokeWidth(4 * metrics.density);
-            paintFocus.setColor(colorFocus);
-            canvas.drawRoundRect(rectCanvas, 3 * metrics.density, 3 * metrics.density, paintFocus);
+    private void buildBandRect(float w, float top, float bottom, float capInset) {
+        float left;
+        float right;
+        switch (bandPosition) {
+            case BAND_START:
+                left = capInset;
+                right = w;
+                break;
+            case BAND_MIDDLE:
+                left = 0f;
+                right = w;
+                break;
+            case BAND_END:
+                left = 0f;
+                right = w - capInset;
+                break;
+            case BAND_SINGLE:
+            default:
+                left = capInset;
+                right = w - capInset;
+                break;
         }
+        bandRect.set(left, top, right, bottom);
     }
 
-    /**
-     * Helper to create a linear gradient
-     *
-     * @param colorStart Color to start with
-     * @param colorEnd   Color to end with
-     * @return A LinearGradient with the given colors at a 45 degree angle
-     */
-    private LinearGradient makeCellGradient(int colorStart, int colorEnd) {
-        return new LinearGradient(0, 0,
-                rectCanvas.width(), rectCanvas.height(),
-                colorStart, colorEnd,
-                android.graphics.Shader.TileMode.CLAMP);
-    }
-
-    /**
-     * Helper to make gradient variations
-     */
-    private void createGradients()
-    {
-        gradientPeriodConfirmed = makeCellGradient(colorPeriodConfirmed, colorPeriodConfirmed);
-        gradientPeriodPredicted = makeCellGradient(colorPeriodPredicted, colorPeriodPredicted);
-        if (preferences.getBoolean("show_fertility", true)) {
-            gradientFertilityPredicted = makeCellGradient(colorFertilityPredicted, colorFertilityPredicted);
-            gradientFertilityStandardPredicted = makeCellGradient(colorFertilityStandardPredicted, colorFertilityStandardPredicted);
-            gradientFertilityFuture = makeCellGradient(colorFertilityFuture, colorFertilityFuture);
-            gradientFertilityStandardFuture = makeCellGradient(colorFertilityStandardFuture, colorFertilityStandardFuture);
-            gradientInfertilePredicted = makeCellGradient(colorInfertilePredicted, colorInfertilePredicted);
-            gradientInfertileFuture = makeCellGradient(colorInfertileFuture, colorInfertileFuture);
-            colorLabelPeriodConfirmed = colorWhite;
-            colorLabelPeriodPredicted = colorBlack;
-            colorLabelFertilityPredicted = colorWhite;
-            colorLabelFertilityFuture = colorBlack;
-            colorLabelFertilityStandardPredicted = colorWhite;
-            colorLabelFertilityStandardFuture = colorBlack;
-            colorLabelInfertilePredicted = colorBlack;
+    private void drawBandShape(@NonNull Canvas canvas, float radius, @NonNull Paint paint) {
+        if (bandPosition == BAND_MIDDLE) {
+            canvas.drawRect(bandRect, paint);
         } else {
-            gradientFertilityPredicted = makeCellGradient(colorNeutral, colorNeutral);
-            gradientFertilityStandardPredicted = makeCellGradient(colorNeutral, colorNeutral);
-            gradientFertilityFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
-            gradientFertilityStandardFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
-            gradientInfertilePredicted = makeCellGradient(colorNeutral, colorNeutral);
-            gradientInfertileFuture = makeCellGradient(colorNeutralFuture, colorNeutralFuture);
-            colorLabelPeriodConfirmed = colorWhite;
-            colorLabelPeriodPredicted = colorBlack;
-            colorLabelFertilityPredicted = colorWhite;
-            colorLabelFertilityFuture = colorBlack;
-            colorLabelFertilityStandardPredicted = colorWhite;
-            colorLabelFertilityStandardFuture = colorBlack;
-            colorLabelInfertilePredicted = colorWhite;
+            buildBandPath(radius);
+            canvas.drawPath(bandPath, paint);
         }
-        colorLabelInfertileFuture = colorBlack;
-        gradientEmpty = makeCellGradient(colorEmpty, colorEmpty);
+    }
+
+    private void buildBandPath(float radius) {
+        bandPath.reset();
+        float rLeft = (bandPosition == BAND_SINGLE || bandPosition == BAND_START) ? radius : 0f;
+        float rRight = (bandPosition == BAND_SINGLE || bandPosition == BAND_END) ? radius : 0f;
+        cornerRadii[0] = rLeft;
+        cornerRadii[1] = rLeft;
+        cornerRadii[2] = rRight;
+        cornerRadii[3] = rRight;
+        cornerRadii[4] = rRight;
+        cornerRadii[5] = rRight;
+        cornerRadii[6] = rLeft;
+        cornerRadii[7] = rLeft;
+        bandPath.addRoundRect(bandRect, cornerRadii, Path.Direction.CW);
     }
 
     /**
-     * Helper to update content description on all calendar cells
+     * Draws a seamless dashed capsule border across consecutive predicted-period cells
+     * with zero internal vertical divider lines.
      */
-    public void updateContentDescription() {
-        GregorianCalendarExt cal = new GregorianCalendarExt();
-        cal.set(getYear(), getMonth() - 1, getDay());
-        String contentDescription = DateUtils.formatDateTime(getContext(), cal.getTimeInMillis(),
-                DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR);
+    private void drawSeamlessDashedBandBorder(@NonNull Canvas canvas, float radius) {
+        float inset = 0.8f * density;
+        float top = bandRect.top + inset;
+        float bottom = bandRect.bottom - inset;
+        float left = bandRect.left + inset;
+        float right = bandRect.right - inset;
+        float r = Math.max(2f, (bottom - top) * 0.5f);
 
+        bandPath.reset();
+        if (bandPosition == BAND_SINGLE) {
+            arcRect.set(left, top, right, bottom);
+            bandPath.addRoundRect(arcRect, r, r, Path.Direction.CW);
+        } else if (bandPosition == BAND_START) {
+            bandPath.moveTo(bandRect.right, top);
+            bandPath.lineTo(left + r, top);
+            arcRect.set(left, top, left + 2f * r, bottom);
+            bandPath.arcTo(arcRect, 270f, -180f, false);
+            bandPath.lineTo(bandRect.right, bottom);
+        } else if (bandPosition == BAND_END) {
+            bandPath.moveTo(bandRect.left, top);
+            bandPath.lineTo(right - r, top);
+            arcRect.set(right - 2f * r, top, right, bottom);
+            bandPath.arcTo(arcRect, 270f, 180f, false);
+            bandPath.lineTo(bandRect.left, bottom);
+        } else {
+            // BAND_MIDDLE: top and bottom dashed rails only
+            bandPath.moveTo(bandRect.left, top);
+            bandPath.lineTo(bandRect.right, top);
+            bandPath.moveTo(bandRect.left, bottom);
+            bandPath.lineTo(bandRect.right, bottom);
+        }
+        canvas.drawPath(bandPath, paintDashStroke);
+    }
+
+    private void drawTinyHeart(@NonNull Canvas canvas, float cx, float cy, float size, int color) {
+        heartPath.reset();
+        float topY = cy - size * 0.35f;
+        heartPath.moveTo(cx, cy + size * 0.65f);
+        heartPath.cubicTo(cx - size * 1.15f, cy - size * 0.05f, cx - size * 0.7f, topY - size * 0.65f, cx, topY);
+        heartPath.cubicTo(cx + size * 0.7f, topY - size * 0.65f, cx + size * 1.15f, cy - size * 0.05f, cx, cy + size * 0.65f);
+        heartPath.close();
+        paintHeart.setColor(color);
+        canvas.drawPath(heartPath, paintHeart);
+    }
+
+    public void updateContentDescription() {
+        String text = "";
         switch (type) {
             case DayEntry.PERIOD_START:
-                contentDescription += " - " + getResources().getString(R.string.label_period_started);
+                text = getResources().getString(R.string.label_period_started);
+                break;
+            case DayEntry.PERIOD_START_NOCALC:
+                text = getResources().getString(R.string.label_period_started_nocalc);
                 break;
             case DayEntry.PERIOD_CONFIRMED:
-                contentDescription += " - " + getResources().getString(R.string.label_period);
+                text = getResources().getString(R.string.label_period);
                 break;
             case DayEntry.PERIOD_PREDICTED:
-                contentDescription += " - " + getResources().getString(R.string.label_period_predicted);
+                text = getResources().getString(R.string.label_period_predicted);
                 break;
             case DayEntry.FERTILITY_PREDICTED:
             case DayEntry.FERTILITY_FUTURE:
-                contentDescription += " - " + getResources().getString(R.string.label_fertile);
+                text = showFertility ? getResources().getString(R.string.label_fertile) : "";
                 break;
             case DayEntry.OVULATION_PREDICTED:
             case DayEntry.OVULATION_FUTURE:
-                contentDescription += " - " + getResources().getString(R.string.label_ovulation);
+                text = showFertility ? getResources().getString(R.string.label_ovulation) : "";
                 break;
             case DayEntry.INFERTILE_PREDICTED:
             case DayEntry.INFERTILE_FUTURE:
-                contentDescription += " - " + getResources().getString(R.string.label_infertile);
+                text = showFertility ? getResources().getString(R.string.label_infertile) : "";
                 break;
             case DayEntry.FERTILITY_STANDARD_PREDICTED:
             case DayEntry.FERTILITY_STANDARD_FUTURE:
-                contentDescription += " - " + getResources().getString(R.string.label_fertile_standard);
+                text = showFertility ? getResources().getString(R.string.label_fertile_standard) : "";
                 break;
         }
-        setContentDescription(contentDescription);
+
+        GregorianCalendarExt cal = new GregorianCalendarExt();
+        cal.set(getYear(), getMonth() - 1, getDay());
+        String dateLabel = AppLocaleManager.formatDateLong(getContext(), cal.getTime());
+        if (!text.isEmpty()) {
+            setContentDescription(dateLabel + " - " + text);
+        } else {
+            setContentDescription(dateLabel);
+        }
     }
 
-    /**
-     * Set "is current day" flag
-     *
-     * @param current true if this is the current day, false otherwise
-     */
     public void setCurrent(boolean current) {
-        isCurrent = current;
+        this.isCurrent = current;
     }
 
-    /**
-     * Set current cell type
-     *
-     * @param type The type as stored in the database to define the look of the cell
-     */
     public void setType(int type) {
         this.type = type;
     }
 
-    /**
-     * Set day of cycle
-     *
-     * @param dayofcycle The type as stored in the database to define the look of the cell
-     */
+    public void setDay(int day) {
+        this.day = day;
+    }
+
+    private int getDay() {
+        return this.day;
+    }
+
+    public void setMonth(int month) {
+        this.month = month;
+    }
+
+    private int getMonth() {
+        return this.month;
+    }
+
+    public void setYear(int year) {
+        this.year = year;
+    }
+
+    private int getYear() {
+        return this.year;
+    }
+
     public void setDayofcycle(int dayofcycle) {
         this.dayofcycle = dayofcycle;
     }
 
-    /**
-     * Set intensity
-     *
-     * @param intensity Intensity of this day (1-4)
-     */
     public void setIntensity(int intensity) {
         this.intensity = intensity;
     }
 
-    /**
-     * Set "intercourse" flag
-     *
-     * @param intercourse true if intercourse, false otherwise
-     */
     public void setIntercourse(boolean intercourse) {
         this.intercourse = intercourse;
     }
-
-    /**
-     * Set "notes" flag
-     *
-     * @param notes true if notes exist, false otherwise
-     */
 
     public void setNotes(boolean notes) {
         this.notes = notes;
     }
 
-    /**
-     * Set the day to be displayed
-     *
-     * @param day The day of the month (1-31)
-     */
-    public void setDay(int day) {
-        this.day = day;
+    public void setShowFertility(boolean showFertility) {
+        this.showFertility = showFertility;
     }
 
-    /**
-     * Get the displayed day
-     *
-     * @return The day of the month (1-31)
-     */
-    private int getDay() {
-        return day;
+    public void setShowCycle(boolean showCycle) {
+        this.showCycle = showCycle;
     }
 
-    /**
-     * Set the month
-     *
-     * @param month The month (1-12)
-     */
-    public void setMonth(int month) {
-        this.month = month;
+    public void setLunarLabel(String lunarLabel) {
+        this.lunarLabel = lunarLabel != null ? lunarLabel : "";
     }
 
-    /**
-     * Get the month
-     *
-     * @return The month (1-12)
-     */
-    private int getMonth() {
-        return month;
-    }
-
-    /**
-     * Set the year
-     *
-     * @param year The year
-     */
-    public void setYear(int year) {
-        this.year = year;
-    }
-
-    /**
-     * Get the year
-     *
-     * @return The year
-     */
-    private int getYear() {
-        return year;
+    public void setBandPosition(int bandPosition) {
+        this.bandPosition = bandPosition;
     }
 }

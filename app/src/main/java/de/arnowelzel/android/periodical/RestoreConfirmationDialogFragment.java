@@ -1,6 +1,7 @@
 /*
  * Periodical dialog fragment for restore confirmation
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,13 +19,12 @@
 
 package de.arnowelzel.android.periodical;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 public class RestoreConfirmationDialogFragment extends DialogFragment {
@@ -38,40 +38,18 @@ public class RestoreConfirmationDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        return new AlertDialog.Builder(getActivity())
-            .setTitle(getResources().getString(R.string.restore_title))
-            .setMessage(getResources().getString(R.string.restore_text))
-            .setIcon(R.drawable.ic_warning_black_40dp)
-            .setPositiveButton(
-                getResources().getString(R.string.backup_ok),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Bundle result = new Bundle();
-                        result.putInt(RESULT_CHOICE, CHOICE_OK);
-                        getParentFragmentManager().setFragmentResult(RESULT_BUNDLE_KEY, result);
-                    }
-                })
-            .setNeutralButton(
-                getResources().getString(R.string.backup_newfolder),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Bundle result = new Bundle();
-                        result.putInt(RESULT_CHOICE, CHOICE_NEW_LOCATION);
-                        getParentFragmentManager().setFragmentResult(RESULT_BUNDLE_KEY, result);
-                    }
-                })
-            .setNegativeButton(
-                getResources().getString(R.string.backup_cancel),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Bundle result = new Bundle();
-                        result.putInt(RESULT_CHOICE, CHOICE_CANCEL);
-                        getParentFragmentManager().setFragmentResult(RESULT_BUNDLE_KEY, result);
-                    }
-                })
-            .create();
+        return new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.restore_title)
+                .setMessage(R.string.restore_text)
+                .setPositiveButton(R.string.restore_ok, (dialog, which) -> sendChoice(CHOICE_OK))
+                .setNeutralButton(R.string.backup_newfolder, (dialog, which) -> sendChoice(CHOICE_NEW_LOCATION))
+                .setNegativeButton(R.string.restore_cancel, (dialog, which) -> sendChoice(CHOICE_CANCEL))
+                .create();
+    }
+
+    private void sendChoice(int choice) {
+        Bundle result = new Bundle();
+        result.putInt(RESULT_CHOICE, choice);
+        getParentFragmentManager().setFragmentResult(RESULT_BUNDLE_KEY, result);
     }
 }

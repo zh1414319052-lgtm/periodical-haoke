@@ -59,15 +59,21 @@ class PreferenceUtils {
      * @return The preference
      */
     public int getInt(String key, Integer defValue) {
-        int result;
-
         try {
-            result = Integer.parseInt(preferences.getString(key, defValue.toString()));
-        } catch (NumberFormatException | ClassCastException e) {
-            result = defValue;
+            String raw = preferences.getString(key, null);
+            if (raw == null) {
+                return defValue;
+            }
+            return Integer.parseInt(raw.trim());
+        } catch (ClassCastException e) {
+            try {
+                return preferences.getInt(key, defValue);
+            } catch (ClassCastException ignored) {
+                return defValue;
+            }
+        } catch (NumberFormatException e) {
+            return defValue;
         }
-
-        return result;
     }
 
     /**

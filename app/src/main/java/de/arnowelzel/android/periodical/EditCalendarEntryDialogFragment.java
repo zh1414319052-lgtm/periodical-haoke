@@ -1,6 +1,7 @@
 /*
  * Periodical dialog fragment for calendar entry details
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,13 +19,12 @@
 
 package de.arnowelzel.android.periodical;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 public class EditCalendarEntryDialogFragment extends DialogFragment {
@@ -64,11 +64,11 @@ public class EditCalendarEntryDialogFragment extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        assert getArguments() != null;
-        type = getArguments().getInt(RESULT_TYPE);
-        year = getArguments().getInt(RESULT_YEAR);
-        month = getArguments().getInt(RESULT_MONTH);
-        day = getArguments().getInt(RESULT_DAY);
+        Bundle args = requireArguments();
+        type = args.getInt(RESULT_TYPE);
+        year = args.getInt(RESULT_YEAR);
+        month = args.getInt(RESULT_MONTH);
+        day = args.getInt(RESULT_DAY);
     }
 
     @NonNull
@@ -83,41 +83,17 @@ public class EditCalendarEntryDialogFragment extends DialogFragment {
                 messageId = R.string.calendaraction_remove;
                 break;
         }
-        String message = getResources().getString(messageId);
 
-        return new AlertDialog.Builder(getActivity())
-            .setTitle(getResources().getString(R.string.calendaraction_title))
-            .setMessage(message)
-            .setIcon(R.drawable.ic_warning_black_40dp)
-            .setPositiveButton(
-                getResources().getString(R.string.backup_ok),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        setResultChoice(CHOICE_OK);
-                    }
-                })
-            .setNeutralButton(
-                getResources().getString(R.string.calendaraction_details),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        setResultChoice(CHOICE_DETAILS);
-                    }
-                })
-            .setNegativeButton(
-                getResources().getString(R.string.backup_cancel),
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        setResultChoice(CHOICE_CANCEL);
-                    }
-                })
-            .create();
+        return new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.calendaraction_title)
+                .setMessage(messageId)
+                .setPositiveButton(R.string.backup_ok, (dialog, which) -> setResultChoice(CHOICE_OK))
+                .setNeutralButton(R.string.calendaraction_details, (dialog, which) -> setResultChoice(CHOICE_DETAILS))
+                .setNegativeButton(R.string.backup_cancel, (dialog, which) -> setResultChoice(CHOICE_CANCEL))
+                .create();
     }
 
-    private void setResultChoice(int choice)
-    {
+    private void setResultChoice(int choice) {
         Bundle result = new Bundle();
         result.putInt(RESULT_TYPE, this.type);
         result.putInt(RESULT_YEAR, this.year);

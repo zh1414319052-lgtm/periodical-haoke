@@ -1,6 +1,7 @@
 /*
  * Periodical database class
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,6 +22,7 @@ package de.arnowelzel.android.periodical;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -29,11 +31,12 @@ import android.util.JsonReader;
 import android.util.JsonWriter;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.arch.core.util.Function;
 import androidx.documentfile.provider.DocumentFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,114 +45,108 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.Vector;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-import static java.lang.String.*;
+import static java.lang.String.format;
 
 /**
- * Database of the app
+ * Database of the app (retains schema v6 & upstream backup compatibility while activating
+ * eventtemp/eventcvx columns, pause-prediction mode, custom tags, and trend statistics).
  */
 @SuppressLint("DefaultLocale")
 class PeriodicalDatabase {
     public final Integer DEFAULT_PERIOD_LENGTH = 4;
     public final Integer DEFAULT_LUTEAL_LENGTH = 14;
     public final Integer DEFAULT_CYCLE_LENGTH = 183;
-    public final Integer DEFAULT_START_OF_WEEK = 0;
+    public final Integer DEFAULT_START_OF_WEEK = 1;
     public final Boolean DEFAULT_DIRECT_DETAILS = false;
     public final Boolean DEFAULT_SHOW_CYCLE = true;
+    public final Boolean DEFAULT_SHOW_FERTILITY = true;
+    public final Integer DEFAULT_PREDICTED_CYCLES = 3;
+    public final Boolean DEFAULT_CONTINUOUS_CYCLE_COUNT = false;
+    public final Boolean DEFAULT_SHOW_STATUS_BANNER = true;
+    public final Boolean DEFAULT_SHOW_LUNAR = false;
+    public final Boolean DEFAULT_PAUSE_PREDICTION = false;
+    public final Boolean DEFAULT_REMINDER_DISCREET = true;
+    public final Boolean DEFAULT_WIDGET_DISCREET = true;
+    public final Integer DEFAULT_REMINDER_DAYS_BEFORE = 2;
+    public static final int DEFAULT_REMINDER_HOUR = 9;
+    public static final int DEFAULT_REMINDER_MINUTE = 0;
+    public final String DEFAULT_THEME_MODE = AppThemeManager.THEME_SYSTEM;
+
+    public static final double BBT_MIN_CELSIUS = 34.0;
+    public static final double BBT_MAX_CELSIUS = 42.0;
+
+    private static final String UPSTREAM_PACKAGE_NAME = "de.arnowelzel.android.periodical";
     private final String fileNameBackup = "Periodical-backup.json.gz";
+    private final String fileNameBackupTemp = "Periodical-backup.json.gz.tmp";
 
     /**
-     * Helper to create or open database
+     * One historical cycle segment for trend charts and medical summary.
      */
+    public static final class CycleRecord {
+        public final GregorianCalendarExt startDate;
+        public final int cycleLength;      // 0 if ongoing or excluded
+        public final int periodDuration;   // consecutive bleeding days logged
+        public final boolean excluded;
+
+        public CycleRecord(@NonNull GregorianCalendarExt startDate, int cycleLength, int periodDuration, boolean excluded) {
+            this.startDate = new GregorianCalendarExt();
+            this.startDate.setTime(startDate.getTime());
+            this.cycleLength = cycleLength;
+            this.periodDuration = periodDuration;
+            this.excluded = excluded;
+        }
+    }
+
+    /**
+     * One recorded basal body temperature (BBT) data point.
+     */
+    public static final class BbtPoint {
+        public final GregorianCalendarExt date;
+        public final double celsius;
+
+        public BbtPoint(@NonNull GregorianCalendar date, double celsius) {
+            this.date = new GregorianCalendarExt();
+            this.date.setTime(date.getTime());
+            this.celsius = celsius;
+        }
+    }
+
     private class PeriodicalDataOpenHelper extends SQLiteOpenHelper {
-        /**
-         * File name for the database
-         */
         final static String DATABASE_NAME = "main.db";
-        /**
-         * Version of the database
-         */
         final static int DATABASE_VERSION = 6;
 
-        /**
-         * Create a new database for the app
-         *
-         * @param context Application context
-         */
         PeriodicalDataOpenHelper(Context context) {
             super(context, DATABASE_NAME, null, DATABASE_VERSION);
         }
 
-        /**
-         * Create tables if needed
-         *
-         * @param db The database
-         */
         @Override
         public void onCreate(SQLiteDatabase db) {
             db.beginTransaction();
-            db.execSQL("create table data (" +
-                    "eventtype integer(3), " +
-                    "eventdate varchar(8), " +
-                    "eventcvx integer(3), " +
-                    "eventtemp real, " +
-                    "intensity integer(3)" +
-                    ");");
-            db.execSQL("create table options (" +
-                    "name varchar(100), " +
-                    "value varchar(500)" +
-                    ");");
-            db.execSQL("create table notes (" +
-                    "eventdate varchar(8), " +
-                    "content text" +
-                    ");");
-            db.execSQL("create table symptoms (" +
-                    "eventdate varchar(8), " +
-                    "symptom integer(3)" +
-                    ");");
-            db.setTransactionSuccessful();
-            db.endTransaction();
-        }
-
-        /**
-         * Execute schema updates if needed
-         *
-         * @param db         The database
-         * @param oldVersion The old version which is being updated
-         * @param newVersion The new version to update to
-         */
-        @SuppressLint("DefaultLocale")
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            if (oldVersion < 2 && newVersion >= 2) {
-                // Version 2 introduces additional data columns
-                db.beginTransaction();
-                db.execSQL("alter table data add column eventcvx integer(3)");
-                db.execSQL("alter table data add column eventtemp real");
-                db.setTransactionSuccessful();
-                db.endTransaction();
-            }
-
-            if (oldVersion < 3 && newVersion >= 3) {
-                // Version 3 introduces options
-                db.beginTransaction();
+            try {
+                db.execSQL("create table data (" +
+                        "eventtype integer(3), " +
+                        "eventdate varchar(8), " +
+                        "eventcvx integer(3), " +
+                        "eventtemp real, " +
+                        "intensity integer(3)" +
+                        ");");
                 db.execSQL("create table options (" +
                         "name varchar(100), " +
                         "value varchar(500)" +
                         ");");
-                db.setTransactionSuccessful();
-                db.endTransaction();
-            }
-
-            if (oldVersion < 4 && newVersion >= 4) {
-                // Version 4 introduces details and stores periods in a different way
-                db.beginTransaction();
                 db.execSQL("create table notes (" +
                         "eventdate varchar(8), " +
                         "content text" +
@@ -158,156 +155,160 @@ class PeriodicalDatabase {
                         "eventdate varchar(8), " +
                         "symptom integer(3)" +
                         ");");
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        }
 
-                // We don't need a primary ID column any longer but add intensity as property
-                db.execSQL("alter table data add column intensity integer(3)");
-                db.execSQL("alter table data rename to data_old;");
-                db.execSQL("create table data (" +
-                        "eventtype integer(3), " +
-                        "eventdate varchar(8), " +
-                        "eventcvx integer(3), " +
-                        "eventtemp real, " +
-                        "intensity integer(3) " +
-                        ");");
-                db.execSQL("insert into data (eventtype, eventdate) " +
-                        "select eventtype, eventdate from data_old;");
-                db.execSQL("drop table data_old;");
+        @SuppressLint("DefaultLocale")
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            if (oldVersion < 2 && newVersion >= 2) {
+                db.beginTransaction();
+                try {
+                    db.execSQL("alter table data add column eventcvx integer(3)");
+                    db.execSQL("alter table data add column eventtemp real");
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+            }
 
-                // Create records for existing confirmed period entries
-                // based on the global period length setting
-                PreferenceUtils preferences = new PreferenceUtils(context);
-                int periodlength;
-                periodlength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
+            if (oldVersion < 3 && newVersion >= 3) {
+                db.beginTransaction();
+                try {
+                    db.execSQL("create table options (" +
+                            "name varchar(100), " +
+                            "value varchar(500)" +
+                            ");");
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+            }
 
-                String statement;
+            if (oldVersion < 4 && newVersion >= 4) {
+                db.beginTransaction();
+                try {
+                    db.execSQL("create table notes (" +
+                            "eventdate varchar(8), " +
+                            "content text" +
+                            ");");
+                    db.execSQL("create table symptoms (" +
+                            "eventdate varchar(8), " +
+                            "symptom integer(3)" +
+                            ");");
 
-                // Workaround for a bug introduced in release 0.35 which stored the
-                // maximum cycle as "period length", so it is not usable at all :-(
-                String option = "maximum_cycle_length";
-                SharedPreferences.Editor editor = preferences.edit();
-                editor.putInt(option, DEFAULT_CYCLE_LENGTH);
-                editor.apply();
-                statement = "delete from options where name = ?";
-                db.execSQL(statement, new String[]{option});
-                statement = "insert into options (name, value) values (?, ?)";
-                db.execSQL(statement, new String[]{option, DEFAULT_CYCLE_LENGTH.toString()});
+                    db.execSQL("alter table data add column intensity integer(3)");
+                    db.execSQL("alter table data rename to data_old;");
+                    db.execSQL("create table data (" +
+                            "eventtype integer(3), " +
+                            "eventdate varchar(8), " +
+                            "eventcvx integer(3), " +
+                            "eventtemp real, " +
+                            "intensity integer(3) " +
+                            ");");
+                    db.execSQL("insert into data (eventtype, eventdate) " +
+                            "select eventtype, eventdate from data_old;");
+                    db.execSQL("drop table data_old;");
 
-                // Fill database with additional entries for the period days
-                statement = "select eventtype, eventdate from data order by eventdate desc";
-                Cursor result = db.rawQuery(statement, null);
-                while (result.moveToNext()) {
-                    int eventtype = result.getInt(0);
-                    String dbdate = result.getString(1);
-                    assert dbdate != null;
-                    int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
-                    int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
-                    int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
-                    GregorianCalendar eventdate = new GregorianCalendar(eventyear,
-                            eventmonth - 1, eventday);
+                    PreferenceUtils preferences = new PreferenceUtils(context);
+                    int periodlength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
 
-                    // Add default intensity for existing period
-                    int intensity = 2;
-                    statement = format(
-                            Locale.ENGLISH,
-                            "update data set intensity=%d where eventdate='%s'",
-                            intensity,
-                            format(Locale.ENGLISH, "%04d%02d%02d",
-                                    eventdate.get(GregorianCalendar.YEAR),
-                                    eventdate.get(GregorianCalendar.MONTH) + 1,
-                                    eventdate.get(GregorianCalendar.DAY_OF_MONTH)));
-                    db.execSQL(statement);
+                    String option = "maximum_cycle_length";
+                    SharedPreferences.Editor editor = preferences.edit();
+                    editor.putString(option, DEFAULT_CYCLE_LENGTH.toString());
+                    editor.apply();
+                    db.execSQL("delete from options where name = ?", new String[]{option});
+                    db.execSQL("insert into options (name, value) values (?, ?)",
+                            new String[]{option, DEFAULT_CYCLE_LENGTH.toString()});
 
-                    // Add additional entries for each day of the period
-                    if (eventtype == DayEntry.PERIOD_START) {
-                        eventtype = DayEntry.PERIOD_CONFIRMED;
+                    try (Cursor result = db.rawQuery(
+                            "select eventtype, eventdate from data order by eventdate desc", null)) {
+                        while (result.moveToNext()) {
+                            int eventtype = result.getInt(0);
+                            String dbdate = result.getString(1);
+                            if (dbdate == null || dbdate.length() < 8) continue;
+                            int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
+                            int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
+                            int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
+                            GregorianCalendar eventdate = new GregorianCalendar(eventyear,
+                                    eventmonth - 1, eventday);
 
-                        // Start second day with higher intensity which will be reduced every day
-                        intensity = 4;
+                            int intensity = 2;
+                            db.execSQL("update data set intensity = ? where eventdate = ?",
+                                    new Object[]{intensity, formatDateKey(eventdate)});
 
-                        for (int day = 2; day <= periodlength; day++) {
-                            eventdate.add(GregorianCalendar.DATE, 1);
+                            if (eventtype == DayEntry.PERIOD_START) {
+                                eventtype = DayEntry.PERIOD_CONFIRMED;
+                                intensity = 4;
 
-                            statement = format(
-                                    Locale.ENGLISH,
-                                    "insert into data (eventdate, eventtype, intensity) values ('%s', %d, %d)",
-                                    format(Locale.ENGLISH, "%04d%02d%02d",
-                                            eventdate.get(GregorianCalendar.YEAR),
-                                            eventdate.get(GregorianCalendar.MONTH) + 1,
-                                            eventdate.get(GregorianCalendar.DAY_OF_MONTH)),
-                                    eventtype,
-                                    intensity);
-                            db.execSQL(statement);
-
-                            if (intensity > 1) intensity--;
+                                for (int day = 2; day <= periodlength; day++) {
+                                    eventdate.add(GregorianCalendar.DATE, 1);
+                                    db.execSQL(
+                                            "insert into data (eventdate, eventtype, intensity) values (?, ?, ?)",
+                                            new Object[]{formatDateKey(eventdate), eventtype, intensity});
+                                    if (intensity > 1) intensity--;
+                                }
+                            }
                         }
                     }
-                }
-                result.close();
 
-                db.setTransactionSuccessful();
-                db.endTransaction();
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
             }
 
             if (oldVersion < 5 && newVersion >= 5) {
                 db.beginTransaction();
-
-                // Add missing placeholders for details which might have been removed when deleting a period day
-                @SuppressLint("Recycle") Cursor resultSymptoms = db.rawQuery("select eventdate from symptoms group by eventdate", null);
-                while (resultSymptoms.moveToNext()) {
-                    String dbdate = resultSymptoms.getString(0);
-                    @SuppressLint("Recycle") Cursor resultData = db.rawQuery(format(Locale.ENGLISH, "select eventtype from data where eventdate='%s'", dbdate), null);
-                    if(!resultData.moveToNext()) {
-                        String statement = format(
-                                Locale.ENGLISH,
-                                "insert into data (eventdate, eventtype, intensity) values ('%s', 0, 0)",
-                                dbdate);
-                        db.execSQL(statement);
+                try {
+                    try (Cursor resultSymptoms = db.rawQuery(
+                            "select eventdate from symptoms group by eventdate", null)) {
+                        while (resultSymptoms.moveToNext()) {
+                            String dbdate = resultSymptoms.getString(0);
+                            try (Cursor resultData = db.rawQuery(
+                                    "select eventtype from data where eventdate = ?",
+                                    new String[]{dbdate})) {
+                                if (!resultData.moveToNext()) {
+                                    db.execSQL(
+                                            "insert into data (eventdate, eventtype, intensity) values (?, 0, 0)",
+                                            new Object[]{dbdate});
+                                }
+                            }
+                        }
                     }
+
+                    db.execSQL("delete from notes where content=''");
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
                 }
-
-                // Clean up unused note entries
-                db.execSQL("delete from notes where content=''");
-
-                db.setTransactionSuccessful();
-                db.endTransaction();
             }
 
             if (oldVersion < 6 && newVersion >= 6) {
                 db.beginTransaction();
-
-                // Remove superfluous placeholders which may got inserted due to a bug in
-                // version 1.61 and before:
-                //
-                // When adding details to a day that day gets a placeholder with eventtype 0.
-                // However this was not checked when this day was afterwards marked as
-                // "period started" and therefore these days could get two records with eventtype 0
-                // and eventtype 2.
-                //
-                // Therefore we check for days which have more then one record and remove all
-                // records with eventtype 0 for these days.
-
-                @SuppressLint("Recycle") Cursor resultCheck = db.rawQuery("select eventdate, count from (select eventdate, sum(1) as count from data group by eventdate) where count>1", null);
-                while (resultCheck.moveToNext()) {
-                    String dbdate = resultCheck.getString(0);
-                    String statement = format(
-                            Locale.ENGLISH,
-                            "delete from data where eventtype = 0 and eventdate = '%s'",
-                            dbdate);
-                    db.execSQL(statement);
+                try {
+                    try (Cursor resultCheck = db.rawQuery(
+                            "select eventdate, count from (select eventdate, sum(1) as count from data group by eventdate) where count>1",
+                            null)) {
+                        while (resultCheck.moveToNext()) {
+                            String dbdate = resultCheck.getString(0);
+                            db.execSQL("delete from data where eventtype = 0 and eventdate = ?",
+                                    new Object[]{dbdate});
+                        }
+                    }
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
                 }
-
-                db.setTransactionSuccessful();
-                db.endTransaction();
             }
         }
     }
 
-    /* Reference to database */
     private SQLiteDatabase db;
 
-    /**
-     * Local helper to manage calculated calendar entries
-     */
     public static class DayEntry {
         final static int EMPTY = 0;
         final static int PERIOD_START = 1;
@@ -322,289 +323,286 @@ class PeriodicalDatabase {
         final static int FERTILITY_STANDARD_PREDICTED = 10;
         final static int FERTILITY_STANDARD_FUTURE = 11;
         final static int PERIOD_START_NOCALC = 12;
+
         int type;
         final GregorianCalendarExt date;
         int dayofcycle;
         int intensity;
+        double bbt;          // Basal body temperature in °C (0.0 if unrecorded)
+        int cervicalMucus;   // 0=none, 1=dry, 2=sticky, 3=creamy, 4=egg-white, 5=watery
         String notes;
         List<Integer> symptoms;
 
-        /**
-         * Construct a new day entry with parameters
-         *
-         * @param type       Entry type (DayEntry.EMPTY, DayEntry.PERIOD_START, DayEntry.PERIOD_CONFIRMED, ...)
-         * @param date       Entry date
-         * @param dayofcycle Day within current cycle (beginning with 1)
-         * @param intensity  Intensity of the period (1-4)
-         */
         DayEntry(int type, GregorianCalendar date, int dayofcycle, int intensity) {
             this.type = type;
             this.date = new GregorianCalendarExt();
             this.date.setTime(date.getTime());
             this.dayofcycle = dayofcycle;
             this.intensity = intensity;
+            this.bbt = 0.0;
+            this.cervicalMucus = 0;
             this.notes = "";
             this.symptoms = new ArrayList<>();
         }
 
-        /**
-         * Construct a new day entry
-         */
         DayEntry() {
             this.type = EMPTY;
             this.date = new GregorianCalendarExt();
             this.dayofcycle = 0;
             this.intensity = 1;
+            this.bbt = 0.0;
+            this.cervicalMucus = 0;
             this.notes = "";
             this.symptoms = new ArrayList<>();
         }
+
+        static boolean isConfirmedPeriodType(int type) {
+            return type == PERIOD_START
+                    || type == PERIOD_START_NOCALC
+                    || type == PERIOD_CONFIRMED;
+        }
     }
 
-    /**
-     * Calculated day entries
-     */
     final Vector<DayEntry> dayEntries;
-    /**
-     * Number of cycles
-     */
-    int cycleCount;
-    /**
-     * Calculated average cycle length
-     */
-    int cycleAverage;
-    /**
-     * Calculated longest cycle length
-     */
-    int cycleLongest;
-    /**
-     * Calculated shortest cycle length
-     */
-    int cycleShortest;
+    private final HashMap<String, DayEntry> dayEntriesByDate;
 
-    /**
-     * Private reference to application context
-     */
+    int cycleCount;
+    boolean hasCycleStats;
+    int cycleAverage;
+    int cycleMedian;
+    int cycleLongest;
+    int cycleShortest;
+    int averagePeriodDuration;
+    boolean predictionPaused;
+
+    final List<CycleRecord> cycleRecords = new ArrayList<>();
+    final List<BbtPoint> recentBbtPoints = new ArrayList<>();
+    @Nullable
+    GregorianCalendarExt latestPeriodStartDate;
+
     private final Context context;
 
-    /**
-     * Constructor, will try to create/open a writable database
-     *
-     * @param context Application context
-     */
     PeriodicalDatabase(Context context) {
         this.context = context;
+        this.dayEntries = new Vector<>();
+        this.dayEntriesByDate = new HashMap<>();
         open();
-
-        dayEntries = new Vector<>();
     }
 
-    /**
-     * Open the database
-     * @noinspection resource
-     */
+    static String formatDateKey(@NonNull GregorianCalendar cal) {
+        return format(Locale.ENGLISH, "%04d%02d%02d",
+                cal.get(GregorianCalendar.YEAR),
+                cal.get(GregorianCalendar.MONTH) + 1,
+                cal.get(GregorianCalendar.DAY_OF_MONTH));
+    }
+
+    static String formatDateKey(int year, int month1Based, int dayOfMonth) {
+        return format(Locale.ENGLISH, "%04d%02d%02d", year, month1Based, dayOfMonth);
+    }
+
+    static int computeMedian(@NonNull List<Integer> lengths) {
+        if (lengths.isEmpty()) {
+            return 0;
+        }
+        List<Integer> sorted = new ArrayList<>(lengths);
+        Collections.sort(sorted);
+        int n = sorted.size();
+        if ((n & 1) == 1) {
+            return sorted.get(n / 2);
+        }
+        return Math.round((sorted.get(n / 2 - 1) + sorted.get(n / 2)) / 2.0f);
+    }
+
+    static int computeFutureOvulationDay(int cycleAverage, int lutealLength) {
+        return cycleAverage - lutealLength;
+    }
+
+    static int clampPredictedCycles(int raw) {
+        if (raw < 2) return 2;
+        if (raw > 6) return 6;
+        return raw;
+    }
+
+    static boolean isValidBbt(double value) {
+        return value >= BBT_MIN_CELSIUS && value <= BBT_MAX_CELSIUS;
+    }
+
     private void open() {
         PeriodicalDataOpenHelper dataOpenHelper = new PeriodicalDataOpenHelper(context);
         db = dataOpenHelper.getWritableDatabase();
         assert db != null;
     }
 
-    /**
-     * Close the database
-     */
     void close() {
-        if (db != null)
+        if (db != null && db.isOpen()) {
             db.close();
+        }
     }
 
-    /**
-     * Add a period entry for a specific day to the database
-     *
-     * @param date Date of the entry
-     */
+    private void clearEntries() {
+        dayEntries.removeAllElements();
+        dayEntriesByDate.clear();
+        cycleRecords.clear();
+        recentBbtPoints.clear();
+        latestPeriodStartDate = null;
+    }
+
+    private void appendEntry(@NonNull DayEntry entry) {
+        dayEntries.add(entry);
+        dayEntriesByDate.put(formatDateKey(entry.date), entry);
+    }
+
+    private void insertEntryAt(int index, @NonNull DayEntry entry) {
+        dayEntries.insertElementAt(entry, index);
+        dayEntriesByDate.put(formatDateKey(entry.date), entry);
+    }
+
     void addPeriod(GregorianCalendar date) {
         addPeriod(date, 0);
     }
 
-    /**
-     * Add a period entry for a specific day to the database
-     *
-     * @param date Date of the entry
-     */
     void addPeriod(@NonNull GregorianCalendar date, int setType) {
-        String statement;
-
         GregorianCalendar dateLocal = new GregorianCalendar();
         dateLocal.setTime(date.getTime());
         dateLocal.add(GregorianCalendar.DATE, -1);
-        int type = getEntryType(dateLocal);
-        if (type == DayEntry.PERIOD_START || type == DayEntry.PERIOD_CONFIRMED) {
-            // The day before was a confirmed day of the period, then add the current day
-            String datestring = format(Locale.ENGLISH, "%04d%02d%02d",
-                    date.get(GregorianCalendar.YEAR),
-                    date.get(GregorianCalendar.MONTH) + 1,
-                    date.get(GregorianCalendar.DAY_OF_MONTH));
+        int prevType = getEntryType(dateLocal);
 
-            type = DayEntry.PERIOD_CONFIRMED;
+        if (setType == 0 && DayEntry.isConfirmedPeriodType(prevType)) {
+            String datestring = formatDateKey(date);
+            upsertDataEventType(datestring, DayEntry.PERIOD_CONFIRMED, 1);
+            return;
+        }
+
+        String dateString = formatDateKey(date);
+        dateLocal.setTime(date.getTime());
+        dateLocal.add(GregorianCalendar.DATE, 1);
+        int nextType = getEntryType(dateLocal);
+
+        if (setType == 0 && (nextType == DayEntry.PERIOD_START || nextType == DayEntry.PERIOD_START_NOCALC)) {
+            String nextDateString = formatDateKey(dateLocal);
             db.beginTransaction();
-            statement = format(
-                    Locale.ENGLISH,
-                    "delete from data where eventdate = '%s'",
-                    datestring);
-            db.execSQL(statement);
-            statement = format(
-                    Locale.ENGLISH,
-                    "insert into data (eventdate, eventtype, intensity) values ('%s', %d, 1)",
-                    datestring,
-                    type);
-            db.execSQL(statement);
-            db.setTransactionSuccessful();
-            db.endTransaction();
-        } else {
-            // Remove placeholder for details at this day
-            statement = format(
-                    Locale.ENGLISH,
-                    "delete from data where eventdate='%s'",
-                    format(Locale.ENGLISH, "%04d%02d%02d",
-                            date.get(GregorianCalendar.YEAR),
-                            date.get(GregorianCalendar.MONTH) + 1,
-                            date.get(GregorianCalendar.DAY_OF_MONTH)));
-            db.execSQL(statement);
-
-            // Probably start a new period
-            String dateString = format(Locale.ENGLISH, "%04d%02d%02d",
-                    date.get(GregorianCalendar.YEAR),
-                    date.get(GregorianCalendar.MONTH) + 1,
-                    date.get(GregorianCalendar.DAY_OF_MONTH));
-            dateLocal.setTime(date.getTime());
-            dateLocal.add(GregorianCalendar.DATE, 1);
-            type = getEntryType(dateLocal);
-            if (type == DayEntry.PERIOD_START) {
-                // The next day is already marked as new period then move the period start
-                // to this day
-                db.beginTransaction();
-
-                // First insert a new start
-                statement = format(
-                        Locale.ENGLISH,
-                        "delete from data where eventdate = '%s'",
-                        dateString);
-                db.execSQL(statement);
-                statement = format(
-                        Locale.ENGLISH,
-                        "insert into data (eventdate, eventtype, intensity) values ('%s', %d, 2)",
-                        dateString,
-                        type);
-                db.execSQL(statement);
-
-                // Update old start to be a confirmed day
-                statement = format(
-                        Locale.ENGLISH,
-                        "update data set eventtype=%d where eventdate = '%s'",
-                        DayEntry.PERIOD_CONFIRMED,
-                        format(Locale.ENGLISH, "%04d%02d%02d",
-                                dateLocal.get(GregorianCalendar.YEAR),
-                                dateLocal.get(GregorianCalendar.MONTH) + 1,
-                                dateLocal.get(GregorianCalendar.DAY_OF_MONTH)));
-                db.execSQL(statement);
-
+            try {
+                upsertDataEventTypeInTx(dateString, nextType, 2);
+                db.execSQL(
+                        "update data set eventtype = ? where eventdate = ?",
+                        new Object[]{DayEntry.PERIOD_CONFIRMED, nextDateString});
                 db.setTransactionSuccessful();
-                db.endTransaction();
-            } else {
-                // This day is a regular new period
-                int periodLength;
-
-                PreferenceUtils preferences = new PreferenceUtils(context);
-                periodLength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
-
-                type = DayEntry.PERIOD_START;
-                // Allow override of type
-                if (setType == DayEntry.PERIOD_START_NOCALC) {
-                    type = setType;
-                }
-                dateLocal.setTime(date.getTime());
-                int intensity = 2;
-
-                db.beginTransaction();
-                for (int day = 0; day < periodLength; day++) {
-                    String datestringlocal = format(Locale.ENGLISH, "%04d%02d%02d",
-                            dateLocal.get(GregorianCalendar.YEAR),
-                            dateLocal.get(GregorianCalendar.MONTH) + 1,
-                            dateLocal.get(GregorianCalendar.DAY_OF_MONTH));
-
-                    statement = format(
-                            Locale.ENGLISH,
-                            "insert into data (eventdate, eventtype, intensity) values ('%s', %d, %d)",
-                            datestringlocal,
-                            type,
-                            intensity);
-                    db.execSQL(statement);
-
-                    type = DayEntry.PERIOD_CONFIRMED;
-
-                    // Second day gets a higher intensity, the following ones decrease it every day
-                    if (day == 0) intensity = 4;
-                    else {
-                        if (intensity > 1) intensity--;
-                    }
-                    dateLocal.add(GregorianCalendar.DATE, 1);
-                }
-                db.setTransactionSuccessful();
+            } finally {
                 db.endTransaction();
             }
+            return;
+        }
+
+        PreferenceUtils preferences = new PreferenceUtils(context);
+        int periodLength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
+        if (periodLength < 1) periodLength = 1;
+        if (periodLength > 14) periodLength = 14;
+
+        int type = (setType == DayEntry.PERIOD_START_NOCALC)
+                ? DayEntry.PERIOD_START_NOCALC
+                : DayEntry.PERIOD_START;
+
+        int existingCurrentType = getEntryType(date);
+        if (setType != 0 && DayEntry.isConfirmedPeriodType(existingCurrentType)) {
+            db.beginTransaction();
+            try {
+                db.execSQL(
+                        "update data set eventtype = ? where eventdate = ?",
+                        new Object[]{type, dateString});
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+            return;
+        }
+
+        dateLocal.setTime(date.getTime());
+        int intensity = 2;
+
+        db.beginTransaction();
+        try {
+            for (int day = 0; day < periodLength; day++) {
+                String datestringlocal = formatDateKey(dateLocal);
+                upsertDataEventTypeInTx(datestringlocal, type, intensity);
+
+                type = DayEntry.PERIOD_CONFIRMED;
+                if (day == 0) {
+                    intensity = 4;
+                } else if (intensity > 1) {
+                    intensity--;
+                }
+                dateLocal.add(GregorianCalendar.DATE, 1);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
     }
 
     /**
-     * Remove an entry for a specific day from the database
-     *
-     * @param date Date of the entry
+     * Preserve existing eventtemp / eventcvx columns when setting or updating a period day.
      */
-    void removePeriod(@NonNull GregorianCalendar date) {
-        String statement;
+    private void upsertDataEventType(String dateKey, int eventType, int intensity) {
+        db.beginTransaction();
+        try {
+            upsertDataEventTypeInTx(dateKey, eventType, intensity);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
 
+    private void upsertDataEventTypeInTx(String dateKey, int eventType, int intensity) {
+        double existingTemp = 0.0;
+        int existingCvx = 0;
+        try (Cursor c = db.rawQuery(
+                "select eventtemp, eventcvx from data where eventdate = ?",
+                new String[]{dateKey})) {
+            if (c.moveToNext()) {
+                existingTemp = c.isNull(0) ? 0.0 : c.getDouble(0);
+                existingCvx = c.isNull(1) ? 0 : c.getInt(1);
+            }
+        }
+        db.execSQL("delete from data where eventdate = ?", new Object[]{dateKey});
+        db.execSQL(
+                "insert into data (eventdate, eventtype, eventcvx, eventtemp, intensity) values (?, ?, ?, ?, ?)",
+                new Object[]{dateKey, eventType, existingCvx, existingTemp > 0.0 ? existingTemp : null, intensity});
+    }
+
+    void removePeriod(@NonNull GregorianCalendar date) {
         GregorianCalendar dateLocal = new GregorianCalendar();
         dateLocal.setTime(date.getTime());
 
         db.beginTransaction();
-
-        while (true) {
-            DayEntry day = getEntry(dateLocal);
-            if (null == day) {
-                break;
-            }
-            if (day.type == DayEntry.EMPTY || day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_START_NOCALC || day.type == DayEntry.PERIOD_CONFIRMED) {
-                if (day.notes.isEmpty() && day.symptoms.isEmpty()) {
-                    statement = format(
-                            Locale.ENGLISH,
-                            "delete from data where eventdate = '%s'",
-                            format(Locale.ENGLISH, "%04d%02d%02d",
-                                    dateLocal.get(GregorianCalendar.YEAR),
-                                    dateLocal.get(GregorianCalendar.MONTH) + 1,
-                                    dateLocal.get(GregorianCalendar.DAY_OF_MONTH)));
-                } else {
-                    statement = format(
-                            Locale.ENGLISH,
-                            "update data set eventtype = 0 where eventdate = '%s'",
-                            format(Locale.ENGLISH, "%04d%02d%02d",
-                                    dateLocal.get(GregorianCalendar.YEAR),
-                                    dateLocal.get(GregorianCalendar.MONTH) + 1,
-                                    dateLocal.get(GregorianCalendar.DAY_OF_MONTH)));
+        try {
+            while (true) {
+                DayEntry day = getEntry(dateLocal);
+                if (null == day) {
+                    break;
                 }
-                db.execSQL(statement);
-
-                dateLocal.add(GregorianCalendar.DATE, 1);
-            } else {
-                break;
+                if (day.type == DayEntry.EMPTY || DayEntry.isConfirmedPeriodType(day.type)) {
+                    String dateKey = formatDateKey(dateLocal);
+                    boolean hasExtraDetails = !day.notes.isEmpty()
+                            || !day.symptoms.isEmpty()
+                            || day.bbt > 0.0
+                            || day.cervicalMucus > 0;
+                    if (!hasExtraDetails) {
+                        db.execSQL("delete from data where eventdate = ?", new Object[]{dateKey});
+                    } else {
+                        db.execSQL("update data set eventtype = 0, intensity = 0 where eventdate = ?",
+                                new Object[]{dateKey});
+                    }
+                    dateLocal.add(GregorianCalendar.DATE, 1);
+                } else {
+                    break;
+                }
             }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-
-        db.setTransactionSuccessful();
-        db.endTransaction();
     }
 
-    /**
-     * Update the calculation based on the entries in the database
-     */
     @SuppressWarnings("ConstantConditions")
     @SuppressLint("DefaultLocale")
     void loadCalculatedData() {
@@ -615,720 +613,763 @@ class PeriodicalDatabase {
         int count = 0;
         int countlimit = 1;
         this.cycleCount = 0;
+        this.hasCycleStats = false;
         this.cycleAverage = 0;
-        this.cycleLongest = 28;
-        this.cycleShortest = 28;
-        int ovulationday = 0;
-        Cursor result;
-        int periodlength;
-        int luteallength;
-        int maximumcyclelength;
+        this.cycleMedian = 0;
+        this.cycleLongest = 0;
+        this.cycleShortest = 0;
+        this.averagePeriodDuration = 0;
+        int ovulationday;
         int dayofcycle = 1;
         String dbdateCurrent = "";
+        List<Integer> validCycleLengths = new ArrayList<>();
+        List<Integer> periodDurations = new ArrayList<>();
 
-        // Get default values from preferences
         PreferenceUtils preferences = new PreferenceUtils(context);
-        periodlength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
-        luteallength = preferences.getInt("luteal_length", DEFAULT_LUTEAL_LENGTH);
-        maximumcyclelength = preferences.getInt("maximum_cycle_length", DEFAULT_CYCLE_LENGTH);
+        int periodlength = preferences.getInt("period_length", DEFAULT_PERIOD_LENGTH);
+        int luteallength = preferences.getInt("luteal_length", DEFAULT_LUTEAL_LENGTH);
+        int maximumcyclelength = preferences.getInt("maximum_cycle_length", DEFAULT_CYCLE_LENGTH);
+        int predictedCycles = clampPredictedCycles(
+                preferences.getInt("predicted_cycles", DEFAULT_PREDICTED_CYCLES));
+        boolean continuousCycleCount = preferences.getBoolean(
+                "continuous_cycle_count", DEFAULT_CONTINUOUS_CYCLE_COUNT);
+        this.predictionPaused = preferences.getBoolean(
+                "pause_prediction", DEFAULT_PAUSE_PREDICTION);
 
-        // Just a safety measure: limit maximum cycle lengths to the allowed minimum value
+        if (periodlength < 1) periodlength = 1;
+        if (luteallength < 1) luteallength = 1;
         if (maximumcyclelength < 60) maximumcyclelength = 60;
 
-        // Clean up existing data
-        dayEntries.removeAllElements();
+        clearEntries();
 
-        // Determine minimum entry count for
-        // shortest/longest period calculation
-        result = db.rawQuery(format(Locale.ENGLISH, "select count(*) from data where eventtype = %d", DayEntry.PERIOD_START), null);
-        if (result.moveToNext()) {
-            countlimit = result.getInt(0);
-            countlimit -= 13;
-            if (countlimit < 1) countlimit = 1;
-        }
-        result.close();
-
-        // Get all period related entries from the database to fill the calendar
-        result = db.rawQuery(
-                format(Locale.ENGLISH,
-                        "select eventdate, eventtype, intensity from data " +
-                                "where " +
-                                "eventtype in(%d, %d, %d) order by eventdate",
-                        DayEntry.PERIOD_START, DayEntry.PERIOD_CONFIRMED, DayEntry.PERIOD_START_NOCALC),
-                null);
-        while (result.moveToNext()) {
-            String dbdate = result.getString(0);
-            int eventtype = result.getInt(1);
-            int intensity = result.getInt(2);
-            int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
-            int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
-            int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
-            GregorianCalendar eventdate = new GregorianCalendar(eventyear,
-                    eventmonth - 1, eventday);
-
-            // Make sure, we only use the entry if we don't already have it
-            // also see https://codeberg.org/askaaron/periodical/issues/97
-            if (dbdateCurrent.equals(dbdate)) {
-                continue;
+        try (Cursor result = db.rawQuery(
+                format(Locale.ENGLISH, "select count(*) from data where eventtype = %d", DayEntry.PERIOD_START),
+                null)) {
+            if (result.moveToNext()) {
+                countlimit = result.getInt(0);
+                countlimit -= 13;
+                if (countlimit < 1) countlimit = 1;
             }
-            dbdateCurrent = dbdate;
+        }
 
-            switch (eventtype) {
-                case DayEntry.PERIOD_START:
-                    this.cycleCount++;
+        // Track duration of each period run for average period duration & trend records
+        int currentRunDuration = 0;
+        boolean currentRunExcluded = false;
+        GregorianCalendarExt currentRunStartDate = null;
 
-                    if (isFirst) {
-                        // First event at all - just create an initial start entry
-                        dayofcycle = 1;
-                        entryPrevious = new DayEntry(eventtype, eventdate, 1, intensity);
-                        entryPreviousStart = entryPrevious;
-                        this.dayEntries.add(entryPrevious);
-                        isFirst = false;
-                    } else {
-                        // Create new day entry
-                        entry = new DayEntry(eventtype, eventdate, 1, intensity);
-                        int length = entryPreviousStart.date.diffDayPeriods(entry.date);
+        try (Cursor result = db.rawQuery(
+                format(Locale.ENGLISH,
+                        "select eventdate, eventtype, intensity, eventtemp, eventcvx from data " +
+                                "where eventtype in(%d, %d, %d) order by eventdate",
+                        DayEntry.PERIOD_START, DayEntry.PERIOD_CONFIRMED, DayEntry.PERIOD_START_NOCALC),
+                null)) {
+            while (result.moveToNext()) {
+                String dbdate = result.getString(0);
+                if (dbdate == null || dbdate.length() < 8) continue;
+                int eventtype = result.getInt(1);
+                int intensity = result.getInt(2);
+                double bbtVal = result.isNull(3) ? 0.0 : result.getDouble(3);
+                int cvxVal = result.isNull(4) ? 0 : result.getInt(4);
 
-                        // Add calculated values from the last date to this day, if the period has not
-                        // unusual lengths (e.g. after a longer pause because of pregnancy etc.)
-                        if (length <= maximumcyclelength) {
-                            count++;
+                int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
+                int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
+                int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
+                GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
 
-                            // Update values which are used to calculate the fertility
-                            // window for the last 12 entries
-                            if (count == countlimit) {
-                                // If we have at least one period the shortest and
-                                // and longest value is automatically the current length
-                                this.cycleShortest = length;
-                                this.cycleLongest = length;
-                            } else if (count > countlimit) {
-                                // We have more than two values, then update
-                                // longest/shortest
-                                // values
-                                if (length < this.cycleShortest)
-                                    this.cycleShortest = length;
-                                if (length > this.cycleLongest)
-                                    this.cycleLongest = length;
+                if (dbdateCurrent.equals(dbdate)) {
+                    continue;
+                }
+                dbdateCurrent = dbdate;
+
+                switch (eventtype) {
+                    case DayEntry.PERIOD_START:
+                        this.cycleCount++;
+
+                        if (isFirst) {
+                            dayofcycle = 1;
+                            entryPrevious = new DayEntry(eventtype, eventdate, 1, intensity);
+                            entryPrevious.bbt = bbtVal;
+                            entryPrevious.cervicalMucus = cvxVal;
+                            entryPreviousStart = entryPrevious;
+                            entry = entryPrevious;
+                            appendEntry(entryPrevious);
+                            isFirst = false;
+
+                            currentRunStartDate = entryPrevious.date;
+                            currentRunDuration = 1;
+                            currentRunExcluded = false;
+                            latestPeriodStartDate = entryPrevious.date;
+                        } else {
+                            entry = new DayEntry(eventtype, eventdate, 1, intensity);
+                            entry.bbt = bbtVal;
+                            entry.cervicalMucus = cvxVal;
+                            int length = entryPreviousStart.date.diffDayPeriods(entry.date);
+
+                            if (currentRunStartDate != null && currentRunDuration > 0) {
+                                boolean recExcluded = currentRunExcluded || length <= 0 || length > maximumcyclelength;
+                                cycleRecords.add(new CycleRecord(
+                                        currentRunStartDate,
+                                        recExcluded ? 0 : length,
+                                        currentRunDuration,
+                                        recExcluded));
+                                if (!currentRunExcluded) {
+                                    periodDurations.add(currentRunDuration);
+                                }
                             }
 
-                            // Update average sum
-                            this.cycleAverage += length;
+                            if (length > 0 && length <= maximumcyclelength) {
+                                count++;
+                                validCycleLengths.add(length);
 
-                            // Calculate a predicted ovulation date
-                            int average = this.cycleAverage;
-                            if (count > 0) average /= count;
-                            ovulationday = length - luteallength;
-
-                            // Calculate days from the last event until now
-                            GregorianCalendar datePrevious = new GregorianCalendar();
-                            datePrevious.setTime(entryPrevious.date.getTime());
-                            for (int day = dayofcycle; day < length; day++) {
-                                datePrevious.add(GregorianCalendar.DATE, 1);
-                                dayofcycle++;
-
-                                int type;
-
-                                if (dayofcycle == ovulationday) {
-                                    // Day of ovulation
-                                    type = DayEntry.OVULATION_PREDICTED;
-                                } else if (dayofcycle >= this.cycleShortest - luteallength - 4
-                                        && dayofcycle <= this.cycleLongest - luteallength + 3) {
-                                    // Fertile days
-                                    type = DayEntry.FERTILITY_PREDICTED;
-                                } else {
-                                    // Infertile days
-                                    type = DayEntry.INFERTILE_PREDICTED;
+                                if (count == countlimit) {
+                                    this.cycleShortest = length;
+                                    this.cycleLongest = length;
+                                } else if (count > countlimit) {
+                                    if (length < this.cycleShortest)
+                                        this.cycleShortest = length;
+                                    if (length > this.cycleLongest)
+                                        this.cycleLongest = length;
+                                } else if (this.cycleShortest == 0) {
+                                    this.cycleShortest = length;
+                                    this.cycleLongest = length;
                                 }
 
-                                // Standard days Method
-                                /*
-                                if (dayofcycle >= 8 && dayofcycle <= 19) {
-                                    if(type != DayEntry.FERTILITY_PREDICTED && type != DayEntry.OVULATION_PREDICTED) {
-                                        type = DayEntry.FERTILITY_STANDARD_PREDICTED;
+                                this.cycleAverage += length;
+                                ovulationday = length - luteallength;
+
+                                GregorianCalendar datePrevious = new GregorianCalendar();
+                                datePrevious.setTime(entryPrevious.date.getTime());
+                                for (int day = dayofcycle; day < length; day++) {
+                                    datePrevious.add(GregorianCalendar.DATE, 1);
+                                    dayofcycle++;
+
+                                    int type;
+                                    if (dayofcycle == ovulationday) {
+                                        type = DayEntry.OVULATION_PREDICTED;
+                                    } else if (dayofcycle >= this.cycleShortest - luteallength - 4
+                                            && dayofcycle <= this.cycleLongest - luteallength + 3) {
+                                        type = DayEntry.FERTILITY_PREDICTED;
+                                    } else {
+                                        type = DayEntry.INFERTILE_PREDICTED;
                                     }
-                                }
-                                */
 
-                                DayEntry entryCalculated = new DayEntry(type, datePrevious, dayofcycle, 1);
-                                dayEntries.add(entryCalculated);
+                                    appendEntry(new DayEntry(type, datePrevious, dayofcycle, 1));
+                                }
+                            }
+
+                            dayofcycle = 1;
+                            entryPrevious = entry;
+                            entryPreviousStart = entry;
+                            appendEntry(entry);
+
+                            currentRunStartDate = entry.date;
+                            currentRunDuration = 1;
+                            currentRunExcluded = false;
+                            latestPeriodStartDate = entry.date;
+                        }
+                        break;
+
+                    case DayEntry.PERIOD_START_NOCALC:
+                        if (currentRunStartDate != null && currentRunDuration > 0) {
+                            cycleRecords.add(new CycleRecord(currentRunStartDate, 0, currentRunDuration, true));
+                            if (!currentRunExcluded) {
+                                periodDurations.add(currentRunDuration);
                             }
                         }
-
-                        // Finally add the entry
                         dayofcycle = 1;
+                        entry = new DayEntry(eventtype, eventdate, dayofcycle, intensity);
+                        entry.bbt = bbtVal;
+                        entry.cervicalMucus = cvxVal;
                         entryPrevious = entry;
                         entryPreviousStart = entry;
-                        this.dayEntries.add(entry);
-                    }
-                    break;
+                        appendEntry(entry);
 
-                case DayEntry.PERIOD_START_NOCALC:
-                    // This is a period start without any influence on the calculation
-                    // So it will be added along with a cycle, but won't change the values for
-                    // number of cycles or average cycle length
-                    dayofcycle = 1;
-                    entry = new DayEntry(eventtype, eventdate, dayofcycle, intensity);
-                    entryPrevious = entry;
-                    entryPreviousStart = entry;
-                    this.dayEntries.add(entry);
-                    break;
+                        currentRunStartDate = entry.date;
+                        currentRunDuration = 1;
+                        currentRunExcluded = true;
+                        latestPeriodStartDate = entry.date;
+                        break;
 
-                case DayEntry.PERIOD_CONFIRMED:
-                    dayofcycle++;
-                    entry = new DayEntry(eventtype, eventdate, dayofcycle, intensity);
-                    this.dayEntries.add(entry);
-                    entryPrevious = entry;
-                    break;
-            }
-        }
-        result.close();
-
-        // Calculate global average and prediction if possible
-        if (count > 0) {
-            this.cycleAverage /= count;
-
-            GregorianCalendar datePredicted = new GregorianCalendar();
-            datePredicted.setTime(entry.date.getTime());
-
-            dayofcycle++;
-            for (int cycles = 0; cycles < 3; cycles++) {
-                for (int day = (cycles == 0 ? dayofcycle : 1); day <= cycleAverage; day++) {
-                    datePredicted.add(GregorianCalendar.DATE, 1);
-
-                    int type;
-
-                    // Ogino Method
-                    if (day <= periodlength) {
-                        // Predicted days of period
-                        type = DayEntry.PERIOD_PREDICTED;
-                    } else if (day == ovulationday) {
-                        // Day of ovulation
-                        type = DayEntry.OVULATION_FUTURE;
-                    } else if (day >= this.cycleShortest - luteallength - 4
-                            && day <= this.cycleLongest - luteallength + 3) {
-                        // Fertile days
-                        type = DayEntry.FERTILITY_FUTURE;
-                    } else {
-                        // Infertile days
-                        type = DayEntry.INFERTILE_FUTURE;
-                    }
-
-                    // Standard days Method
-                    /*
-                    if (day >= 8 && day <= 19) {
-                        if(type != DayEntry.FERTILITY_FUTURE && type != DayEntry.OVULATION_FUTURE) {
-                            type = DayEntry.FERTILITY_STANDARD_FUTURE;
-                        }
-                    }
-                    */
-
-                    DayEntry entryCalculated = new DayEntry(type, datePredicted, dayofcycle, 1);
-                    dayEntries.add(entryCalculated);
-
-                    dayofcycle++;
+                    case DayEntry.PERIOD_CONFIRMED:
+                        dayofcycle++;
+                        entry = new DayEntry(eventtype, eventdate, dayofcycle, intensity);
+                        entry.bbt = bbtVal;
+                        entry.cervicalMucus = cvxVal;
+                        appendEntry(entry);
+                        entryPrevious = entry;
+                        currentRunDuration++;
+                        break;
                 }
-                dayofcycle = 1;
             }
         }
 
-        // Fill details for each day
+        // Record the latest ongoing period run
+        if (currentRunStartDate != null && currentRunDuration > 0) {
+            cycleRecords.add(new CycleRecord(currentRunStartDate, 0, currentRunDuration, currentRunExcluded));
+            if (!currentRunExcluded) {
+                periodDurations.add(currentRunDuration);
+            }
+        }
+
+        if (!periodDurations.isEmpty()) {
+            int sumDur = 0;
+            for (int d : periodDurations) sumDur += d;
+            this.averagePeriodDuration = Math.round((float) sumDur / (float) periodDurations.size());
+        }
+
+        // Compute cycle statistics and (unless paused) future predictions
+        if (count > 0 && entryPrevious != null) {
+            this.hasCycleStats = true;
+            this.cycleAverage = Math.round((float) this.cycleAverage / (float) count);
+            if (this.cycleAverage < 1) {
+                this.cycleAverage = 1;
+            }
+            this.cycleMedian = computeMedian(validCycleLengths);
+
+            if (!this.predictionPaused) {
+                int futureOvulationDay = computeFutureOvulationDay(this.cycleAverage, luteallength);
+
+                GregorianCalendar datePredicted = new GregorianCalendar();
+                datePredicted.setTime(entryPrevious.date.getTime());
+
+                int displayDayOfCycle = dayofcycle + 1;
+                int cyclePhaseStart = dayofcycle + 1;
+
+                for (int cycles = 0; cycles < predictedCycles; cycles++) {
+                    int startDayInCycle = (cycles == 0) ? cyclePhaseStart : 1;
+                    for (int day = startDayInCycle; day <= this.cycleAverage; day++) {
+                        datePredicted.add(GregorianCalendar.DATE, 1);
+
+                        int type;
+                        if (day <= periodlength) {
+                            type = DayEntry.PERIOD_PREDICTED;
+                        } else if (day == futureOvulationDay) {
+                            type = DayEntry.OVULATION_FUTURE;
+                        } else if (day >= this.cycleShortest - luteallength - 4
+                                && day <= this.cycleLongest - luteallength + 3) {
+                            type = DayEntry.FERTILITY_FUTURE;
+                        } else {
+                            type = DayEntry.INFERTILE_FUTURE;
+                        }
+
+                        appendEntry(new DayEntry(type, datePredicted, displayDayOfCycle, 1));
+                        displayDayOfCycle++;
+                    }
+                    if (!continuousCycleCount) {
+                        displayDayOfCycle = 1;
+                    }
+                }
+            }
+        }
+
+        // Overlay non-period BBT & cervical mucus rows from data table
+        fillBbtAndMucusFromData();
+        // Overlay symptoms and notes
         fillDetailsFromResult("select eventdate, symptom from symptoms order by eventdate", false);
         fillDetailsFromResult("select eventdate, content from notes order by eventdate", true);
-
-        System.gc();
     }
 
-    /**
-     * Fill entry list with details
-     *
-     * @param query Query to get details
-     * @param isNotes Query is for notes or symptoms
-     */
-    void fillDetailsFromResult(String query, boolean isNotes)
-    {
-        Cursor result = db.rawQuery(query, null);
-        int index = 0;
-        DayEntry entryTarget = null;
-        while (result.moveToNext()) {
-            String dbdate = result.getString(0);
-            assert dbdate != null;
-            int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
-            int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
-            int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
-            GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
+    private void fillBbtAndMucusFromData() {
+        List<BbtPoint> allBbt = new ArrayList<>();
+        try (Cursor result = db.rawQuery(
+                "select eventdate, eventtemp, eventcvx from data " +
+                        "where (eventtemp is not null and eventtemp > 0) or (eventcvx is not null and eventcvx > 0) " +
+                        "order by eventdate", null)) {
+            int searchHint = 0;
+            String lastDate = "";
+            while (result.moveToNext()) {
+                String dbdate = result.getString(0);
+                if (dbdate == null || dbdate.length() < 8 || dbdate.equals(lastDate)) continue;
+                lastDate = dbdate;
 
-            String notes = "";
-            int symptom = 0;
-            if (isNotes) {
-                notes = result.getString(1);
-                if (notes == null) notes = "";
-            } else {
-                symptom = result.getInt(1);
-            }
+                double bbtVal = result.isNull(1) ? 0.0 : result.getDouble(1);
+                int cvxVal = result.isNull(2) ? 0 : result.getInt(2);
 
-            if (dayEntries.isEmpty()) {
-                // If we don't have any entries yet, create an empty entry for the details
-                entryTarget = new DayEntry(DayEntry.EMPTY, eventdate, 0, 0);
-                dayEntries.add(entryTarget);
-                index = 0;
-            } else {
-                // We have at least ony entry, but it may be in the future
-                if (dayEntries.size() > index) {
-                    DayEntry entry = dayEntries.get(index);
-                    if (entry.date.getTimeInMillis() > eventdate.getTimeInMillis()) {
-                        // The existing entry is in the future, so create a new blank entry before
-                        // this day to hold the details
-                        entryTarget = new DayEntry(DayEntry.EMPTY, eventdate, 0, 0);
-                        dayEntries.insertElementAt(entryTarget, index);
+                DayEntry target = dayEntriesByDate.get(dbdate);
+                if (target == null) {
+                    int y = Integer.parseInt(dbdate.substring(0, 4), 10);
+                    int m = Integer.parseInt(dbdate.substring(4, 6), 10);
+                    int d = Integer.parseInt(dbdate.substring(6, 8), 10);
+                    GregorianCalendar cal = new GregorianCalendar(y, m - 1, d);
+                    target = new DayEntry(DayEntry.EMPTY, cal, 0, 0);
+
+                    long targetMillis = target.date.getTimeInMillis();
+                    while (searchHint < dayEntries.size()
+                            && dayEntries.get(searchHint).date.getTimeInMillis() < targetMillis) {
+                        searchHint++;
+                    }
+                    if (searchHint < dayEntries.size()) {
+                        insertEntryAt(searchHint, target);
                     } else {
-                        // Skip existing entries, until a matching one is found
-                        do {
-                            entry = dayEntries.get(index);
-                            index++;
-                        } while (entry.date.getTimeInMillis() < eventdate.getTimeInMillis() && index < dayEntries.size());
-                        index--;
-                        if (entry.date.equals(eventdate)) {
-                            entryTarget = entry;
-                        } else {
-                            // No matching entry found, so add a new one for this day
-                            entryTarget = new DayEntry(DayEntry.EMPTY, eventdate, 0, 0);
-                            dayEntries.add(entryTarget);
-                        }
+                        appendEntry(target);
                     }
                 }
 
-                // Add symptom to the current entry
-                if (isNotes) {
-                    entryTarget.notes = notes;
-                } else {
-                    if (symptom != 0) {
-                        entryTarget.symptoms.add(symptom);
-                    }
+                if (bbtVal > 0.0) {
+                    target.bbt = bbtVal;
+                    allBbt.add(new BbtPoint(target.date, bbtVal));
+                }
+                if (cvxVal > 0) {
+                    target.cervicalMucus = cvxVal;
                 }
             }
         }
-        result.close();
+
+        int startIdx = Math.max(0, allBbt.size() - 30);
+        recentBbtPoints.addAll(allBbt.subList(startIdx, allBbt.size()));
     }
 
+    /**
+     * Compute today's live cycle status summary using the already loaded calculated data.
+     */
+    @NonNull
+    CycleStatusSummary getTodayStatusSummary() {
+        GregorianCalendar now = new GregorianCalendar();
+        GregorianCalendarExt today = new GregorianCalendarExt();
+        today.clear();
+        today.set(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+
+        DayEntry todayEntry = getEntry(today);
+        boolean todayIsPeriod = todayEntry != null && DayEntry.isConfirmedPeriodType(todayEntry.type);
+        int todayPeriodDay = 0;
+        if (todayIsPeriod) {
+            // Walk backward to count consecutive confirmed period days ending today
+            GregorianCalendar walk = new GregorianCalendar(
+                    today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+            while (true) {
+                DayEntry e = getEntry(walk);
+                if (e != null && DayEntry.isConfirmedPeriodType(e.type)) {
+                    todayPeriodDay++;
+                    walk.add(Calendar.DATE, -1);
+                } else {
+                    break;
+                }
+            }
+        }
+
+        return CycleStatusSummary.compute(
+                predictionPaused,
+                today,
+                latestPeriodStartDate,
+                todayIsPeriod,
+                todayPeriodDay,
+                hasCycleStats,
+                cycleAverage
+        );
+    }
 
     /**
-     * Load data for statistics and overview without calculating anything.
+     * Find the next estimated ovulation date on or after today (for local ovulation reminders).
      */
+    @Nullable
+    GregorianCalendar getNextEstimatedOvulationDate() {
+        if (predictionPaused) return null;
+        GregorianCalendar now = new GregorianCalendar();
+        GregorianCalendarExt today = new GregorianCalendarExt();
+        today.clear();
+        today.set(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+
+        for (DayEntry e : dayEntries) {
+            if (e.type == DayEntry.OVULATION_FUTURE || e.type == DayEntry.OVULATION_PREDICTED) {
+                if (today.diffDayPeriods(e.date) >= 0) {
+                    GregorianCalendar copy = new GregorianCalendar();
+                    copy.setTime(e.date.getTime());
+                    return copy;
+                }
+            }
+        }
+        return null;
+    }
+
+    void fillDetailsFromResult(String query, boolean isNotes) {
+        try (Cursor result = db.rawQuery(query, null)) {
+            int searchHint = 0;
+            while (result.moveToNext()) {
+                String dbdate = result.getString(0);
+                if (dbdate == null || dbdate.length() < 8) continue;
+
+                String notes = "";
+                int symptom = 0;
+                if (isNotes) {
+                    notes = result.getString(1);
+                    if (notes == null) notes = "";
+                } else {
+                    symptom = result.getInt(1);
+                }
+
+                DayEntry entryTarget = dayEntriesByDate.get(dbdate);
+                if (entryTarget == null) {
+                    int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
+                    int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
+                    int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
+                    GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
+                    entryTarget = new DayEntry(DayEntry.EMPTY, eventdate, 0, 0);
+
+                    long targetMillis = entryTarget.date.getTimeInMillis();
+                    while (searchHint < dayEntries.size()
+                            && dayEntries.get(searchHint).date.getTimeInMillis() < targetMillis) {
+                        searchHint++;
+                    }
+                    if (searchHint < dayEntries.size()) {
+                        insertEntryAt(searchHint, entryTarget);
+                    } else {
+                        appendEntry(entryTarget);
+                    }
+                }
+
+                if (isNotes) {
+                    entryTarget.notes = notes;
+                } else if (symptom != 0 && !entryTarget.symptoms.contains(symptom)) {
+                    entryTarget.symptoms.add(symptom);
+                }
+            }
+        }
+    }
+
     void loadRawData() {
-        DayEntry entry;
         String dbdateCurrent = "";
+        clearEntries();
 
-        // Clean up existing data
-        dayEntries.removeAllElements();
-
-        // Get all entries from the database
         String statement = format(Locale.ENGLISH,
                 "select eventtype, eventdate from data where eventtype in (%d, %d) order by eventdate desc",
                 DayEntry.PERIOD_START, DayEntry.PERIOD_START_NOCALC);
-        Cursor result = db.rawQuery(statement, null);
-        while (result.moveToNext()) {
-            int eventtype = result.getInt(0);
-            String dbdate = result.getString(1);
-            assert dbdate != null;
-            int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
-            int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
-            int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
-            GregorianCalendar eventdate = new GregorianCalendar(eventyear,
-                    eventmonth - 1, eventday);
+        try (Cursor result = db.rawQuery(statement, null)) {
+            while (result.moveToNext()) {
+                int eventtype = result.getInt(0);
+                String dbdate = result.getString(1);
+                if (dbdate == null || dbdate.length() < 8) continue;
 
-            // Make sure, we only use the entry if we don't already have it
-            // also see https://codeberg.org/askaaron/periodical/issues/97
-            if (dbdateCurrent.equals(dbdate)) {
-                continue;
+                if (dbdateCurrent.equals(dbdate)) {
+                    continue;
+                }
+                dbdateCurrent = dbdate;
+
+                int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
+                int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
+                int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
+                GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
+                appendEntry(new DayEntry(eventtype, eventdate, 1, 0));
             }
-            dbdateCurrent = dbdate;
-
-            // Create new day entry
-            entry = new DayEntry(eventtype, eventdate, 1, 0);
-            dayEntries.add(entry);
         }
-        result.close();
-
-        System.gc();
     }
 
-    /**
-     * Load data and details without calculating anything.
-     */
     @SuppressLint("DefaultLocale")
     void loadRawDataWithDetails() {
-        // Clean up existing data
-        dayEntries.removeAllElements();
+        clearEntries();
 
-        // Get all entries with details from the database
-        String statement = "select data.eventdate, eventtype, intensity, content, symptom from " +
+        String statement = "select data.eventdate, eventtype, intensity, content, symptom, eventtemp, eventcvx from " +
                 "data " +
                 "left outer join notes on data.eventdate=notes.eventdate " +
                 "left outer join symptoms on data.eventdate=symptoms.eventdate " +
                 "order by data.eventdate";
-        Cursor result = db.rawQuery(statement, null);
         DayEntry entry = null;
         String dbdate = "";
         List<Integer> symptoms = new ArrayList<>();
         int dayofcycle = 1;
 
-        while (result.moveToNext()) {
-            // New day?
-            if (!dbdate.equals(result.getString(0))) {
-                // Store pending entry if it is not a total empty day
-                if (entry != null) {
-                    entry.dayofcycle = dayofcycle;
-                    entry.symptoms = symptoms;
-                    if (entry.type != DayEntry.EMPTY || !entry.notes.isEmpty() || !entry.symptoms.isEmpty()) {
-                        dayEntries.add(entry);
+        try (Cursor result = db.rawQuery(statement, null)) {
+            while (result.moveToNext()) {
+                String rowDate = result.getString(0);
+                if (rowDate == null || rowDate.length() < 8) continue;
+
+                if (!dbdate.equals(rowDate)) {
+                    if (entry != null) {
+                        entry.dayofcycle = dayofcycle;
+                        entry.symptoms = symptoms;
+                        if (hasAnyVisibleData(entry)) {
+                            appendEntry(entry);
+                        }
+                    }
+
+                    dbdate = rowDate;
+                    int eventtype = result.getInt(1);
+                    int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
+                    int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
+                    int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
+                    GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
+                    int intensity = result.getInt(2);
+                    String notes = result.getString(3);
+                    if (notes == null) notes = "";
+                    double bbtVal = result.isNull(5) ? 0.0 : result.getDouble(5);
+                    int cvxVal = result.isNull(6) ? 0 : result.getInt(6);
+
+                    entry = new DayEntry();
+                    entry.type = eventtype;
+                    entry.date.setTime(eventdate.getTime());
+                    entry.intensity = intensity > 0 ? intensity : 1;
+                    entry.notes = notes;
+                    entry.bbt = bbtVal;
+                    entry.cervicalMucus = cvxVal;
+
+                    symptoms = new ArrayList<>();
+                    int sym = result.getInt(4);
+                    if (sym != 0) {
+                        symptoms.add(sym);
+                    }
+
+                    if (eventtype == DayEntry.PERIOD_START || eventtype == DayEntry.PERIOD_START_NOCALC) {
+                        dayofcycle = 1;
+                    } else {
+                        dayofcycle++;
+                    }
+                } else {
+                    int sym = result.getInt(4);
+                    if (sym != 0 && !symptoms.contains(sym)) {
+                        symptoms.add(sym);
                     }
                 }
-
-                dbdate = result.getString(0);
-                assert dbdate != null;
-                int eventtype = result.getInt(1);
-                int eventyear = Integer.parseInt(dbdate.substring(0, 4), 10);
-                int eventmonth = Integer.parseInt(dbdate.substring(4, 6), 10);
-                int eventday = Integer.parseInt(dbdate.substring(6, 8), 10);
-                GregorianCalendar eventdate = new GregorianCalendar(eventyear, eventmonth - 1, eventday);
-                int intensity = result.getInt(2);
-                String notes = result.getString(3);
-                if (notes == null) notes = "";
-
-                entry = new DayEntry();
-                entry.type = eventtype;
-                entry.date.setTime(eventdate.getTime());
-                entry.intensity = intensity > 0 ? intensity : 1;
-                entry.notes = notes;
-
-                symptoms = new ArrayList<>();
-
-                if (result.getInt(4) != 0) {
-                    symptoms.add(result.getInt(4));
-                }
-
-                if (eventtype == DayEntry.PERIOD_START) dayofcycle = 1;
-                else dayofcycle++;
-            } else {
-                symptoms.add(result.getInt(4));
             }
         }
-        result.close();
 
         if (entry != null) {
             entry.symptoms = symptoms;
             entry.dayofcycle = dayofcycle;
-            if (entry.type != DayEntry.EMPTY || !entry.notes.isEmpty() || !entry.symptoms.isEmpty()) {
-                dayEntries.add(entry);
+            if (hasAnyVisibleData(entry)) {
+                appendEntry(entry);
             }
         }
-
-        // System.gc();
     }
 
-    /**
-     * Get entry type for a specific day
-     *
-     * @param date Date of the entry
-     */
-    @SuppressWarnings("WrongConstant")
+    private static boolean hasAnyVisibleData(DayEntry entry) {
+        return entry.type != DayEntry.EMPTY
+                || !entry.notes.isEmpty()
+                || !entry.symptoms.isEmpty()
+                || entry.bbt > 0.0
+                || entry.cervicalMucus > 0;
+    }
+
     int getEntryType(GregorianCalendar date) {
-        for (DayEntry entry : dayEntries) {
-            // If entry was found, then return type
-            if (entry.date.equals(date)) {
-                return entry.type;
-            }
-        }
-
-        // Fall back if month was not found, then return "empty" as type
-        return 0;
+        DayEntry entry = getEntry(date);
+        return entry != null ? entry.type : DayEntry.EMPTY;
     }
 
-    /**
-     * Get entry for a specific day
-     *
-     * @param year  Year including century
-     * @param month Month (1-12)
-     * @param day   Day of the month (1-31)
-     */
-    @SuppressWarnings("WrongConstant")
+    @Nullable
     private DayEntry getEntry(int year, int month, int day) {
-        for (DayEntry entry : dayEntries) {
-            // If entry was found, then return entry
-            //noinspection MagicConstant
-            if (entry.date.get(GregorianCalendar.YEAR) == year
-                    && entry.date.get(GregorianCalendar.MONTH) == month - 1
-                    && entry.date.get(GregorianCalendar.DATE) == day) {
-                return entry;
-            }
-        }
-
-        // No entry was found
-        return null;
+        return dayEntriesByDate.get(formatDateKey(year, month, day));
     }
 
-    /**
-     * Get entry for a specific day
-     *
-     * @param date Date of the entry
-     */
+    @Nullable
     DayEntry getEntry(GregorianCalendar date) {
-        for (DayEntry entry : dayEntries) {
-            // If entry was found, then return entry
-            if (entry.date.equals(date)) {
-                return entry;
-            }
-        }
-
-        // No entry was found
-        return null;
+        if (date == null) return null;
+        return dayEntriesByDate.get(formatDateKey(date));
     }
 
-    /**
-     * Get a specific day including all details
-     *
-     * @param year  Year including century
-     * @param month Month (1-12)
-     * @param day   Day of the month (1-31)
-     */
     DayEntry getEntryWithDetails(int year, int month, int day) {
         DayEntry entry = getEntry(year, month, day);
 
         if (entry == null) {
             entry = new DayEntry();
-
-            // Set chosen date
             GregorianCalendar date = new GregorianCalendar(year, month - 1, day);
             entry.date.setTime(date.getTime());
         }
 
-        String statementNotes = format(
-                Locale.ENGLISH,
-                "select content from notes where eventdate = '%04d%02d%02d'",
-                year, month, day);
-        Cursor resultNotes = db.rawQuery(statementNotes, null);
+        String dateKey = formatDateKey(year, month, day);
 
-        if (resultNotes.moveToNext()) {
-            entry.notes = resultNotes.getString(0);
+        try (Cursor c = db.rawQuery(
+                "select eventtemp, eventcvx from data where eventdate = ?", new String[]{dateKey})) {
+            if (c.moveToNext()) {
+                entry.bbt = c.isNull(0) ? 0.0 : c.getDouble(0);
+                entry.cervicalMucus = c.isNull(1) ? 0 : c.getInt(1);
+            }
         }
-        resultNotes.close();
 
-        String statementSymptoms = format(
-                Locale.ENGLISH,
-                "select symptom from symptoms where eventdate = '%04d%02d%02d'",
-                year, month, day);
-        Cursor resultSymptoms = db.rawQuery(statementSymptoms, null);
+        try (Cursor resultNotes = db.rawQuery(
+                "select content from notes where eventdate = ?", new String[]{dateKey})) {
+            if (resultNotes.moveToNext()) {
+                String n = resultNotes.getString(0);
+                entry.notes = n != null ? n : "";
+            } else {
+                entry.notes = "";
+            }
+        }
 
         List<Integer> symptoms = new ArrayList<>();
-        while (resultSymptoms.moveToNext()) {
-            symptoms.add(resultSymptoms.getInt(0));
+        try (Cursor resultSymptoms = db.rawQuery(
+                "select symptom from symptoms where eventdate = ?", new String[]{dateKey})) {
+            while (resultSymptoms.moveToNext()) {
+                int s = resultSymptoms.getInt(0);
+                if (s != 0 && !symptoms.contains(s)) {
+                    symptoms.add(s);
+                }
+            }
         }
         entry.symptoms = symptoms;
-
-        resultSymptoms.close();
 
         return entry;
     }
 
-    /**
-     * Store details for a specific day
-     *
-     * @param entry The details to be stored
-     */
     @SuppressLint("DefaultLocale")
     void addEntryDetails(DayEntry entry) {
-        String statement;
-        String dateString = format(Locale.ENGLISH, "%04d%02d%02d",
-                entry.date.get(GregorianCalendar.YEAR),
-                entry.date.get(GregorianCalendar.MONTH) + 1,
-                entry.date.get(GregorianCalendar.DAY_OF_MONTH));
+        String dateString = formatDateKey(entry.date);
+        String notes = entry.notes != null ? entry.notes : "";
+        boolean isConfirmedPeriod = DayEntry.isConfirmedPeriodType(entry.type);
+        boolean hasBbtOrMucus = entry.bbt > 0.0 || entry.cervicalMucus > 0;
 
         db.beginTransaction();
+        try {
+            db.execSQL("delete from notes where eventdate = ?", new Object[]{dateString});
+            db.execSQL("delete from symptoms where eventdate = ?", new Object[]{dateString});
 
-        // Delete existing details, if any
-        statement = format(
-                Locale.ENGLISH,
-                "delete from notes where eventdate = '%s'",
-                dateString);
-        db.execSQL(statement);
+            if (!isConfirmedPeriod && notes.isEmpty() && entry.symptoms.isEmpty() && !hasBbtOrMucus) {
+                db.execSQL("delete from data where eventdate = ?", new Object[]{dateString});
+            } else {
+                boolean addNew;
+                try (Cursor result = db.rawQuery(
+                        "select eventtype from data where eventdate = ?", new String[]{dateString})) {
+                    addNew = !result.moveToNext();
+                }
+                if (addNew) {
+                    int insertType = isConfirmedPeriod ? entry.type : DayEntry.EMPTY;
+                    db.execSQL(
+                            "insert into data (eventdate, eventtype, eventcvx, eventtemp, intensity) values (?, ?, ?, ?, ?)",
+                            new Object[]{
+                                    dateString,
+                                    insertType,
+                                    entry.cervicalMucus,
+                                    entry.bbt > 0.0 ? entry.bbt : null,
+                                    isConfirmedPeriod ? entry.intensity : 0
+                            });
+                } else {
+                    if (isConfirmedPeriod) {
+                        db.execSQL(
+                                "update data set intensity = ?, eventcvx = ?, eventtemp = ? where eventdate = ?",
+                                new Object[]{
+                                        entry.intensity,
+                                        entry.cervicalMucus,
+                                        entry.bbt > 0.0 ? entry.bbt : null,
+                                        dateString
+                                });
+                    } else {
+                        db.execSQL(
+                                "update data set eventcvx = ?, eventtemp = ? where eventdate = ?",
+                                new Object[]{
+                                        entry.cervicalMucus,
+                                        entry.bbt > 0.0 ? entry.bbt : null,
+                                        dateString
+                                });
+                    }
+                }
 
-        statement = format(
-                Locale.ENGLISH,
-                "delete from symptoms where eventdate = '%s'",
-                dateString);
-        db.execSQL(statement);
+                if (!notes.isEmpty()) {
+                    db.execSQL(
+                            "insert into notes (eventdate, content) values (?, ?)",
+                            new Object[]{dateString, notes});
+                }
 
-        // If there is nothing to store, remove existing entry
-        if (entry.type != DayEntry.PERIOD_START && entry.type != DayEntry.PERIOD_CONFIRMED
-            && entry.notes.isEmpty() && entry.symptoms.isEmpty()) {
-            statement = format(
-                    Locale.ENGLISH,
-                    "delete from data where eventdate = '%s'",
-                    dateString);
-            db.execSQL(statement);
-        } else {
-            // If there is no calendar entry for this day yet, then add one first
-            boolean addNew = false;
-            statement = format(
-                    Locale.ENGLISH,
-                    "select eventtype from data where eventdate='%s'",
-                    dateString);
-            Cursor result = db.rawQuery(statement, null);
-            if (!result.moveToNext()) addNew = true;
-            result.close();
-            if (addNew) {
-                statement = format(
-                        Locale.ENGLISH,
-                        "insert into data (eventdate, eventtype) values ('%s', %d)",
-                        dateString,
-                        DayEntry.EMPTY);
-                db.execSQL(statement);
+                for (int symptomId : entry.symptoms) {
+                    db.execSQL(
+                            "insert into symptoms (eventdate, symptom) values (?, ?)",
+                            new Object[]{dateString, symptomId});
+                }
             }
 
-            // Store new details
-            if (entry.type == DayEntry.PERIOD_START || entry.type == DayEntry.PERIOD_CONFIRMED) {
-                statement = format(
-                        Locale.ENGLISH,
-                        "update data set intensity = %d where eventdate='%s'",
-                        entry.intensity,
-                        dateString);
-                db.execSQL(statement);
-            }
-
-            if (!entry.notes.isEmpty()) {
-                statement = format(
-                        Locale.ENGLISH,
-                        "insert into notes (eventdate, content) values ('%s', ?)",
-                        dateString);
-                db.execSQL(statement, new String[]{entry.notes});
-            }
-
-            int count = 0;
-            while (count < entry.symptoms.size()) {
-                statement = format(
-                        Locale.ENGLISH,
-                        "insert into symptoms (eventdate, symptom) values ('%s', %d)",
-                        dateString,
-                        entry.symptoms.get(count));
-                db.execSQL(statement);
-                count++;
-            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-
-        db.setTransactionSuccessful();
-        db.endTransaction();
     }
 
     /**
-     * Get a named option from the options table
-     *
-     * @param name         Name of the option to retrieve
-     * @param defaultvalue Default value to be used if the option is not stored yet
-     * @noinspection SameParameterValue
+     * Count frequency of symptoms recorded within the past {@code daysBack} days (for medical summary).
      */
+    @NonNull
+    HashMap<Integer, Integer> getRecentSymptomFrequencies(int daysBack) {
+        HashMap<Integer, Integer> freq = new HashMap<>();
+        GregorianCalendar cutoff = new GregorianCalendar();
+        cutoff.add(Calendar.DATE, -daysBack);
+        String cutoffKey = formatDateKey(cutoff);
+
+        try (Cursor c = db.rawQuery(
+                "select symptom, count(*) from symptoms where eventdate >= ? group by symptom order by count(*) desc",
+                new String[]{cutoffKey})) {
+            while (c.moveToNext()) {
+                int sym = c.getInt(0);
+                int cnt = c.getInt(1);
+                if (sym > 0 && cnt > 0) {
+                    freq.put(sym, cnt);
+                }
+            }
+        }
+        return freq;
+    }
+
+    @NonNull
+    List<CustomSymptomManager.CustomTag> getCustomTags() {
+        return CustomSymptomManager.parseCustomTags(
+                getOption(CustomSymptomManager.OPTION_CUSTOM_SYMPTOMS, ""));
+    }
+
+    void saveCustomTags(@NonNull List<CustomSymptomManager.CustomTag> tags) {
+        setOption(CustomSymptomManager.OPTION_CUSTOM_SYMPTOMS,
+                CustomSymptomManager.serializeCustomTags(tags));
+    }
+
+    @NonNull
+    Set<Integer> getPinnedSymptomIds() {
+        return CustomSymptomManager.parsePinnedIds(
+                getOption(CustomSymptomManager.OPTION_PINNED_SYMPTOMS, ""));
+    }
+
+    void savePinnedSymptomIds(@NonNull Set<Integer> ids) {
+        setOption(CustomSymptomManager.OPTION_PINNED_SYMPTOMS,
+                CustomSymptomManager.serializePinnedIds(ids));
+    }
+
     private String getOption(String name, String defaultvalue) {
         String value = defaultvalue;
-
-        String statement = "select value from options where name = ?";
-        Cursor result = db.rawQuery(statement, new String[]{name});
-        if (result.moveToNext()) {
-            value = result.getString(0);
+        try (Cursor result = db.rawQuery("select value from options where name = ?", new String[]{name})) {
+            if (result.moveToNext()) {
+                value = result.getString(0);
+            }
         }
-        result.close();
-
         return value;
     }
 
     private int getOption(String name, int defaultvalue) {
         int value = defaultvalue;
-
-        String statement = "select value from options where name = ?";
-        Cursor result = db.rawQuery(statement, new String[]{name});
-        if (result.moveToNext()) {
-            value = result.getInt(0);
+        try (Cursor result = db.rawQuery("select value from options where name = ?", new String[]{name})) {
+            if (result.moveToNext()) {
+                try {
+                    value = Integer.parseInt(result.getString(0));
+                } catch (NumberFormatException ignored) {
+                    value = result.getInt(0);
+                }
+            }
         }
-        result.close();
-
         return value;
     }
 
     private boolean getOption(String name, boolean defaultvalue) {
         boolean value = defaultvalue;
-
-        String statement = "select value from options where name = ?";
-        Cursor result = db.rawQuery(statement, new String[]{name});
-        if (result.moveToNext()) {
-            value = result.getString(0).equals("1");
+        try (Cursor result = db.rawQuery("select value from options where name = ?", new String[]{name})) {
+            if (result.moveToNext()) {
+                String raw = result.getString(0);
+                value = "1".equals(raw) || "true".equalsIgnoreCase(raw);
+            }
         }
-        result.close();
-
         return value;
     }
 
-    /**
-     * Set a named option to be stored in the options table
-     *
-     * @param name  Name of the option to store
-     * @param value Value of the option to store
-     */
     public void setOption(String name, String value) {
-        String statement;
-
         db.beginTransaction();
-
-        // Delete existing value
-        statement = "delete from options where name = ?";
-        db.execSQL(statement, new String[]{name});
-
-        // Save option
-        statement = "insert into options (name, value) values (?, ?)";
-        db.execSQL(statement, new String[]{name, value});
-
-        db.setTransactionSuccessful();
-        db.endTransaction();
+        try {
+            db.execSQL("delete from options where name = ?", new String[]{name});
+            db.execSQL("insert into options (name, value) values (?, ?)",
+                    new String[]{name, value == null ? "" : value});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public void setOption(String name, Integer value) {
-        String statement;
-        String valueStr;
-
-        db.beginTransaction();
-
-        // Delete existing value
-        statement = "delete from options where name = ?";
-        db.execSQL(statement, new String[]{name});
-
-        // Save option
-        valueStr = value.toString();
-        statement = "insert into options (name, value) values (?, ?)";
-        db.execSQL(statement, new String[]{name, valueStr});
-
-        db.setTransactionSuccessful();
-        db.endTransaction();
+        setOption(name, value.toString());
     }
 
     public void setOption(String name, boolean value) {
-        String statement;
-
-        db.beginTransaction();
-
-        // Delete existing value
-        statement = "delete from options where name = ?";
-        db.execSQL(statement, new String[]{name});
-
-        // Save option
-        statement = "insert into options (name, value) values (?, ?)";
-        db.execSQL(statement, new String[]{name, value ? "1" : "0"});
-
-        db.setTransactionSuccessful();
-        db.endTransaction();
+        setOption(name, value ? "1" : "0");
     }
 
-    /**
-     * Restore application preferences from the database
-     *
-     * <br><br><i>(Just a hack for now - in the future we might want to get rid of shared preferences)</i>
-     */
     void restorePreferences() {
         int period_length = getOption("period_length", DEFAULT_PERIOD_LENGTH);
         int luteal_length = getOption("luteal_length", DEFAULT_LUTEAL_LENGTH);
@@ -1337,210 +1378,341 @@ class PeriodicalDatabase {
             startofweek = DEFAULT_START_OF_WEEK;
         }
         int maximum_cycle_length = getOption("maximum_cycle_length", DEFAULT_CYCLE_LENGTH);
+        int predicted_cycles = clampPredictedCycles(getOption("predicted_cycles", DEFAULT_PREDICTED_CYCLES));
         boolean direct_details = getOption("direct_details", DEFAULT_DIRECT_DETAILS);
         boolean show_cycle = getOption("show_cycle", DEFAULT_SHOW_CYCLE);
-        String backup_uri = getOption( "backup_uri", null);
+        boolean show_fertility = getOption("show_fertility", DEFAULT_SHOW_FERTILITY);
+        boolean continuous_cycle_count = getOption("continuous_cycle_count", DEFAULT_CONTINUOUS_CYCLE_COUNT);
+        boolean show_status_banner = getOption("show_status_banner", DEFAULT_SHOW_STATUS_BANNER);
+        boolean show_lunar = getOption("show_lunar", DEFAULT_SHOW_LUNAR);
+        boolean pause_prediction = getOption("pause_prediction", DEFAULT_PAUSE_PREDICTION);
+        boolean reminder_period = getOption("reminder_period_enabled", false);
+        int reminder_days = getOption("reminder_period_days_before", DEFAULT_REMINDER_DAYS_BEFORE);
+        boolean reminder_ovulation = getOption("reminder_ovulation_enabled", false);
+        boolean reminder_pill = getOption("reminder_pill_enabled", false);
+        int reminder_hour = getOption("reminder_hour", DEFAULT_REMINDER_HOUR);
+        int reminder_minute = getOption("reminder_minute", DEFAULT_REMINDER_MINUTE);
+        boolean reminder_discreet = getOption("reminder_discreet", DEFAULT_REMINDER_DISCREET);
+        boolean widget_discreet = getOption("widget_discreet", DEFAULT_WIDGET_DISCREET);
+        String theme_mode = AppThemeManager.normalizeThemeMode(getOption("theme_mode", DEFAULT_THEME_MODE));
+        String backup_uri = getOption("backup_uri", null);
 
         PreferenceUtils preferences = new PreferenceUtils(context);
         SharedPreferences.Editor editor = preferences.edit();
 
-        // Make sure, there are no existing values which may cause problems
-        editor.remove("period_length");
-        editor.remove("luteal_length");
-        editor.remove("startofweek");
-        editor.remove("maximum_cycle_length");
-        editor.remove("direct_details");
-        editor.remove("show_cycle");
-        editor.remove("backup_uri");
-
-        // Store values
         editor.putString("period_length", Integer.toString(period_length));
         editor.putString("luteal_length", Integer.toString(luteal_length));
         editor.putString("startofweek", Integer.toString(startofweek));
         editor.putString("maximum_cycle_length", Integer.toString(maximum_cycle_length));
+        editor.putString("predicted_cycles", Integer.toString(predicted_cycles));
         editor.putBoolean("direct_details", direct_details);
         editor.putBoolean("show_cycle", show_cycle);
-        editor.putString("backup_uri", backup_uri);
+        editor.putBoolean("show_fertility", show_fertility);
+        editor.putBoolean("continuous_cycle_count", continuous_cycle_count);
+        editor.putBoolean("show_status_banner", show_status_banner);
+        editor.putBoolean("show_lunar", show_lunar);
+        editor.putBoolean("pause_prediction", pause_prediction);
+        editor.putBoolean("reminder_period_enabled", reminder_period);
+        editor.putString("reminder_period_days_before", Integer.toString(reminder_days));
+        editor.putBoolean("reminder_ovulation_enabled", reminder_ovulation);
+        editor.putBoolean("reminder_pill_enabled", reminder_pill);
+        editor.putString("reminder_hour", Integer.toString(reminder_hour));
+        editor.putString("reminder_minute", Integer.toString(reminder_minute));
+        editor.putBoolean("reminder_discreet", reminder_discreet);
+        editor.putBoolean("widget_discreet", widget_discreet);
+        editor.putString("theme_mode", theme_mode);
+        if (backup_uri != null) {
+            editor.putString("backup_uri", backup_uri);
+        } else {
+            editor.remove("backup_uri");
+        }
 
         editor.apply();
     }
 
-    /**
-     * Backup database to a given URI
-     */
-    boolean backupToUri(Context context, Uri uri) {
-        boolean result = false;
+    boolean backupToUri(Context context, @Nullable Uri uri) {
+        if (uri == null) return false;
 
-        // Check if uri is accessible
-        DocumentFile directory = DocumentFile.fromTreeUri(context, uri);
-        assert directory != null;
-        if (!directory.isDirectory()) {
+        DocumentFile directory;
+        try {
+            directory = DocumentFile.fromTreeUri(context, uri);
+        } catch (IllegalArgumentException | SecurityException e) {
+            return false;
+        }
+        if (directory == null || !directory.isDirectory() || !directory.canWrite()) {
             return false;
         }
 
-        // Create backup file
-        DocumentFile destinationFile = directory.findFile(this.fileNameBackup);
-        if (null != destinationFile) {
-            destinationFile.delete();
-        }
-        destinationFile = directory.createFile("application/octet-stream", this.fileNameBackup);
-
-        // Backup database to file
+        byte[] payload;
         try {
-            assert destinationFile != null;
-            OutputStream destinationStream = context.getContentResolver().openOutputStream(destinationFile.getUri());
-            GZIPOutputStream out = new GZIPOutputStream(destinationStream);
-            JsonWriter writer = new JsonWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
-            writeBackup(writer, this.db);
-            writer.close();
-            assert destinationStream != null;
-            destinationStream.close();
-
-            // Backup completed, now check if we have old backup files and clean them up
-            String oldDestinationDirectoryName= context.getPackageName();
-            DocumentFile oldDestinationDirectory = directory.findFile(oldDestinationDirectoryName);
-            if (null != oldDestinationDirectory && oldDestinationDirectory.isDirectory()) {
-                File databaseFile = new File(db.getPath());
-                String databaseFileName = databaseFile.getName();
-                DocumentFile oldBackupFile = oldDestinationDirectory.findFile(databaseFileName);
-                if (oldBackupFile != null) {
-                    oldBackupFile.delete();
-                }
-                DocumentFile oldBackupFileJournal = oldDestinationDirectory.findFile(databaseFileName + "-journal");
-                if (oldBackupFileJournal != null) {
-                    oldBackupFileJournal.delete();
-                }
-                DocumentFile oldBackupFileArchive = oldDestinationDirectory.findFile("backup.json.gz");
-                if (oldBackupFileArchive != null) {
-                    oldBackupFileArchive.delete();
-                }
-                oldDestinationDirectory.delete();
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            try (GZIPOutputStream gzipOut = new GZIPOutputStream(buffer);
+                 JsonWriter writer = new JsonWriter(new OutputStreamWriter(gzipOut, StandardCharsets.UTF_8))) {
+                writeBackup(writer, this.db);
+                writer.flush();
             }
-
-            result = true;
-        } catch (IOException e) {
-            //noinspection CallToPrintStackTrace
-            e.printStackTrace();
-        }
-
-        return result;
-    }
-
-    /**
-     * Restore database from a given URI
-     *
-     * @noinspection ReassignedVariable
-     */
-    boolean restoreFromUri(Context context, Uri uri) {
-        boolean result = false;
-        DocumentFile sourceFileBackup = null;
-
-        // Check if uri exists
-        DocumentFile directory = DocumentFile.fromTreeUri(context, uri);
-        assert directory != null;
-        if (!directory.isDirectory()) {
-            return false;
-        }
-
-        // Check if subfolder with backup exists and use that
-        String sourceDirectoryName= context.getPackageName();
-        DocumentFile sourceDirectory = directory.findFile(sourceDirectoryName);
-        if (null != sourceDirectory && sourceDirectory.isDirectory()) {
-            File destinationFile = new File(db.getPath());
-            String destinationFileName = destinationFile.getName();
-
-            // First check, if there is an old version of the backup
-            // If this is the case, we will try to restore that
-            DocumentFile sourceFile = sourceDirectory.findFile(destinationFileName);
-            if (null != sourceFile) {
-                // Close the database
-                db.close();
-
-                // Restore database file
-                try {
-                    InputStream sourceStream = context.getContentResolver().openInputStream(sourceFile.getUri());
-                    FileOutputStream destinationStream = new FileOutputStream(destinationFile);
-                    int byteRead = 0;
-                    byte[] buffer = new byte[8192];
-                    assert sourceStream != null;
-                    while ((byteRead = sourceStream.read(buffer, 0, 8192)) != -1) {
-                        destinationStream.write(buffer, 0, byteRead);
-                    }
-                    sourceStream.close();
-                    destinationStream.close();
-                    result = true;
-                } catch (IOException e) {
-                    //noinspection CallToPrintStackTrace
-                    e.printStackTrace();
-                }
-
-                // Restore journal if required
-                File destinationFileJournal = new File(db.getPath() + "-journal");
-                String destinationFileNameJournal = destinationFile.getName();
-                DocumentFile sourceFileJournal = sourceDirectory.findFile(destinationFileName);
-                if (null != sourceFileJournal) {
-                    result = false;
-                    try {
-                        InputStream sourceStreamJournal = context.getContentResolver().openInputStream(sourceFileJournal.getUri());
-                        FileOutputStream destinationStreamJournal = new FileOutputStream(destinationFileJournal);
-                        int byteRead = 0;
-                        byte[] buffer = new byte[8192];
-                        assert sourceStreamJournal != null;
-                        while ((byteRead = sourceStreamJournal.read(buffer, 0, 8192)) != -1) {
-                            destinationStreamJournal.write(buffer, 0, byteRead);
-                        }
-                        sourceStreamJournal.close();
-                        destinationStreamJournal.close();
-                        result = true;
-                    } catch (IOException e) {
-                        //noinspection CallToPrintStackTrace
-                        e.printStackTrace();
-                    }
-                }
-
-                // Open the database again
-                open();
-
-                return result;
-            }
-
-            // Check, if there is a usable backup
-            sourceFileBackup = sourceDirectory.findFile("backup.json.gz");
-            if (null == sourceFileBackup) {
-                return false;
-            }
-        } else {
-            // We don't have a sub dictory, then check for the backup file itself
-            sourceFileBackup = directory.findFile(this.fileNameBackup);
-
-            if (null == sourceFileBackup) {
-                return false;
-            }
-        }
-
-        try {
-            InputStream sourceStream = context.getContentResolver().openInputStream(sourceFileBackup.getUri());
-            GZIPInputStream in = new GZIPInputStream(sourceStream);
-            JsonReader reader = new JsonReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            readBackup(reader, this.db);
-            reader.close();
-            assert sourceStream != null;
-            sourceStream.close();
-            result = true;
+            payload = buffer.toByteArray();
+            if (payload.length == 0) return false;
         } catch (IOException | RuntimeException e) {
-            //noinspection CallToPrintStackTrace
-            e.printStackTrace();
+            return false;
         }
 
+        boolean written = false;
+        try {
+            DocumentFile existing = directory.findFile(this.fileNameBackup);
+            DocumentFile oldTemp = directory.findFile(this.fileNameBackupTemp);
+            if (oldTemp != null) oldTemp.delete();
+
+            if (existing == null) {
+                DocumentFile created = directory.createFile("application/gzip", this.fileNameBackup);
+                if (created == null) {
+                    created = directory.createFile("application/octet-stream", this.fileNameBackup);
+                }
+                if (created != null) {
+                    written = writeBytesToDocument(context, created.getUri(), payload, "wt");
+                }
+            } else {
+                written = writeBytesToDocument(context, existing.getUri(), payload, "wt");
+                if (!written) {
+                    DocumentFile tempFile = directory.createFile("application/octet-stream", this.fileNameBackupTemp);
+                    if (tempFile != null && writeBytesToDocument(context, tempFile.getUri(), payload, "wt")) {
+                        existing.delete();
+                        if (tempFile.renameTo(this.fileNameBackup)) {
+                            written = true;
+                        } else {
+                            DocumentFile recreated = directory.createFile("application/octet-stream", this.fileNameBackup);
+                            if (recreated != null && writeBytesToDocument(context, recreated.getUri(), payload, "wt")) {
+                                tempFile.delete();
+                                written = true;
+                            }
+                        }
+                    } else if (tempFile != null) {
+                        tempFile.delete();
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+
+        if (!written) return false;
+
+        cleanupLegacyBackupSubfolder(directory, context.getPackageName());
+        if (!UPSTREAM_PACKAGE_NAME.equals(context.getPackageName())) {
+            cleanupLegacyBackupSubfolder(directory, UPSTREAM_PACKAGE_NAME);
+        }
+        return true;
+    }
+
+    private boolean writeBytesToDocument(Context context, Uri uri, byte[] bytes, String mode) {
+        try (OutputStream out = context.getContentResolver().openOutputStream(uri, mode)) {
+            if (out == null) return false;
+            out.write(bytes);
+            out.flush();
+            return true;
+        } catch (IOException | SecurityException e) {
+            return false;
+        }
+    }
+
+    private void cleanupLegacyBackupSubfolder(DocumentFile directory, String subfolderName) {
+        try {
+            DocumentFile oldDir = directory.findFile(subfolderName);
+            if (oldDir != null && oldDir.isDirectory()) {
+                String dbFileName = new File(db.getPath()).getName();
+                DocumentFile f1 = oldDir.findFile(dbFileName);
+                if (f1 != null) f1.delete();
+                DocumentFile f2 = oldDir.findFile(dbFileName + "-journal");
+                if (f2 != null) f2.delete();
+                DocumentFile f3 = oldDir.findFile("backup.json.gz");
+                if (f3 != null) f3.delete();
+                oldDir.delete();
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    boolean restoreFromUri(Context context, @Nullable Uri uri) {
+        if (uri == null) return false;
+
+        DocumentFile directory;
+        try {
+            directory = DocumentFile.fromTreeUri(context, uri);
+        } catch (IllegalArgumentException | SecurityException e) {
+            return false;
+        }
+        if (directory == null || !directory.isDirectory() || !directory.canRead()) {
+            return false;
+        }
+
+        DocumentFile sourceFileBackup = directory.findFile(this.fileNameBackup);
+        if (sourceFileBackup == null) {
+            DocumentFile sourceDirectory = findLegacyBackupSubfolder(directory, context.getPackageName());
+            if (sourceDirectory != null) {
+                File destinationFile = new File(db.getPath());
+                String destinationFileName = destinationFile.getName();
+                DocumentFile sourceDbFile = sourceDirectory.findFile(destinationFileName);
+                if (sourceDbFile != null) {
+                    return restoreLegacySqliteBackup(context, sourceDirectory, sourceDbFile, destinationFile, uri);
+                }
+                sourceFileBackup = sourceDirectory.findFile("backup.json.gz");
+            }
+        }
+
+        if (sourceFileBackup == null) return false;
+
+        try (InputStream sourceStream = context.getContentResolver().openInputStream(sourceFileBackup.getUri())) {
+            if (sourceStream == null) return false;
+            try (GZIPInputStream in = new GZIPInputStream(sourceStream);
+                 JsonReader reader = new JsonReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                readBackupAtomic(reader, this.db);
+            }
+            setOption("backup_uri", uri.toString());
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    @Nullable
+    private DocumentFile findLegacyBackupSubfolder(DocumentFile directory, String currentPkg) {
+        DocumentFile sub = directory.findFile(currentPkg);
+        if (sub != null && sub.isDirectory()) return sub;
+        if (!UPSTREAM_PACKAGE_NAME.equals(currentPkg)) {
+            DocumentFile upstreamSub = directory.findFile(UPSTREAM_PACKAGE_NAME);
+            if (upstreamSub != null && upstreamSub.isDirectory()) return upstreamSub;
+        }
+        return null;
+    }
+
+    private boolean restoreLegacySqliteBackup(
+            Context context,
+            DocumentFile sourceDirectory,
+            DocumentFile sourceDbFile,
+            File destinationFile,
+            Uri backupTreeUri
+    ) {
+        boolean result = false;
+        String dbPath = db.getPath();
+        db.close();
+
+        try (InputStream sourceStream = context.getContentResolver().openInputStream(sourceDbFile.getUri());
+             FileOutputStream destinationStream = new FileOutputStream(destinationFile)) {
+            if (sourceStream != null) {
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = sourceStream.read(buffer)) != -1) {
+                    destinationStream.write(buffer, 0, bytesRead);
+                }
+                result = true;
+            }
+        } catch (IOException | SecurityException ignored) {
+            result = false;
+        }
+
+        File destinationFileJournal = new File(dbPath + "-journal");
+        String journalName = destinationFile.getName() + "-journal";
+        DocumentFile sourceFileJournal = sourceDirectory.findFile(journalName);
+        if (result && sourceFileJournal != null) {
+            try (InputStream sourceStreamJournal = context.getContentResolver().openInputStream(sourceFileJournal.getUri());
+                 FileOutputStream destinationStreamJournal = new FileOutputStream(destinationFileJournal)) {
+                if (sourceStreamJournal != null) {
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+                    while ((bytesRead = sourceStreamJournal.read(buffer)) != -1) {
+                        destinationStreamJournal.write(buffer, 0, bytesRead);
+                    }
+                }
+            } catch (IOException | SecurityException ignored) {
+                result = false;
+            }
+        } else if (destinationFileJournal.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            destinationFileJournal.delete();
+        }
+
+        open();
+        if (result) {
+            setOption("backup_uri", backupTreeUri.toString());
+        }
         return result;
     }
 
-    /**
-     * Helper to write database to the backup
-     *
-     * @param writer Writer to use for the output
-     * @param db Database to be backed up
-     */
+    boolean exportCsvToUri(@NonNull Context context, @NonNull Uri targetUri) {
+        loadCalculatedData();
+        if (dayEntries.isEmpty()) return false;
+
+        Resources res = context.getResources();
+        List<CustomSymptomManager.CustomTag> customTags = getCustomTags();
+        String[] mucusLabels = res.getStringArray(R.array.list_cervical_mucus);
+
+        int totalCols = SymptomCatalog.ITEMS.length + customTags.size();
+        int[] symptomIds = new int[totalCols];
+        String[] symptomHeaders = new String[totalCols];
+        for (int i = 0; i < SymptomCatalog.ITEMS.length; i++) {
+            symptomIds[i] = SymptomCatalog.ITEMS[i].id;
+            symptomHeaders[i] = res.getString(SymptomCatalog.ITEMS[i].labelRes);
+        }
+        for (int i = 0; i < customTags.size(); i++) {
+            symptomIds[SymptomCatalog.ITEMS.length + i] = customTags.get(i).id;
+            symptomHeaders[SymptomCatalog.ITEMS.length + i] = customTags.get(i).name;
+        }
+
+        List<CsvExportFormatter.ExportRow> rows = new ArrayList<>(dayEntries.size());
+        for (DayEntry e : dayEntries) {
+            String isoDate = CsvExportFormatter.formatIsoDate(
+                    e.date.get(GregorianCalendar.YEAR),
+                    e.date.get(GregorianCalendar.MONTH) + 1,
+                    e.date.get(GregorianCalendar.DAY_OF_MONTH));
+            int intensity = DayEntry.isConfirmedPeriodType(e.type) ? e.intensity : 0;
+            String mucusLabel = (e.cervicalMucus > 0 && e.cervicalMucus < mucusLabels.length)
+                    ? mucusLabels[e.cervicalMucus]
+                    : "";
+            rows.add(new CsvExportFormatter.ExportRow(
+                    isoDate,
+                    e.type,
+                    getLocalizedTypeLabel(res, e.type),
+                    e.dayofcycle,
+                    intensity,
+                    e.bbt,
+                    mucusLabel,
+                    e.notes,
+                    e.symptoms
+            ));
+        }
+
+        String csv = CsvExportFormatter.format(rows, symptomIds, symptomHeaders);
+        return writeBytesToDocument(context, targetUri, csv.getBytes(StandardCharsets.UTF_8), "wt");
+    }
+
+    @NonNull
+    private static String getLocalizedTypeLabel(@NonNull Resources res, int type) {
+        switch (type) {
+            case DayEntry.PERIOD_START:
+                return res.getString(R.string.label_period_started);
+            case DayEntry.PERIOD_START_NOCALC:
+                return res.getString(R.string.label_period_started_nocalc);
+            case DayEntry.PERIOD_CONFIRMED:
+                return res.getString(R.string.label_period);
+            case DayEntry.PERIOD_PREDICTED:
+                return res.getString(R.string.label_period_predicted);
+            case DayEntry.FERTILITY_PREDICTED:
+            case DayEntry.FERTILITY_FUTURE:
+                return res.getString(R.string.label_fertile);
+            case DayEntry.OVULATION_PREDICTED:
+            case DayEntry.OVULATION_FUTURE:
+                return res.getString(R.string.label_ovulation);
+            case DayEntry.INFERTILE_PREDICTED:
+            case DayEntry.INFERTILE_FUTURE:
+                return res.getString(R.string.label_infertile);
+            case DayEntry.FERTILITY_STANDARD_PREDICTED:
+            case DayEntry.FERTILITY_STANDARD_FUTURE:
+                return res.getString(R.string.label_fertile_standard);
+            default:
+                return "";
+        }
+    }
+
     private void writeBackup(final JsonWriter writer, final SQLiteDatabase db) throws IOException {
         writer.beginArray();
         writer.beginObject();
@@ -1553,33 +1725,25 @@ class PeriodicalDatabase {
         writer.endArray();
     }
 
-    /**
-     * Helper to write a table to the backup
-     *
-     * @param writer Write to use for the output
-     * @param db Database to be backed up
-     */
     private void writeTable(final JsonWriter writer, final SQLiteDatabase db, String tableName, String[] fieldList) throws IOException {
         writer.beginObject();
         writer.name(tableName);
         writer.beginArray();
         DatabaseHelper.iterateOverCursor(db.query(tableName, null, null, null, null, null, null), new Function<Cursor, Void>() {
-            /** @noinspection ReassignedVariable*/
             @SuppressLint("Range")
             @Override
             public Void apply(Cursor cursor) {
                 try {
                     writer.beginObject();
                     for (String field : fieldList) {
-                        String fieldValue = cursor.getString(cursor.getColumnIndex(field));
-                        if (fieldValue == null) {
-                            fieldValue = "";
-                        }
+                        int colIdx = cursor.getColumnIndex(field);
+                        String fieldValue = colIdx >= 0 ? cursor.getString(colIdx) : "";
+                        if (fieldValue == null) fieldValue = "";
                         writer.name(field).value(fieldValue);
                     }
                     writer.endObject();
                     return null;
-                } catch(IOException e) {
+                } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }
@@ -1588,88 +1752,100 @@ class PeriodicalDatabase {
         writer.endObject();
     }
 
-    /**
-     * Helper to read database from the backup
-     *
-     * @param reader Reader to be used for the input
-     * @param db Database to be restored
-     */
-    private void readBackup(final JsonReader reader, final SQLiteDatabase db) throws IOException {
-        reader.beginArray();
-        reader.beginObject();
-        reader.nextName();
-        int version = reader.nextInt();
-        if (version != 6) {
-            throw new IOException("Version of this backup is not supported");
-        }
-        reader.endObject();
-        while (reader.hasNext()) {
-            reader.beginObject();
-            String tableName = reader.nextName();
-            switch (tableName) {
-                case "data":
-                    readTable(reader, version, db, "data", new String[]{"eventtype", "eventdate", "eventcvx", "eventtemp", "intensity"});
-                    break;
-                case "options":
-                    readTable(reader, version, db, "options", new String[]{"name", "value"});
-                    break;
-                case "notes":
-                    readTable(reader, version, db, "notes", new String[]{"eventdate", "content"});
-                    break;
-                case "symptoms":
-                    readTable(reader, version, db, "symptoms", new String[]{"eventdate", "symptom"});
-                    break;
-            }
-            reader.endObject();
-        }
-        reader.endArray();
-    }
-
-    /**
-     * Helper to read a table from the backup
-     *
-     * @param reader Reader to be used for the input
-     * @param db Database to be restored
-     */
-    private void readTable(final JsonReader reader, final int version, final SQLiteDatabase db, String tableName, String[] fieldList) throws IOException {
+    private void readBackupAtomic(final JsonReader reader, final SQLiteDatabase db) throws IOException {
         db.beginTransaction();
-        db.execSQL("delete from "+tableName);
         try {
             reader.beginArray();
+            reader.beginObject();
+            String versionKey = reader.nextName();
+            if (!"version".equals(versionKey)) {
+                throw new IOException("Invalid backup header");
+            }
+            int version = reader.nextInt();
+            if (version != 6) {
+                throw new IOException("Version of this backup is not supported");
+            }
+            reader.endObject();
+
+            boolean restoredAnyTable = false;
             while (reader.hasNext()) {
                 reader.beginObject();
-                StringBuilder statementFields = new StringBuilder();
-                StringBuilder statementPlaceholders = new StringBuilder();
-                //noinspection rawtypes
-                ArrayList statementValues = new ArrayList();
-                for (String field : fieldList) {
-                    String jsonFieldName = reader.nextName();
-                    String jsonFieldValue = reader.nextString();
-
-                    if (statementFields.length() > 0) {
-                        statementFields.append(",");
-                    }
-                    statementFields.append(jsonFieldName);
-
-                    if (statementPlaceholders.length() > 0) {
-                        statementPlaceholders.append(",");
-                    }
-                    statementPlaceholders.append("?");
-
-                    //noinspection unchecked
-                    statementValues.add(jsonFieldValue);
+                String tableName = reader.nextName();
+                switch (tableName) {
+                    case "data":
+                        readTableInTransaction(reader, db, "data",
+                                new String[]{"eventtype", "eventdate", "eventcvx", "eventtemp", "intensity"});
+                        restoredAnyTable = true;
+                        break;
+                    case "options":
+                        readTableInTransaction(reader, db, "options",
+                                new String[]{"name", "value"});
+                        restoredAnyTable = true;
+                        break;
+                    case "notes":
+                        readTableInTransaction(reader, db, "notes",
+                                new String[]{"eventdate", "content"});
+                        restoredAnyTable = true;
+                        break;
+                    case "symptoms":
+                        readTableInTransaction(reader, db, "symptoms",
+                                new String[]{"eventdate", "symptom"});
+                        restoredAnyTable = true;
+                        break;
+                    default:
+                        reader.skipValue();
+                        break;
                 }
-                String statement =
-                    "insert into " + tableName
-                    + " (" + statementFields + ") values ("
-                    + statementPlaceholders + ")";
-                db.execSQL(statement, statementValues.toArray());
                 reader.endObject();
             }
             reader.endArray();
+
+            if (!restoredAnyTable) {
+                throw new IOException("Backup contained no recognized tables");
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
+    }
+
+    private void readTableInTransaction(
+            final JsonReader reader,
+            final SQLiteDatabase db,
+            String tableName,
+            String[] allowedFields
+    ) throws IOException {
+        Set<String> allowedSet = new HashSet<>(Arrays.asList(allowedFields));
+        db.execSQL("delete from " + tableName);
+        reader.beginArray();
+        while (reader.hasNext()) {
+            reader.beginObject();
+            StringBuilder statementFields = new StringBuilder();
+            StringBuilder statementPlaceholders = new StringBuilder();
+            ArrayList<String> statementValues = new ArrayList<>();
+            while (reader.hasNext()) {
+                String jsonFieldName = reader.nextName();
+                if (!allowedSet.contains(jsonFieldName)) {
+                    reader.skipValue();
+                    continue;
+                }
+                String jsonFieldValue = reader.nextString();
+                if (statementFields.length() > 0) {
+                    statementFields.append(",");
+                    statementPlaceholders.append(",");
+                }
+                statementFields.append(jsonFieldName);
+                statementPlaceholders.append("?");
+                statementValues.add(jsonFieldValue);
+            }
+            reader.endObject();
+
+            if (statementValues.isEmpty()) continue;
+            String statement = "insert into " + tableName
+                    + " (" + statementFields + ") values ("
+                    + statementPlaceholders + ")";
+            db.execSQL(statement, statementValues.toArray());
+        }
+        reader.endArray();
     }
 }

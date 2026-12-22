@@ -1,42 +1,146 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <ListPreference
-        android:title="@string/pref_locale"
-        android:defaultValue="0"
-        android:key="locale"
-        android:entries="@array/list_locales"
-        android:entryValues="@array/values_locales" />
-    <EditTextPreference
-            android:title="@string/pref_periodlength"
-            android:defaultValue="4"
-            android:key="period_length"
-            android:inputType="number" />
-    <EditTextPreference
-            android:title="@string/pref_luteallength"
-            android:defaultValue="14"
-            android:key="luteal_length"
-            android:inputType="number" />
-    <ListPreference
-            android:title="@string/pref_startofweek"
-            android:defaultValue="0"
-            android:key="startofweek"
+
+    <PreferenceCategory android:title="@string/pref_cat_general">
+        <ListPreference
+            android:defaultValue="system"
+            android:entries="@array/list_locales"
+            android:entryValues="@array/values_locales"
+            android:key="locale"
+            android:title="@string/pref_locale" />
+        <ListPreference
+            android:defaultValue="system"
+            android:entries="@array/list_themes"
+            android:entryValues="@array/values_themes"
+            android:key="theme_mode"
+            android:title="@string/pref_theme" />
+        <ListPreference
+            android:defaultValue="1"
             android:entries="@array/list_startofweek"
-            android:entryValues="@array/values_startofweek" />
-    <EditTextPreference
-        android:title="@string/pref_maximum_cycle_length"
-        android:defaultValue="183"
-        android:key="maximum_cycle_length"
-        android:inputType="number" />
-    <CheckBoxPreference
-        android:title="@string/pref_direct_details"
-        android:defaultValue="false"
-        android:key="direct_details" />
-    <CheckBoxPreference
-        android:title="@string/pref_show_cycle"
-        android:defaultValue="true"
-        android:key="show_cycle" />
-    <CheckBoxPreference
-        android:title="@string/pref_show_fertility"
-        android:defaultValue="true"
-        android:key="show_fertility" />
+            android:entryValues="@array/values_startofweek"
+            android:key="startofweek"
+            android:title="@string/pref_startofweek" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="show_status_banner"
+            android:title="@string/pref_show_status_banner" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="show_lunar"
+            android:summary="@string/pref_show_lunar_summary"
+            android:title="@string/pref_show_lunar" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="direct_details"
+            android:summary="@string/pref_direct_details_summary"
+            android:title="@string/pref_direct_details" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="show_cycle"
+            android:title="@string/pref_show_cycle" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="show_fertility"
+            android:title="@string/pref_show_fertility" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_cycle">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="pause_prediction"
+            android:summary="@string/pref_pause_prediction_summary"
+            android:title="@string/pref_pause_prediction" />
+        <EditTextPreference
+            android:defaultValue="4"
+            android:inputType="number"
+            android:key="period_length"
+            android:title="@string/pref_periodlength" />
+        <EditTextPreference
+            android:defaultValue="14"
+            android:inputType="number"
+            android:key="luteal_length"
+            android:title="@string/pref_luteallength" />
+        <EditTextPreference
+            android:defaultValue="183"
+            android:inputType="number"
+            android:key="maximum_cycle_length"
+            android:title="@string/pref_maximum_cycle_length" />
+        <ListPreference
+            android:defaultValue="3"
+            android:entries="@array/list_predicted_cycles"
+            android:entryValues="@array/values_predicted_cycles"
+            android:key="predicted_cycles"
+            android:title="@string/pref_predicted_cycles" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="continuous_cycle_count"
+            android:summary="@string/pref_continuous_cycle_count_summary"
+            android:title="@string/pref_continuous_cycle_count" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_reminders">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="reminder_period_enabled"
+            android:summary="@string/pref_reminder_period_summary"
+            android:title="@string/pref_reminder_period" />
+        <ListPreference
+            android:defaultValue="2"
+            android:entries="@array/list_reminder_days"
+            android:entryValues="@array/values_reminder_days"
+            android:key="reminder_period_days_before"
+            android:title="@string/pref_reminder_days_before" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="reminder_ovulation_enabled"
+            android:summary="@string/pref_reminder_ovulation_summary"
+            android:title="@string/pref_reminder_ovulation" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="reminder_pill_enabled"
+            android:summary="@string/pref_reminder_pill_summary"
+            android:title="@string/pref_reminder_pill" />
+        <Preference
+            android:key="reminder_time"
+            android:title="@string/pref_reminder_time" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="reminder_discreet"
+            android:summary="@string/pref_reminder_discreet_summary"
+            android:title="@string/pref_reminder_discreet" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_privacy">
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="privacy_lock_enabled"
+            android:summary="@string/pref_privacy_lock_summary"
+            android:title="@string/pref_privacy_lock" />
+        <Preference
+            android:key="privacy_change_pin"
+            android:title="@string/pref_privacy_change_pin" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="privacy_biometric_enabled"
+            android:summary="@string/pref_privacy_biometric_summary"
+            android:title="@string/pref_privacy_biometric" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="privacy_screen_secure"
+            android:summary="@string/pref_privacy_screen_secure_summary"
+            android:title="@string/pref_privacy_screen_secure" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="widget_discreet"
+            android:summary="@string/pref_widget_discreet_summary"
+            android:title="@string/pref_widget_discreet" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_cat_about_updates">
+        <Preference
+            android:key="check_haoke_update"
+            android:summary="@string/pref_check_haoke_update_summary"
+            android:title="@string/pref_check_haoke_update" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

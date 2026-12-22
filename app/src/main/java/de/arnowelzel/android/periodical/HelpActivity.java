@@ -1,6 +1,7 @@
 /*
  * Periodical "help" activity
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,70 +19,89 @@
 
 package de.arnowelzel.android.periodical;
 
+import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 /**
  * Activity to handle the "Help" command
  */
-public class HelpActivity extends AppCompatActivity {
+public class HelpActivity extends BaseLocaleActivity {
 
-    /**
-     * Called when the activity starts
-     */
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Set up view
         setContentView(R.layout.webview);
+        // Restore resolved locale in case first WebView creation reset Chromium's locale (Issue 37113860)
+        AppLocaleManager.applyLocaleToResources(this);
 
-        // Set up main toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(R.string.help_title);
+
+        applySystemBarInsets(findViewById(R.id.root_webview), toolbar, findViewById(R.id.content_container));
+
+        final boolean isNight = AppThemeManager.isNightModeActive(this);
 
         WebView view = findViewById(R.id.webView);
-        view.setWebViewClient(
-            new WebViewClient() {
-                // Handle URLs always as external links
-                // Note: we need to implement both overrides as long as we target API level <24
-                /** @noinspection RedundantSuppression*/
-                @SuppressWarnings("deprecation")
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    startActivity(intent);
-                    return true;
-                }
+        view.setBackgroundColor(Color.TRANSPARENT);
+        WebSettings settings = view.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setAllowContentAccess(false);
 
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
-                    startActivity(intent);
-                    return true;
-                }
-            });
+        view.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript("setDarkMode(" + isNight + ");", null);
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                openExternalUrl(Uri.parse(url));
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                openExternalUrl(request.getUrl());
+                return true;
+            }
+        });
         view.loadUrl("file:///android_asset/" + getString(R.string.asset_help));
     }
 
-    /**
-     * Handler for ICS "home" button
-     */
+    private void openExternalUrl(Uri uri) {
+        if (uri == null) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.browser_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {// Home icon in action bar clicked, then close activity
+        if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
         }

@@ -1,0 +1,1033 @@
+{
+  "schema": "haoke-android-density-spec-v1",
+  "project": "月经周期日历",
+  "revision": 1,
+  "targetLogicalWidthDp": 360,
+  "targetLogicalHeightDp": 792,
+  "calibrationRule": "In attachBaseContext(): when shortSidePx >= 480, set densityDpi = Math.round(shortSidePx * 160f / 360.0f) and clamp fontScale in [0.95f, 1.15f].",
+  "backdropBlurNodes": [
+    {
+      "board": "home",
+      "id": "home_btn_menu",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "home_btn_stats",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "home_summary_card",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 24.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "home_calendar_card",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 24.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "home_cta_secondary",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 24.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "details",
+      "id": "details_back",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "details",
+      "id": "details_card_0",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "details",
+      "id": "details_card_1",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "details",
+      "id": "details_card_2",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "details",
+      "id": "details_card_3",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "info",
+      "id": "info_back",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "info",
+      "id": "info_card_0",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "info",
+      "id": "info_card_1",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "info",
+      "id": "info_card_2",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "info",
+      "id": "info_card_3",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_back",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_0",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_1",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_2",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_3",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "settings",
+      "id": "settings_back",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_0",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_1",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_2",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "lock",
+      "id": "lock_back",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 0.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "lock",
+      "id": "lock_card_0",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFCC"
+          },
+          {
+            "offset": 1.0,
+            "color": "#F5F7FCD4"
+          }
+        ]
+      },
+      "strokeGradient": {
+        "type": "linear",
+        "angle": 180.0,
+        "stops": [
+          {
+            "offset": 0.0,
+            "color": "#FFFFFFF2"
+          },
+          {
+            "offset": 1.0,
+            "color": "#D5D9E680"
+          }
+        ]
+      },
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    }
+  ],
+  "shadowNodes": [
+    {
+      "board": "home",
+      "id": "home_btn_menu",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_btn_stats",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_summary_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_calendar_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_today_pill",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_today_ring_22",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 10.0,
+        "spread": 0.0,
+        "color": "#E8637D44"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_cta_primary",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 18.0,
+        "spread": 0.0,
+        "color": "#E8637D44"
+      }
+    },
+    {
+      "board": "home",
+      "id": "home_cta_secondary",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 6.0,
+        "blur": 16.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "details",
+      "id": "details_back",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "details",
+      "id": "details_card_0",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "details",
+      "id": "details_card_1",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "details",
+      "id": "details_card_2",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "details",
+      "id": "details_card_3",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "info",
+      "id": "info_back",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "info",
+      "id": "info_card_0",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "info",
+      "id": "info_card_1",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "info",
+      "id": "info_card_2",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "info",
+      "id": "info_card_3",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_back",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_0",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_1",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_2",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "list_details",
+      "id": "list_details_card_3",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "settings",
+      "id": "settings_back",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_0",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_1",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "settings",
+      "id": "settings_card_2",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "lock",
+      "id": "lock_back",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "blur": 12.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    },
+    {
+      "board": "lock",
+      "id": "lock_card_0",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#6E5D7A1E"
+      }
+    }
+  ]
+}

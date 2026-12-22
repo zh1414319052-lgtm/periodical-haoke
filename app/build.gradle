@@ -6,9 +6,13 @@ android {
         compileSdkVersion 36
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 110
-        versionName "1.97"
+        versionCode 112
+        versionName "1.97-haoke.2"
         buildConfigField "String", "VERSION_YEAR", "\"2026\""
+        buildConfigField "String", "UPSTREAM_VERSION", "\"1.97\""
+    }
+    androidResources {
+        localeFilters += ["en", "zh", "zh-rCN", "zh-rSG", "zh-rTW", "zh-rHK", "b+zh+Hans", "b+zh+Hant"]
     }
     buildTypes {
         release {
@@ -16,15 +20,16 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
+            applicationIdSuffix ".qa"
+            versionNameSuffix "-qa"
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             debuggable true
         }
     }
     compileOptions {
-        // Sets Java compatibility to Java 8
-        //sourceCompatibility JavaVersion.VERSION_1_8
-        //targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
     bundle {
         language {
@@ -40,6 +45,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    lint {
+        // Upstream repo keeps 20+ non-shipped locale folders while localeFilters ships en + all zh variants
+        disable 'MissingTranslation', 'InconsistentArrays'
+    }
 }
 
 dependencies {
@@ -48,8 +57,11 @@ dependencies {
     implementation 'androidx.annotation:annotation:1.10.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
-    implementation 'com.github.YarikSOffice:lingver:1.3.0'
     implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

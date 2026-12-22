@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/colorNoticeBg">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/colorGlassPillBg" />
+            <corners android:radius="24dp" />
+            <stroke
+                android:width="1.2dp"
+                android:color="@color/colorSurfaceBorder" />
+        </shape>
+    </item>
+</ripple>

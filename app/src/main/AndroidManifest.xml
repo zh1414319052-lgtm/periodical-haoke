@@ -1,21 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-          
+
+    <!-- Signed Haoke update metadata check (cycle & health data never leave device) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional local-only reminder permissions -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".AppPeriodical"
-		android:label="@string/app_name"
-		android:icon="@drawable/periodical"
-		android:allowBackup="true"
+        android:allowBackup="true"
         android:fullBackupContent="true"
-        android:theme="@style/AppTheme"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:theme="@style/AppTheme"
         tools:ignore="GoogleAppIndexingWarning">
 
         <activity
             android:name=".MainActivity"
-            android:theme="@style/SplashTheme"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/SplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -24,8 +31,13 @@
 
         <activity
             android:name=".MainActivityApp"
-            android:label="@string/app_name">
-        </activity>
+            android:label="@string/app_name" />
+
+        <activity
+            android:name=".LockScreenActivity"
+            android:excludeFromRecents="false"
+            android:label="@string/lock_title"
+            android:launchMode="singleTop" />
 
         <activity
             android:name=".DetailsActivity"
@@ -37,7 +49,8 @@
 
         <activity
             android:name=".ListDetailsActivity"
-            android:label="@string/list_details_title" />
+            android:label="@string/list_details_title"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <activity
             android:name=".SettingsActivity"
@@ -55,8 +68,29 @@
             android:name=".InfoActivity"
             android:label="@string/info_title" />
 
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".PeriodicalWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_periodical_info" />
+        </receiver>
+
         <meta-data
             android:name="com.google.android.backup.api_key"
             android:value="AEdPqrEAAAAIC54Akxjv9DZ71SEaObLVvtC_2t4sBM0GPgC8Fg" />
     </application>
-</manifest> 
+</manifest>

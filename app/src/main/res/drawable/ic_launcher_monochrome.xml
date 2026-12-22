@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Broken cycle ring arc -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M 67.2,35.6 A 24,24 0 1,1 54,30"
+        android:strokeWidth="4.2"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round" />
+    <!-- Sunlit pearl dot at ~1 o'clock -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 61.5,31.2 m -2.8,0 a 2.8,2.8 0 1,0 5.6,0 a 2.8,2.8 0 1,0 -5.6,0" />
+    <!-- Centered droplet outline -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M 54,41 C 54,41 44,53 44,60 A 10,10 0 1,0 64,60 C 64,53 54,41 54,41 Z"
+        android:strokeWidth="3.6"
+        android:strokeColor="#000000"
+        android:strokeLineJoin="round" />
+</vector>

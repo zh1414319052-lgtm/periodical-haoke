@@ -2,68 +2,102 @@
 <html lang="en-US">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Help</title>
+<style type="text/css">
+:root { color-scheme: light dark; }
+body {
+    font-family: sans-serif;
+    line-height: 1.6;
+    margin: 14px;
+    font-size: 14.5px;
+    background-color: transparent;
+    color: #1E2433;
+}
+body.dark {
+    background-color: transparent;
+    color: #F4F7FC;
+}
+a { color: #D8486B; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; word-break: break-all; }
+body.dark a { color: #F68FA5; }
+.warning {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background-color: rgba(234, 109, 135, 0.12);
+    border: 1px solid rgba(234, 109, 135, 0.28);
+    color: #B42E4F;
+    margin-bottom: 14px;
+}
+body.dark .warning {
+    background-color: rgba(242, 128, 152, 0.14);
+    border-color: rgba(242, 128, 152, 0.30);
+    color: #FFB4C4;
+}
+</style>
+<script type="text/javascript">
+function setDarkMode(enabled)
+{
+    if (enabled) {
+        document.body.classList.add('dark');
+    } else {
+        document.body.classList.remove('dark');
+    }
+}
+</script>
 </head>
 <body>
-    <p>
-        <em>
-            WARNING: It is not recommended to use this calendar to avoid pregnancy! There are more accurate methods, like
-            measuring the basal body temperature.
-        </em>
-    </p>
+    <div class="warning">
+        <strong>WARNING:</strong> It is not recommended to use this calendar to avoid pregnancy! There are more accurate methods, like measuring the basal body temperature.
+    </div>
 
-    <p><b>Using the backup</b></p>
+    <p><b>Using the backup &amp; CSV export</b></p>
 
-    <p>You can backup the data of Periodical as files in the internal memory or on a SD card or other locations.</p>
+    <p>You can back up Periodical data locally in internal storage, on an SD card, or another folder via Android's document picker.</p>
 
     <p>
-        When you use the backup function for the first time you will be asked to select a location where to save the backup.
-        In this view you can navigate using the app menu. When you have reached the folder where you want to save the backup,
-        press the button at the bottom to allow access. Within this folder the backup will be stored in a file named
-        "Periodical-backup.json.gz".
+        When you use the backup function for the first time, select the folder where you want to save the backup and grant access.
+        The backup will be saved inside that folder as "Periodical-backup.json.gz".
     </p>
 
     <p>
-        When you copy the backup file to another device and want to restore it again, select the folder, where this
-        file is located.
+        When restoring on another device, select the folder containing "Periodical-backup.json.gz" (older subfolder backups are also supported).
+        You can also choose "Export CSV" in the menu to export your records and predictions as a spreadsheet-compatible CSV file.
     </p>
 
     <p><b>Using Periodical</b></p>
 
-    <p>You can change the month using the buttons or by swiping to the left or to the right.</p>
+    <p>You can switch months using the arrow buttons or by swiping left and right. Tap the "Today" pill to jump back to the current month, or tap "+ Log Today" at the bottom to record today's symptoms, BBT, and notes immediately.</p>
 
-    <p>To indicate the first day of the period, just tap the day in the calendar. To remove the entry, tap again.</p>
+    <p>To mark the first day of a period, tap that day in the calendar. Tap again to remove it or open the day details to record flow intensity, basal body temperature (BBT), cervical mucus, notes, mood, symptoms, and custom tags. <b>Long-pressing any date</b> always opens its details directly.</p>
 
-    <p>Colors indicate the meaning of a day:</p>
+    <p>The top frosted summary card displays a cycle progress ring and estimated countdown to your next period. Tap the card or "Charts" to open cycle statistics, the 12-cycle trend bar chart, the BBT curve, and one-tap <b>consultation summary copy / offline PDF report export</b>.</p>
 
-    <p>Red &ndash; Days of the period.</p>
+    <p><b>Custom &amp; pinned tags</b></p>
+    <p>In Day Details, tap "+ Add custom tag" to define your own tracking tags (such as medications, exercise, or late nights). Long-press any built-in or custom tag to pin or unpin it to the top quick-access section. All custom tags and pinned settings are included in backups and CSV exports.</p>
 
-    <p>Blue &ndash; Fertile days.</p>
+    <p><b>Local reminders, privacy lock &amp; home widget</b></p>
+    <p>In Preferences you can enable completely offline local notifications (upcoming period, estimated ovulation, and daily pill/check-in reminders) with discreet lock-screen wording, set a local PIN + biometric app lock, enable screenshot/recents hiding, toggle Chinese lunar dates, or pause future predictions during pregnancy or cycle breaks. You can also add the Periodical countdown widget to your home screen with optional discreet wording.</p>
 
-    <p>Yellow &ndash; Infertile days.</p>
+    <p>Colors and indicators on the calendar:</p>
 
-    <p>The calculated day of ovulation is marked with an O. The current day is marked with a circle. If there are three little dots below a day there are additional details noted for this day.</p>
+    <p><b>Continuous Rose Band</b> &ndash; Confirmed period days. Small dots above the numeral indicate flow intensity (1–4).</p>
 
-    <p>On top of the calendar there are three numbers:</p>
+    <p><b>Dashed Rose Capsule</b> &ndash; Predicted upcoming period days.</p>
 
-    <p>Ø &ndash; the average cycle length in days.</p>
+    <p><b>Soft Glacier-Blue Band</b> &ndash; Estimated fertile window, with the solid azure circle labeled <b>OV</b> marking the estimated ovulation day.</p>
 
-    <p>↓ &ndash; shortest cycle length in days.</p>
+    <p><b>Luminous Frosted Ring</b> &ndash; Today. An amber pearl badge indicates saved notes or symptoms on today's date; a small heart marks intercourse; a subtle dot marks saved notes, BBT, or symptoms.</p>
 
-    <p>↑ &ndash; longest cycle length in days.</p>
+    <p>At least 2 period start dates are needed before statistics and predictions are calculated. You can adjust how many future cycles are predicted (2–6) in Preferences.</p>
 
-    <p>The calculation is done for two cycles in advance.</p>
+    <p>If you tap an entry in the List or List with details view, the calendar jumps directly to that month.</p>
 
-    <p>If you tap on an entry in the list, the corresponding month is displayed in the calendar.</p>
+    <p><b>Meaning of maximum cycle length in Preferences:</b></p>
 
-    <p>To use the data backup, a memory card or internal memory must be present.</p>
+    <p>If you have a long gap in your entries, you can adjust the maximum cycle length. Any interval between two periods longer than this value will be excluded from cycle statistics and averages.</p>
 
-    <p><b>Meaning of maximum cycle length in the settings:</b></p>
+    <p>Example: if you skip recording for 4 months (about 122 days) and resume in the 5th month, setting maximum cycle length to 100 or less excludes that 4-month gap from calculations.</p>
 
-    <p>If you have a pause in your calendar entries you may need to adjust the maximum cycle length setting. If the number of days between two periods is longer than this value, that time period will be ignored.</p>
-
-    <p>Example: if you don't record periods for 4 months (about 122 days) and you want to start again in the fifth month, you can set the maximum cycle length to a value of 100 or less, so the 4 months without a period will not be used for the calculation.</p>
-
-    <p>The default for this value is 183 (6 months).</p>
+    <p>The default value is 183 days (6 months).</p>
 </body>
 </html>

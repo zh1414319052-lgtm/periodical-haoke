@@ -1,1103 +1,493 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior"
-    android:fitsSystemWindows="true">
+    android:background="@drawable/bg_frosted_backdrop"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical">
 
-    <!-- App toolbar -->
-
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
+    <!-- Style D Frameless Floating Frosted Header -->
+    <LinearLayout
+        android:id="@+id/header_bar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        android:elevation="4dp"
-        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        tools:ignore="MissingConstraints" />
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
 
-    <RelativeLayout
+        <ImageButton
+            android:id="@+id/buttonMenu"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_glass_circle_btn"
+            android:contentDescription="@string/navigation_drawer_open"
+            android:elevation="3dp"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_menu_frosted" />
+
+        <TextView
+            android:id="@+id/headerTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="@color/colorTextPrimary"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/buttoninfo"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_glass_circle_btn"
+            android:contentDescription="@string/info_title"
+            android:elevation="3dp"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_stats_frosted" />
+    </LinearLayout>
+
+    <!-- Main Frosted Body -->
+    <LinearLayout
         android:id="@+id/mainview"
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
-        android:background="#ff000000"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginTop="?android:attr/actionBarSize"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp"
         tools:ignore="Overdraw,TooManyViews">
 
+        <!-- Luminous Frosted Cycle Summary Hero Card -->
         <LinearLayout
-            android:id="@+id/monthselector"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content">
-            <Button
-                android:id="@+id/buttonprev"
-                android:layout_width="54dp"
-                android:layout_height="wrap_content"
-                app:backgroundTint="#c6c6cd"
-                android:contentDescription="@string/previous_month"
-                android:drawableLeft="@drawable/ic_arrow_back_black_32dp"
-                android:gravity="center"
-                android:onClick="goPrev" />
+            android:id="@+id/statusBannerCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_glass_card"
+            android:clickable="true"
+            android:elevation="4dp"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="13dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="13dp">
 
-            <Button
-                android:id="@+id/buttontoday"
-                android:layout_width="54dp"
-                android:layout_height="wrap_content"
-                app:backgroundTint="#c6c6cd"
-                android:contentDescription="@string/current_day"
-                android:drawableLeft="@drawable/ic_today_black_32dp"
-                android:gravity="center"
-                android:onClick="goCurrent" />
+            <de.arnowelzel.android.periodical.CycleRingView
+                android:id="@+id/cycleRingView"
+                android:layout_width="62dp"
+                android:layout_height="62dp"
+                android:layout_marginEnd="12dp" />
 
-            <Button
-                android:id="@+id/buttonnext"
-                android:layout_width="54dp"
-                android:layout_height="wrap_content"
-                app:backgroundTint="#c6c6cd"
-                android:contentDescription="@string/next_month"
-                android:drawableLeft="@drawable/ic_arrow_forward_black_32dp"
-                android:gravity="center"
-                android:onClick="goNext" />
-
-            <Button
-                android:id="@+id/buttoninfo"
-                android:layout_width="54dp"
-                android:layout_height="wrap_content"
-                app:backgroundTint="#c6c6cd"
-                android:contentDescription="@string/next_month"
-                android:drawableLeft="@drawable/ic_list_black_32dp"
-                android:gravity="center"
-                android:onClick="showInfo" />
-
-            <TextView
-                android:id="@+id/displaydate"
-                android:layout_width="0dip"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:textColor="#ffffffff"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/statusHeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/colorTextPrimary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/statusSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right_frosted" />
         </LinearLayout>
 
-        <ViewFlipper
-            android:id="@+id/mainwidget"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:layout_below="@+id/monthselector">
+        <!-- Frosted Main Calendar Glass Card -->
+        <LinearLayout
+            android:id="@+id/calendarCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_glass_card"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="4dp"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="10dp">
+
+            <!-- Month Selector + Today Frosted Pill -->
+            <RelativeLayout
+                android:id="@+id/monthselector"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginBottom="4dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_centerInParent="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/buttonprev"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/previous_month"
+                        android:padding="6dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_chevron_left_frosted" />
+
+                    <TextView
+                        android:id="@+id/displaydate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:minWidth="112dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:textColor="@color/colorTextPrimary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <ImageButton
+                        android:id="@+id/buttonnext"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/next_month"
+                        android:padding="6dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_chevron_right_frosted" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/buttontoday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_glass_pill"
+                    android:contentDescription="@string/current_day"
+                    android:elevation="2dp"
+                    android:minWidth="52dp"
+                    android:minHeight="32dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/btn_today_short"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorTextPrimary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
+
+            <ViewFlipper
+                android:id="@+id/mainwidget"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
             <TableLayout
                 android:id="@+id/calendar"
-                android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:shrinkColumns="*"
                 android:stretchColumns="*">
-
                 <TableRow
                     android:id="@+id/rowcaldays0"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="0.6"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.52"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/daylabel0_0"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_su_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_1"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_mo_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_2"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_tu_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_3"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_we_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_4"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_th_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_5"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_fr_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel0_6"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_sa_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_0" android:layout_height="match_parent" android:contentDescription="@string/main_calday_su_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_1" android:layout_height="match_parent" android:contentDescription="@string/main_calday_mo_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_2" android:layout_height="match_parent" android:contentDescription="@string/main_calday_tu_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_3" android:layout_height="match_parent" android:contentDescription="@string/main_calday_we_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_4" android:layout_height="match_parent" android:contentDescription="@string/main_calday_th_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_5" android:layout_height="match_parent" android:contentDescription="@string/main_calday_fr_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel0_6" android:layout_height="match_parent" android:contentDescription="@string/main_calday_sa_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal0107"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal01"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal02"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal03"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal04"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal05"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal06"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal07"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal0107" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal01" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal02" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal03" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal04" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal05" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal06" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal07" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal0814"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal08"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal09"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal10"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal11"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal12"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal13"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal14"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal0814" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal08" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal09" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal10" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal11" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal12" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal13" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal14" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal1521"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal15"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal16"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal17"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal18"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal19"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal20"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal21"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal1521" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal15" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal16" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal17" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal18" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal19" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal20" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal21" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal2228"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal22"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal23"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal24"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal25"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal26"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal27"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal28"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal2228" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal22" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal23" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal24" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal25" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal26" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal27" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal28" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal2935"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal29"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal30"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal31"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal32"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal33"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal34"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal35"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal2935" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal29" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal30" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal31" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal32" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal33" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal34" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal35" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal3642"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal36"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal37"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal38"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal39"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal40"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal41"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal42"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal3642" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal36" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal37" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal38" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal39" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal40" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal41" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal42" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
             </TableLayout>
 
             <TableLayout
                 android:id="@+id/calendar_2"
-                android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:shrinkColumns="*"
                 android:stretchColumns="*">
-
                 <TableRow
                     android:id="@+id/rowcaldays1"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="0.6"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.52"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/daylabel1_0"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_mo_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_1"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_tu_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_2"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_we_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_3"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_th_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_4"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_fr_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_5"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_sa_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/daylabel1_6"
-                        android:layout_height="fill_parent"
-                        android:contentDescription="@string/main_calday_su_description"
-                        android:gravity="center"
-                        android:textColor="#ffffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_0" android:layout_height="match_parent" android:contentDescription="@string/main_calday_su_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_1" android:layout_height="match_parent" android:contentDescription="@string/main_calday_mo_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_2" android:layout_height="match_parent" android:contentDescription="@string/main_calday_tu_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_3" android:layout_height="match_parent" android:contentDescription="@string/main_calday_we_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_4" android:layout_height="match_parent" android:contentDescription="@string/main_calday_th_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_5" android:layout_height="match_parent" android:contentDescription="@string/main_calday_fr_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/daylabel1_6" android:layout_height="match_parent" android:contentDescription="@string/main_calday_sa_description" android:gravity="center" android:textColor="@color/colorTextSecondary" android:textSize="13sp" android:textStyle="bold" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal0107_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal01_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal02_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal03_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal04_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal05_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal06_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal07_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal0107_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal01_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal02_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal03_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal04_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal05_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal06_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal07_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal0814_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal08_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal09_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal10_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal11_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal12_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal13_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal14_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal0814_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal08_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal09_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal10_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal11_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal12_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal13_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal14_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal1521_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal15_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal16_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal17_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal18_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal19_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal20_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal21_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal1521_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal15_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal16_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal17_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal18_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal19_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal20_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal21_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal2228_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal22_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal23_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal24_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal25_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal26_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal27_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal28_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal2228_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal22_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal23_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal24_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal25_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal26_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal27_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal28_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal2935_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal29_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal30_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal31_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal32_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal33_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal34_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal35_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal2935_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal29_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal30_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal31_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal32_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal33_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal34_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal35_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
-
-                <TableRow
-                    android:id="@+id/rowcal3642_2"
-                    android:layout_width="fill_parent"
-                    android:layout_height="fill_parent"
-                    android:layout_weight="1"
-                    android:orientation="horizontal">
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal36_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal37_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal38_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal39_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal40_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal41_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
-
-                    <de.arnowelzel.android.periodical.CalendarCell
-                        android:id="@+id/cal42_2"
-                        android:layout_height="fill_parent"
-                        android:layout_margin="1dp"
-                        android:background="@drawable/button_calendar"
-                        android:minWidth="10dp"
-                        android:minHeight="10dp"
-                        android:onClick="handleCalendarButton" />
+                <TableRow android:id="@+id/rowcal3642_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false" android:orientation="horizontal">
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal36_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal37_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal38_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal39_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal40_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal41_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
+                    <de.arnowelzel.android.periodical.CalendarCell android:id="@+id/cal42_2" android:layout_height="match_parent" android:layout_margin="0dp" android:background="@drawable/button_calendar" android:minWidth="10dp" android:minHeight="10dp" android:onClick="handleCalendarButton" />
                 </TableRow>
             </TableLayout>
-        </ViewFlipper>
-    </RelativeLayout>
-</androidx.constraintlayout.widget.ConstraintLayout>
+            </ViewFlipper>
+
+            <!-- Compact Inline Frosted Legend -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="2dp">
+
+                <View
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/dot_legend_period" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="11dp"
+                    android:text="@string/legend_short_period"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/dot_legend_predicted" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="11dp"
+                    android:text="@string/legend_short_predicted"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/dot_legend_fertile" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="11dp"
+                    android:text="@string/legend_short_fertile"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/dot_legend_ovulation" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/legend_short_ovulation"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bottom Floating Dual Frosted Capsule Bar -->
+        <LinearLayout
+            android:id="@+id/bottomActionBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/buttonLogToday"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1.45"
+                android:background="@drawable/bg_glass_primary_cta"
+                android:elevation="5dp"
+                android:stateListAnimator="@null"
+                android:text="@string/cta_log_today"
+                android:textAllCaps="false"
+                android:textColor="@color/colorWhite"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/buttonStatsBottom"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_glass_pill"
+                android:elevation="3dp"
+                android:stateListAnimator="@null"
+                android:text="@string/cta_stats_charts"
+                android:textAllCaps="false"
+                android:textColor="@color/colorTextPrimary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,6 +1,7 @@
 /*
  * Periodical "list" activity
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,18 +22,16 @@ package de.arnowelzel.android.periodical;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.preference.PreferenceManager;
 
 import java.util.Calendar;
 import java.util.Iterator;
@@ -42,38 +41,23 @@ import de.arnowelzel.android.periodical.PeriodicalDatabase.DayEntry;
 /**
  * Activity to handle the "List" command
  */
-public class ListActivity extends AppCompatActivity implements AdapterView.OnItemClickListener {
-    /**
-     * Database for calendar data
-     */
+public class ListActivity extends BaseLocaleActivity implements AdapterView.OnItemClickListener {
     private PeriodicalDatabase dbMain;
 
-    /**
-     * Called when activity starts
-     */
     @SuppressLint("NewApi")
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        final Context context = getApplicationContext();
-        assert context != null;
         super.onCreate(savedInstanceState);
+        final Context appContext = getApplicationContext();
+        assert appContext != null;
 
-        int maximumcyclelength;
+        PreferenceUtils preferences = new PreferenceUtils(this);
+        int maximumcyclelength = preferences.getInt("maximum_cycle_length", 183);
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        try {
-            maximumcyclelength = Integer.parseInt(preferences.getString("maximum_cycle_length", "183"));
-        } catch (NumberFormatException e) {
-            maximumcyclelength = 183;
-        }
-
-        // Set up database and string array for the list
-        dbMain = new PeriodicalDatabase(context);
+        dbMain = new PeriodicalDatabase(appContext);
         dbMain.loadRawData();
 
         String[] entries = new String[dbMain.dayEntries.size()];
-        java.text.DateFormat dateFormat = android.text.format.DateFormat
-                .getDateFormat(context);
         Iterator<DayEntry> dayIterator = dbMain.dayEntries.iterator();
         int pos = 0;
         DayEntry dayPrevious = null;
@@ -87,16 +71,14 @@ public class ListActivity extends AppCompatActivity implements AdapterView.OnIte
             }
             day = dayIterator.next();
 
-            entries[pos] = dateFormat.format(day.date.getTime());
-            if (day.type == DayEntry.PERIOD_START || day.type== DayEntry.PERIOD_START_NOCALC) {
+            entries[pos] = AppLocaleManager.formatDateMedium(this, day.date.getTime());
+            if (day.type == DayEntry.PERIOD_START || day.type == DayEntry.PERIOD_START_NOCALC) {
                 entries[pos] = entries[pos] + " — ";
-                if(day.type == DayEntry.PERIOD_START) {
+                if (day.type == DayEntry.PERIOD_START) {
                     entries[pos] = entries[pos] + getString(R.string.event_periodstart);
-                } else{
+                } else {
                     entries[pos] = entries[pos] + getString(R.string.event_periodstart_nocalc);
                 }
-                // If we have a previous day which is not a "no calculation" period start,
-                // then update the previous days length description
                 if (dayPrevious != null) {
                     int length = day.date.diffDayPeriods(dayPrevious.date);
                     if (length <= maximumcyclelength) {
@@ -112,65 +94,50 @@ public class ListActivity extends AppCompatActivity implements AdapterView.OnIte
             }
             pos++;
         }
-        // If we have at least one entry, update the last days length
-        // description to "first entry"
         if (pos > 0) {
             entries[pos - 1] += "\n" + getString(R.string.event_periodfirst);
         }
 
-        // Set up view
         setContentView(R.layout.activity_list);
 
-        ListView listView = findViewById(R.id.listview);
-        listView.setAdapter(new ArrayAdapter<>(this, R.layout.listitem, entries));
-        listView.setOnItemClickListener(this);
-
-        // Set up main toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(R.string.list_title);
+
+        ListView listView = findViewById(R.id.listview);
+        TextView emptyView = findViewById(R.id.empty_list_view);
+        listView.setEmptyView(emptyView);
+        listView.setAdapter(new ArrayAdapter<>(this, R.layout.listitem, entries));
+        listView.setOnItemClickListener(this);
+
+        applySystemBarInsets(findViewById(R.id.root_list), toolbar, findViewById(R.id.content_container));
     }
 
-    /**
-     * Called when the activity is destroyed
-     */
     @Override
     protected void onDestroy() {
-        // Close database
-        dbMain.close();
-
+        if (dbMain != null) {
+            dbMain.close();
+            dbMain = null;
+        }
         super.onDestroy();
     }
 
-    /**
-     * Handler for ICS "home" button
-     */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {// Home icon in action bar clicked, then close activity
+        if (item.getItemId() == android.R.id.home) {
             finish();
             return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
-    /**
-     * Handler for opening a list item which will return to the main view
-     *
-     * @param adapterView The ListView where the click happened
-     * @param v           The view that was clicked within the ListView
-     * @param position    The position of the view in the list
-     * @param id          The row id of the item that was clicked
-     */
     @Override
     public void onItemClick(AdapterView<?> adapterView, View v, int position, long id) {
-        // Determine date of clicked item
-        if (dbMain != null && position >= 0
-                && position < dbMain.dayEntries.size()) {
+        if (dbMain != null && position >= 0 && position < dbMain.dayEntries.size()) {
             DayEntry selectedEntry = dbMain.dayEntries.get(position);
-
             int month = selectedEntry.date.get(Calendar.MONTH);
             int year = selectedEntry.date.get(Calendar.YEAR);
 

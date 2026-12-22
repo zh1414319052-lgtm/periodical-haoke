@@ -1,12 +1,67 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:alertDialogTheme">@style/Theme.AppCompat.Light.Dialog.Alert</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">false</item>
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@drawable/bg_frosted_backdrop</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:textColorPrimary">@color/colorTextPrimary</item>
+        <item name="android:textColorSecondary">@color/colorTextSecondary</item>
+        <item name="alertDialogTheme">@style/FrostedAlertDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/FrostedAlertDialogTheme</item>
+        <item name="actionBarPopupTheme">@style/FrostedPopupOverlay</item>
+        <item name="popupMenuStyle">@style/FrostedPopupMenu</item>
+        <item name="android:popupMenuStyle">@style/FrostedPopupMenu</item>
+        <item name="colorControlNormal">@color/colorTextPrimary</item>
+        <item name="colorControlActivated">@color/colorPrimary</item>
+        <item name="colorControlHighlight">@color/colorNoticeBg</item>
     </style>
 
-    <style name="SplashTheme" parent="Theme.AppCompat.NoActionBar">
+    <style name="SplashTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@drawable/background_splash</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Single-layer frosted rounded dialog theme (NO android:background cascade!) -->
+    <style name="FrostedAlertDialogTheme" parent="Theme.AppCompat.DayNight.Dialog.Alert">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorAccent">@color/colorPrimary</item>
+        <item name="android:windowBackground">@drawable/bg_glass_dialog</item>
+        <item name="android:backgroundDimAmount">0.48</item>
+        <item name="android:textColorPrimary">@color/colorTextPrimary</item>
+        <item name="android:textColorSecondary">@color/colorTextSecondary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/FrostedDialogPositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/FrostedDialogNeutralButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/FrostedDialogNeutralButton</item>
+    </style>
+
+    <style name="FrostedDialogPositiveButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="FrostedDialogNeutralButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/colorTextSecondary</item>
+    </style>
+
+    <style name="FrostedPopupOverlay" parent="ThemeOverlay.AppCompat.DayNight">
+        <item name="android:textColorPrimary">@color/colorTextPrimary</item>
+        <item name="android:textColorSecondary">@color/colorTextSecondary</item>
+        <item name="android:colorBackground">@color/colorSurfacePopup</item>
+    </style>
+
+    <style name="FrostedPopupMenu" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_glass_popup_menu</item>
+    </style>
+
+    <style name="FrostedToolbarStyle">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextColor">@color/colorTextPrimary</item>
+        <item name="navigationIconTint">@color/colorTextPrimary</item>
     </style>
 </resources>

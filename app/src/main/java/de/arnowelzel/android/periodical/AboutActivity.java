@@ -1,6 +1,7 @@
 /*
  * Periodical "about" activity
  * Copyright (C) 2012-2025 Arno Welzel
+ * Copyright (C) 2026 Haoke Community Optimization
  *
  * This code is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,97 +20,112 @@
 package de.arnowelzel.android.periodical;
 
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+
+import org.json.JSONObject;
 
 /**
  * Activity to handle the "About" command
  */
-public class AboutActivity extends AppCompatActivity {
+public class AboutActivity extends BaseLocaleActivity {
 
-    /**
-     * Called when the activity starts
-     */
+    private static final String TRANSLATORS =
+            "Albert Kannemeyer, Sébastien Gravier, Primokorn, Valerio Bozzolan, Ingrid Spangler, " +
+                    "Wjatscheslaw Stoljarski, Pander, Laura Arjona Reina, Naofumi Fukue, Tomasz Terka, " +
+                    "Nikoletta Karasmani, Yaron Shahrabani, Inbar Gover, Turan Guliyeva, Enara Larraitz, " +
+                    "Rza Sharifi, Mevlüt Erdem Güven, Stanislav Zinchenko";
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Set up view
         setContentView(R.layout.webview);
+        // Restore resolved locale in case first WebView creation reset Chromium's locale (Issue 37113860)
+        AppLocaleManager.applyLocaleToResources(this);
 
-        // Set up main toolbar
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         assert actionBar != null;
         actionBar.setDisplayHomeAsUpEnabled(true);
+        actionBar.setTitle(R.string.about_title);
+
+        applySystemBarInsets(findViewById(R.id.root_webview), toolbar, findViewById(R.id.content_container));
+
+        final boolean isNight = AppThemeManager.isNightModeActive(this);
 
         WebView view = findViewById(R.id.webView);
-        view.getSettings().setJavaScriptEnabled(true);
-        view.setWebViewClient(
-                new WebViewClient() {
-                    // Update version and year after loading the document
-                    @Override
-                    public void onPageFinished(WebView view, String url) {
-                        PreferenceUtils preferences = new PreferenceUtils(getApplicationContext());
-                        String backupUriString = preferences.getString("backup_uri", "");
-                        if (backupUriString.equals("")) {
-                            backupUriString = "<em>(" + getString(R.string.backup_noruiyet) + ")</em>";
-                        }
+        view.setBackgroundColor(Color.TRANSPARENT);
+        WebSettings settings = view.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setAllowContentAccess(false);
 
-                        super.onPageFinished(view, url);
-                        view.loadUrl("javascript:replace('version', '" + BuildConfig.VERSION_NAME + "')");
-                        view.loadUrl("javascript:replace('year', '" + BuildConfig.VERSION_YEAR + "')");
-                        view.loadUrl("javascript:replace('backupfolder','" + backupUriString + "')");
-                        view.loadUrl("javascript:replace('translation','Albert Kannemeyer, Sébastien Gravier, Primokorn, Valerio Bozzolan, Ingrid Spangler, " +
-                                "Wjatscheslaw Stoljarski, Pander, Laura Arjona Reina, Naofumi Fukue, Tomasz Terka, " +
-                                "Nikoletta Karasmani, Yaron Shahrabani, Inbar Gover, Turan Guliyeva, Enara Larraitz, " +
-                                "Rza Sharifi, Mevlüt Erdem Güven, Stanislav Zinchenko')");
-                    }
+        view.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                PreferenceUtils preferences = new PreferenceUtils(AboutActivity.this);
+                String backupUriString = preferences.getString("backup_uri", "");
+                if (backupUriString == null || backupUriString.isEmpty()) {
+                    backupUriString = "(" + getString(R.string.backup_noruiyet) + ")";
+                }
 
-                    // Handle URLs always external links
-                    // Note: we need to implement both overrides as long as we target API level <24
-                    /** @noinspection RedundantSuppression*/
-                    @SuppressWarnings("deprecation")
-                    @Override
-                    public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                        startActivity(intent);
-                        return true;
-                    }
+                // Use JSONObject.quote + textContent to prevent JS/HTML escaping issues
+                String js = "setDarkMode(" + isNight + ");"
+                        + "replace('version', " + JSONObject.quote(BuildConfig.VERSION_NAME) + ");"
+                        + "replace('upstream_version', " + JSONObject.quote(BuildConfig.UPSTREAM_VERSION) + ");"
+                        + "replace('year', " + JSONObject.quote(BuildConfig.VERSION_YEAR) + ");"
+                        + "replace('backupfolder', " + JSONObject.quote(backupUriString) + ");"
+                        + "replace('translation', " + JSONObject.quote(TRANSLATORS) + ");";
+                view.evaluateJavascript(js, null);
+            }
 
-                    @Override
-                    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                        Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
-                        startActivity(intent);
-                        return true;
-                    }
-                });
+            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                openExternalUrl(Uri.parse(url));
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                openExternalUrl(request.getUrl());
+                return true;
+            }
+        });
         view.loadUrl("file:///android_asset/" + getString(R.string.asset_about));
     }
 
-    /**
-     * Handler for ICS "home" button
-     */
+    private void openExternalUrl(Uri uri) {
+        if (uri == null) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.browser_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                // Home icon in action bar clicked, then close activity
-                finish();
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 }

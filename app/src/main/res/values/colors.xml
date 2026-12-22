@@ -1,19 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gray">#444440</color>
-    
-    <color name="colorPeriodConfirmed">#f44336</color>
-    <color name="colorPeriodPredicted">#ef9a9a</color>
-    <color name="colorFertilityPredicted">#2196f3</color>
-    <color name="colorFertilityStandardPredicted">#90c2a5</color>
-    <color name="colorFertilityFuture">#90caf9</color>
-    <color name="colorFertilityStandardFuture">#c8e0cb</color>
-    <color name="colorInfertilePredicted">#ffee58</color>
-    <color name="colorInfertileFuture">#fff59d</color>
-    <color name="colorNeutral">#388e3c</color>
-    <color name="colorNeutralFuture">#66bb6a</color>
-    <color name="colorEmpty">#757575</color>
+    <!-- Style D: Frosted Botanical Glass (Light Mode — aligned with workbench v2 tokens) -->
+    <color name="gray">#F6F7FB</color>
+
+    <color name="colorPrimary">#E8637D</color>
+    <color name="colorPrimaryDark">#D64D69</color>
+    <color name="colorAccent">#E8637D</color>
+    <color name="colorAccentLight">#F1889D</color>
+    <color name="colorAccentAzure">#4B9FD8</color>
+    <color name="colorAccentAmber">#F4C24E</color>
+
+    <!-- Full-bleed Dawn Mist Backdrop -->
+    <color name="colorMistTop">#F8E5EC</color>
+    <color name="colorMistMid">#E7F1FA</color>
+    <color name="colorMistBottom">#F6F7FB</color>
+    <color name="colorCalendarBackground">#F6F7FB</color>
+
+    <!-- Translucent Frosted Glass Surfaces -->
+    <color name="colorSurfaceCard">#CCFFFFFF</color>
+    <color name="colorSurfaceCardBottom">#D6F5F7FC</color>
+    <color name="colorSurfaceDialog">#F7FFFFFF</color>
+    <color name="colorSurfacePopup">#FCFFFFFF</color>
+    <color name="colorSurfaceBorder">#E6FFFFFF</color>
+    <color name="colorSurfaceBorderSubtle">#336C6A78</color>
+    <color name="colorGlassInputBg">#CCEEF1F8</color>
+    <color name="colorGlassPillBg">#DBFFFFFF</color>
+
+    <!-- High-Contrast Editorial Inks -->
+    <color name="colorTextPrimary">#24212C</color>
+    <color name="colorTextSecondary">#6C6A78</color>
+    <color name="colorTextMuted">#9895A4</color>
+
+    <color name="colorMonthButtonBg">#DBFFFFFF</color>
+    <color name="colorMonthButtonIcon">#24212C</color>
+    <color name="colorChipBg">#D8FFFFFF</color>
+    <color name="colorChipSelectedBg">#E8637D</color>
+    <color name="colorChipText">#24212C</color>
+    <color name="colorChipSelectedText">#FFFFFF</color>
+    <color name="colorNoticeBg">#DCFCE6EB</color>
+    <color name="colorNoticeText">#B33952</color>
+
+    <!-- Calendar Semantic Palette (Style D Continuous Bands) -->
+    <color name="colorPeriodConfirmed">#E8637D</color>
+    <color name="colorPeriodConfirmedEnd">#F08096</color>
+    <color name="colorPeriodPredicted">#CCFCE6EB</color>
+    <color name="colorPeriodPredictedStroke">#E88095</color>
+    <color name="colorFertilityPredicted">#4B9FD8</color>
+    <color name="colorFertilityBand">#E0D8EEF9</color>
+    <color name="colorFertilityLegend">#ACD8F6</color>
+    <color name="colorFertilityStandardPredicted">#CBE7DC</color>
+    <color name="colorFertilityFuture">#B3D8EEF9</color>
+    <color name="colorFertilityStandardFuture">#C8E6DA</color>
+    <color name="colorInfertilePredicted">#FDF3D6</color>
+    <color name="colorInfertileFuture">#FEF7E4</color>
+    <color name="colorNeutral">#3E9B74</color>
+    <color name="colorNeutralFuture">#74BFA0</color>
+    <color name="colorEmpty">#00000000</color>
+    <color name="colorLabelEmpty">#24212C</color>
+    <color name="colorTodayFill">#F2FFFFFF</color>
+    <color name="colorTodayRing">#E8637D</color>
+    <color name="colorTodayBadge">#F4C24E</color>
+    <color name="colorRingTrack">#266C6A78</color>
+    <color name="colorDrawerBg">#F7FAF7FC</color>
+    <color name="colorDrawerScrim">#4D1A1826</color>
     <color name="colorBlack">#000000</color>
-    <color name="colorWhite">#ffffff</color>
-    <color name="colorFocus">#ff9e08</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="colorFocus">#F4B63D</color>
 </resources>

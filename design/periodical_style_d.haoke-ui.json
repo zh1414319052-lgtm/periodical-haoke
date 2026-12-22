@@ -1,0 +1,3186 @@
+{
+  "format": "haoke-ui-design",
+  "version": 1,
+  "id": "periodical-style-d-frosted-botanical-glass",
+  "name": "月经周期日历",
+  "revision": 1,
+  "tokens": {
+    "mist_rose_top": "#F8E5ECFF",
+    "mist_sky_mid": "#E7F1FAFF",
+    "mist_pearl_bottom": "#F6F7FBFF",
+    "mist_glow_rose": "#F4C9DA55",
+    "mist_glow_sky": "#C7E2F755",
+    "glass_card_top": "#FFFFFFCC",
+    "glass_card_bottom": "#F5F7FCD4",
+    "glass_pill_bg": "#FFFFFFD8",
+    "glass_stroke_top": "#FFFFFFF2",
+    "glass_stroke_bottom": "#D5D9E680",
+    "glass_shadow_soft": "#6E5D7A1E",
+    "glass_dialog_bg": "#FFFFFFF7",
+    "glass_input_bg": "#EEF1F8CC",
+    "accent_rose": "#E8637DFF",
+    "accent_rose_light": "#F1889DFF",
+    "accent_rose_soft": "#FCE6EBCC",
+    "accent_rose_shadow": "#E8637D44",
+    "accent_azure": "#4B9FD8FF",
+    "accent_azure_soft": "#D8EEF9E0",
+    "accent_amber": "#F4C24EFF",
+    "accent_amber_soft": "#FDF4DCFF",
+    "ink_primary": "#24212CFF",
+    "ink_secondary": "#6C6A78FF",
+    "ink_muted": "#9895A4FF",
+    "ink_on_accent": "#FFFFFFFF",
+    "glass_blur_dp": 18
+  },
+  "components": {},
+  "boards": [
+    {
+      "id": "home",
+      "name": "首页月历（Style D 柔雾琉璃）",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "home_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "home_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "home_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "home_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "home_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "home_btn_menu",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_drawer_menu"
+        },
+        {
+          "id": "home_icon_menu",
+          "type": "path",
+          "x": 27,
+          "y": 60,
+          "width": 18,
+          "height": 16,
+          "d": "M 0 2 L 18 2 M 0 8 L 18 8 M 0 14 L 18 14",
+          "fill": "transparent",
+          "stroke": "$ink_primary",
+          "strokeWidth": 1.8,
+          "code": "ic_menu_frosted"
+        },
+        {
+          "id": "home_title",
+          "type": "text",
+          "x": 72,
+          "y": 50,
+          "width": 216,
+          "height": 36,
+          "text": "月经周期日历",
+          "fontSize": 19,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "toolbar_title"
+        },
+        {
+          "id": "home_btn_stats",
+          "type": "ellipse",
+          "x": 304,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_stats_top"
+        },
+        {
+          "id": "home_icon_stats",
+          "type": "path",
+          "x": 315,
+          "y": 60,
+          "width": 18,
+          "height": 16,
+          "d": "M 2 14 L 2 8 M 7 14 L 7 4 M 12 14 L 12 10 M 16 14 L 16 2 M 0 15 L 18 15",
+          "fill": "transparent",
+          "stroke": "$ink_primary",
+          "strokeWidth": 1.8,
+          "code": "ic_stats_frosted"
+        },
+        {
+          "id": "home_summary_card",
+          "type": "rect",
+          "x": 16,
+          "y": 108,
+          "width": 328,
+          "height": 104,
+          "radius": 24,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "card_cycle_summary"
+        },
+        {
+          "id": "home_ring_track",
+          "type": "ellipse",
+          "x": 32,
+          "y": 127,
+          "width": 66,
+          "height": 66,
+          "fill": "#FFFFFF99",
+          "stroke": "$accent_rose",
+          "strokeWidth": 5.0,
+          "code": "cycle_ring_view"
+        },
+        {
+          "id": "home_ring_day_num",
+          "type": "text",
+          "x": 32,
+          "y": 137,
+          "width": 66,
+          "height": 28,
+          "text": "22",
+          "fontSize": 22,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cycle_ring_day"
+        },
+        {
+          "id": "home_ring_day_unit",
+          "type": "text",
+          "x": 32,
+          "y": 165,
+          "width": 66,
+          "height": 18,
+          "text": "天",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cycle_ring_unit"
+        },
+        {
+          "id": "home_summary_headline",
+          "type": "text",
+          "x": 112,
+          "y": 132,
+          "width": 200,
+          "height": 28,
+          "text": "距下次预计经期 7 天",
+          "fontSize": 17,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "status_banner_headline"
+        },
+        {
+          "id": "home_summary_sub",
+          "type": "text",
+          "x": 112,
+          "y": 162,
+          "width": 220,
+          "height": 24,
+          "text": "预计 12月29日 · 平均周期 28 天",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "status_banner_subtitle"
+        },
+        {
+          "id": "home_calendar_card",
+          "type": "rect",
+          "x": 16,
+          "y": 228,
+          "width": 328,
+          "height": 456,
+          "radius": 24,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "card_calendar_main"
+        },
+        {
+          "id": "home_month_title",
+          "type": "text",
+          "x": 96,
+          "y": 248,
+          "width": 168,
+          "height": 32,
+          "text": "2026年12月",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "displaydate"
+        },
+        {
+          "id": "home_today_pill",
+          "type": "rect",
+          "x": 278,
+          "y": 250,
+          "width": 52,
+          "height": 28,
+          "radius": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.0,
+          "shadow": {
+            "dx": 0,
+            "dy": 3,
+            "blur": 8,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "buttontoday"
+        },
+        {
+          "id": "home_today_text",
+          "type": "text",
+          "x": 278,
+          "y": 250,
+          "width": 52,
+          "height": 28,
+          "text": "今天",
+          "fontSize": 12,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "buttontoday_label"
+        },
+        {
+          "id": "home_wd_0",
+          "type": "text",
+          "x": 29.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "一",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_0"
+        },
+        {
+          "id": "home_wd_1",
+          "type": "text",
+          "x": 72.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "二",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_1"
+        },
+        {
+          "id": "home_wd_2",
+          "type": "text",
+          "x": 115.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "三",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_2"
+        },
+        {
+          "id": "home_wd_3",
+          "type": "text",
+          "x": 158.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "四",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_3"
+        },
+        {
+          "id": "home_wd_4",
+          "type": "text",
+          "x": 201.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "五",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_4"
+        },
+        {
+          "id": "home_wd_5",
+          "type": "text",
+          "x": 244.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "六",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_5"
+        },
+        {
+          "id": "home_wd_6",
+          "type": "text",
+          "x": 287.0,
+          "y": 296,
+          "width": 43.0,
+          "height": 24,
+          "text": "日",
+          "fontSize": 13,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "daylabel0_6"
+        },
+        {
+          "id": "home_band_period_1_5",
+          "type": "rect",
+          "x": 73.0,
+          "y": 339.0,
+          "width": 213.0,
+          "height": 42,
+          "radius": 21,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_rose"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_rose_light"
+              }
+            ]
+          },
+          "code": "calendar_band_period_confirmed"
+        },
+        {
+          "id": "home_band_fertile_10_13",
+          "type": "rect",
+          "x": 159.0,
+          "y": 397.0,
+          "width": 170.0,
+          "height": 42,
+          "radius": 21,
+          "fill": "$accent_azure_soft",
+          "code": "calendar_band_fertile_r1"
+        },
+        {
+          "id": "home_band_fertile_14_17",
+          "type": "rect",
+          "x": 30.0,
+          "y": 455.0,
+          "width": 170.0,
+          "height": 42,
+          "radius": 21,
+          "fill": "$accent_azure_soft",
+          "code": "calendar_band_fertile_r2"
+        },
+        {
+          "id": "home_ovu_circle_14",
+          "type": "ellipse",
+          "x": 30.0,
+          "y": 455.0,
+          "width": 41,
+          "height": 42,
+          "fill": "$accent_azure",
+          "code": "calendar_ovulation_circle"
+        },
+        {
+          "id": "home_today_ring_22",
+          "type": "ellipse",
+          "x": 72.0,
+          "y": 511.0,
+          "width": 43,
+          "height": 44,
+          "fill": "#FFFFFFEB",
+          "stroke": "$accent_rose",
+          "strokeWidth": 2.4,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 10,
+            "spread": 0,
+            "color": "$accent_rose_shadow"
+          },
+          "code": "calendar_today_ring"
+        },
+        {
+          "id": "home_band_pred_29_31",
+          "type": "rect",
+          "x": 73.0,
+          "y": 571.0,
+          "width": 127.0,
+          "height": 42,
+          "radius": 21,
+          "fill": "$accent_rose_soft",
+          "stroke": "$accent_rose_light",
+          "strokeWidth": 1.4,
+          "code": "calendar_band_period_predicted"
+        },
+        {
+          "id": "home_day_1",
+          "type": "text",
+          "x": 72.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "1",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_1"
+        },
+        {
+          "id": "home_day_2",
+          "type": "text",
+          "x": 115.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "2",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_2"
+        },
+        {
+          "id": "home_day_3",
+          "type": "text",
+          "x": 158.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "3",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_3"
+        },
+        {
+          "id": "home_day_4",
+          "type": "text",
+          "x": 201.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "4",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_4"
+        },
+        {
+          "id": "home_day_5",
+          "type": "text",
+          "x": 244.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "5",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_5"
+        },
+        {
+          "id": "home_day_6",
+          "type": "text",
+          "x": 287.0,
+          "y": 344.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "6",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_6"
+        },
+        {
+          "id": "home_day_7",
+          "type": "text",
+          "x": 29.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "7",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_7"
+        },
+        {
+          "id": "home_day_8",
+          "type": "text",
+          "x": 72.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "8",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_8"
+        },
+        {
+          "id": "home_day_9",
+          "type": "text",
+          "x": 115.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "9",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_9"
+        },
+        {
+          "id": "home_day_10",
+          "type": "text",
+          "x": 158.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "10",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_10"
+        },
+        {
+          "id": "home_day_11",
+          "type": "text",
+          "x": 201.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "11",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_11"
+        },
+        {
+          "id": "home_day_12",
+          "type": "text",
+          "x": 244.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "12",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_12"
+        },
+        {
+          "id": "home_day_13",
+          "type": "text",
+          "x": 287.0,
+          "y": 402.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "13",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_13"
+        },
+        {
+          "id": "home_day_14",
+          "type": "text",
+          "x": 29.0,
+          "y": 457.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "14",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_14"
+        },
+        {
+          "id": "home_day_15",
+          "type": "text",
+          "x": 72.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "15",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_15"
+        },
+        {
+          "id": "home_day_16",
+          "type": "text",
+          "x": 115.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "16",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_16"
+        },
+        {
+          "id": "home_day_17",
+          "type": "text",
+          "x": 158.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "17",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_17"
+        },
+        {
+          "id": "home_day_18",
+          "type": "text",
+          "x": 201.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "18",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_18"
+        },
+        {
+          "id": "home_day_19",
+          "type": "text",
+          "x": 244.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "19",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_19"
+        },
+        {
+          "id": "home_day_20",
+          "type": "text",
+          "x": 287.0,
+          "y": 460.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "20",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_20"
+        },
+        {
+          "id": "home_day_21",
+          "type": "text",
+          "x": 29.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "21",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_21"
+        },
+        {
+          "id": "home_day_22",
+          "type": "text",
+          "x": 72.0,
+          "y": 515.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "22",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_22"
+        },
+        {
+          "id": "home_day_23",
+          "type": "text",
+          "x": 115.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "23",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_23"
+        },
+        {
+          "id": "home_day_24",
+          "type": "text",
+          "x": 158.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "24",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_24"
+        },
+        {
+          "id": "home_day_25",
+          "type": "text",
+          "x": 201.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "25",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_25"
+        },
+        {
+          "id": "home_day_26",
+          "type": "text",
+          "x": 244.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "26",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_26"
+        },
+        {
+          "id": "home_day_27",
+          "type": "text",
+          "x": 287.0,
+          "y": 518.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "27",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_27"
+        },
+        {
+          "id": "home_day_28",
+          "type": "text",
+          "x": 29.0,
+          "y": 576.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "28",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_28"
+        },
+        {
+          "id": "home_day_29",
+          "type": "text",
+          "x": 72.0,
+          "y": 576.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "29",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_29"
+        },
+        {
+          "id": "home_day_30",
+          "type": "text",
+          "x": 115.0,
+          "y": 576.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "30",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_30"
+        },
+        {
+          "id": "home_day_31",
+          "type": "text",
+          "x": 158.0,
+          "y": 576.0,
+          "width": 43.0,
+          "height": 28,
+          "text": "31",
+          "fontSize": 15,
+          "fontWeight": 500,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "cal_day_31"
+        },
+        {
+          "id": "home_leg_dot_0",
+          "type": "ellipse",
+          "x": 28,
+          "y": 644,
+          "width": 10,
+          "height": 10,
+          "fill": "$accent_rose",
+          "code": "legend_dot_0"
+        },
+        {
+          "id": "home_leg_txt_0",
+          "type": "text",
+          "x": 42,
+          "y": 639,
+          "width": 66,
+          "height": 20,
+          "text": "已记录经期",
+          "fontSize": 11,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "legend_label_0"
+        },
+        {
+          "id": "home_leg_dot_1",
+          "type": "ellipse",
+          "x": 112,
+          "y": 644,
+          "width": 10,
+          "height": 10,
+          "fill": "$accent_rose_light",
+          "code": "legend_dot_1"
+        },
+        {
+          "id": "home_leg_txt_1",
+          "type": "text",
+          "x": 126,
+          "y": 639,
+          "width": 66,
+          "height": 20,
+          "text": "预测经期",
+          "fontSize": 11,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "legend_label_1"
+        },
+        {
+          "id": "home_leg_dot_2",
+          "type": "ellipse",
+          "x": 190,
+          "y": 644,
+          "width": 10,
+          "height": 10,
+          "fill": "$accent_azure_soft",
+          "code": "legend_dot_2"
+        },
+        {
+          "id": "home_leg_txt_2",
+          "type": "text",
+          "x": 204,
+          "y": 639,
+          "width": 66,
+          "height": 20,
+          "text": "易受孕期",
+          "fontSize": 11,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "legend_label_2"
+        },
+        {
+          "id": "home_leg_dot_3",
+          "type": "ellipse",
+          "x": 268,
+          "y": 644,
+          "width": 10,
+          "height": 10,
+          "fill": "$accent_azure",
+          "code": "legend_dot_3"
+        },
+        {
+          "id": "home_leg_txt_3",
+          "type": "text",
+          "x": 282,
+          "y": 639,
+          "width": 66,
+          "height": 20,
+          "text": "排卵日",
+          "fontSize": 11,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "legend_label_3"
+        },
+        {
+          "id": "home_cta_primary",
+          "type": "rect",
+          "x": 16,
+          "y": 706,
+          "width": 200,
+          "height": 48,
+          "radius": 24,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_rose"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_rose_light"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 18,
+            "spread": 0,
+            "color": "$accent_rose_shadow"
+          },
+          "code": "btn_log_today_primary"
+        },
+        {
+          "id": "home_cta_primary_txt",
+          "type": "text",
+          "x": 16,
+          "y": 706,
+          "width": 200,
+          "height": 48,
+          "text": "+ 记录今天详情",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "btn_log_today_label"
+        },
+        {
+          "id": "home_cta_secondary",
+          "type": "rect",
+          "x": 228,
+          "y": 706,
+          "width": 116,
+          "height": 48,
+          "radius": 24,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_stats_secondary"
+        },
+        {
+          "id": "home_cta_secondary_txt",
+          "type": "text",
+          "x": 228,
+          "y": 706,
+          "width": 116,
+          "height": 48,
+          "text": "统计图表",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "btn_stats_secondary_label"
+        },
+        {
+          "id": "home_gesture_pill",
+          "type": "rect",
+          "x": 126,
+          "y": 776,
+          "width": 108,
+          "height": 4,
+          "radius": 2,
+          "fill": "$ink_muted",
+          "code": "system_gesture_bar"
+        }
+      ],
+      "state": "2026年12月 · 今日12月22日 · 周期第22天"
+    },
+    {
+      "id": "details",
+      "name": "2026年12月22日 详情",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "details_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "details_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "details_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "details_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "details_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "details_back",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_back_frosted"
+        },
+        {
+          "id": "details_title",
+          "type": "text",
+          "x": 68,
+          "y": 50,
+          "width": 224,
+          "height": 36,
+          "text": "2026年12月22日 详情",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "details_toolbar_title"
+        },
+        {
+          "id": "details_card_0",
+          "type": "rect",
+          "x": 16,
+          "y": 104,
+          "width": 328,
+          "height": 116,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "details_section_0"
+        },
+        {
+          "id": "details_card_h_0",
+          "type": "text",
+          "x": 32,
+          "y": 118,
+          "width": 296,
+          "height": 24,
+          "text": "经期记录与流量强度",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "details_heading_0"
+        },
+        {
+          "id": "details_card_s_0",
+          "type": "text",
+          "x": 32,
+          "y": 144,
+          "width": 296,
+          "height": 64,
+          "text": "否 / 是 / 是（不计入平均）· 流量 1-4 级胶囊",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "details_body_0"
+        },
+        {
+          "id": "details_card_1",
+          "type": "rect",
+          "x": 16,
+          "y": 234,
+          "width": 328,
+          "height": 104,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "details_section_1"
+        },
+        {
+          "id": "details_card_h_1",
+          "type": "text",
+          "x": 32,
+          "y": 248,
+          "width": 296,
+          "height": 24,
+          "text": "基础体温与宫颈黏液",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "details_heading_1"
+        },
+        {
+          "id": "details_card_s_1",
+          "type": "text",
+          "x": 32,
+          "y": 274,
+          "width": 296,
+          "height": 52,
+          "text": "基础体温 36.65 ℃ · 宫颈黏液：乳状",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "details_body_1"
+        },
+        {
+          "id": "details_card_2",
+          "type": "rect",
+          "x": 16,
+          "y": 352,
+          "width": 328,
+          "height": 104,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "details_section_2"
+        },
+        {
+          "id": "details_card_h_2",
+          "type": "text",
+          "x": 32,
+          "y": 366,
+          "width": 296,
+          "height": 24,
+          "text": "今日备注",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "details_heading_2"
+        },
+        {
+          "id": "details_card_s_2",
+          "type": "text",
+          "x": 32,
+          "y": 392,
+          "width": 296,
+          "height": 52,
+          "text": "早起测量基础体温，状态平稳",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "details_body_2"
+        },
+        {
+          "id": "details_card_3",
+          "type": "rect",
+          "x": 16,
+          "y": 470,
+          "width": 328,
+          "height": 256,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "details_section_3"
+        },
+        {
+          "id": "details_card_h_3",
+          "type": "text",
+          "x": 32,
+          "y": 484,
+          "width": 296,
+          "height": 24,
+          "text": "常用置顶与自定义标签",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "details_heading_3"
+        },
+        {
+          "id": "details_card_s_3",
+          "type": "text",
+          "x": 32,
+          "y": 510,
+          "width": 296,
+          "height": 204,
+          "text": "置顶标签 · 事件 · 心情 · 症状 · + 新增自定义标签",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "details_body_3"
+        }
+      ],
+      "state": "Style D details"
+    },
+    {
+      "id": "info",
+      "name": "周期统计与就诊报告",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "info_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "info_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "info_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "info_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "info_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "info_back",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_back_frosted"
+        },
+        {
+          "id": "info_title",
+          "type": "text",
+          "x": 68,
+          "y": 50,
+          "width": 224,
+          "height": 36,
+          "text": "周期统计与就诊报告",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "info_toolbar_title"
+        },
+        {
+          "id": "info_card_0",
+          "type": "rect",
+          "x": 16,
+          "y": 104,
+          "width": 328,
+          "height": 120,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "info_section_0"
+        },
+        {
+          "id": "info_card_h_0",
+          "type": "text",
+          "x": 32,
+          "y": 118,
+          "width": 296,
+          "height": 24,
+          "text": "核心周期指标（6项）",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "info_heading_0"
+        },
+        {
+          "id": "info_card_s_0",
+          "type": "text",
+          "x": 32,
+          "y": 144,
+          "width": 296,
+          "height": 68,
+          "text": "周期数 6 · 平均 28 天 · 中位数 28 天 · 经期 5 天",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "info_body_0"
+        },
+        {
+          "id": "info_card_1",
+          "type": "rect",
+          "x": 16,
+          "y": 238,
+          "width": 328,
+          "height": 170,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "info_section_1"
+        },
+        {
+          "id": "info_card_h_1",
+          "type": "text",
+          "x": 32,
+          "y": 252,
+          "width": 296,
+          "height": 24,
+          "text": "近 12 个周期趋势柱状图",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "info_heading_1"
+        },
+        {
+          "id": "info_card_s_1",
+          "type": "text",
+          "x": 32,
+          "y": 278,
+          "width": 296,
+          "height": 118,
+          "text": "原生 Canvas 柱状趋势 + 虚线均值线 + 异常高亮",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "info_body_1"
+        },
+        {
+          "id": "info_card_2",
+          "type": "rect",
+          "x": 16,
+          "y": 422,
+          "width": 328,
+          "height": 150,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "info_section_2"
+        },
+        {
+          "id": "info_card_h_2",
+          "type": "text",
+          "x": 32,
+          "y": 436,
+          "width": 296,
+          "height": 24,
+          "text": "基础体温（BBT）折线图",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "info_heading_2"
+        },
+        {
+          "id": "info_card_s_2",
+          "type": "text",
+          "x": 32,
+          "y": 462,
+          "width": 296,
+          "height": 98,
+          "text": "近 30 条体温曲线 · 自动纵轴缩放",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "info_body_2"
+        },
+        {
+          "id": "info_card_3",
+          "type": "rect",
+          "x": 16,
+          "y": 586,
+          "width": 328,
+          "height": 140,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "info_section_3"
+        },
+        {
+          "id": "info_card_h_3",
+          "type": "text",
+          "x": 32,
+          "y": 600,
+          "width": 296,
+          "height": 24,
+          "text": "就诊摘要与日历图例",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "info_heading_3"
+        },
+        {
+          "id": "info_card_s_3",
+          "type": "text",
+          "x": 32,
+          "y": 626,
+          "width": 296,
+          "height": 88,
+          "text": "一键复制就诊摘要 · 离线导出 A4 PDF 报告",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "info_body_3"
+        }
+      ],
+      "state": "Style D info"
+    },
+    {
+      "id": "list_details",
+      "name": "详情清单",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "list_details_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "list_details_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "list_details_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "list_details_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "list_details_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "list_details_back",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_back_frosted"
+        },
+        {
+          "id": "list_details_title",
+          "type": "text",
+          "x": 68,
+          "y": 50,
+          "width": 224,
+          "height": 36,
+          "text": "详情清单",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "list_details_toolbar_title"
+        },
+        {
+          "id": "list_details_card_0",
+          "type": "rect",
+          "x": 16,
+          "y": 104,
+          "width": 328,
+          "height": 96,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "list_details_section_0"
+        },
+        {
+          "id": "list_details_card_h_0",
+          "type": "text",
+          "x": 32,
+          "y": 118,
+          "width": 296,
+          "height": 24,
+          "text": "搜索与快捷筛选",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "list_details_heading_0"
+        },
+        {
+          "id": "list_details_card_s_0",
+          "type": "text",
+          "x": 32,
+          "y": 144,
+          "width": 296,
+          "height": 44,
+          "text": "关键词搜索备注/体温/黏液/症状 · 全部/经期/备注/同房/症状",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "list_details_body_0"
+        },
+        {
+          "id": "list_details_card_1",
+          "type": "rect",
+          "x": 16,
+          "y": 214,
+          "width": 328,
+          "height": 148,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "list_details_section_1"
+        },
+        {
+          "id": "list_details_card_h_1",
+          "type": "text",
+          "x": 32,
+          "y": 228,
+          "width": 296,
+          "height": 24,
+          "text": "2026-12-22",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "list_details_heading_1"
+        },
+        {
+          "id": "list_details_card_s_1",
+          "type": "text",
+          "x": 32,
+          "y": 254,
+          "width": 296,
+          "height": 96,
+          "text": "基础体温 36.65 ℃ · 备注与标签摘要",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "list_details_body_1"
+        },
+        {
+          "id": "list_details_card_2",
+          "type": "rect",
+          "x": 16,
+          "y": 376,
+          "width": 328,
+          "height": 148,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "list_details_section_2"
+        },
+        {
+          "id": "list_details_card_h_2",
+          "type": "text",
+          "x": 32,
+          "y": 390,
+          "width": 296,
+          "height": 24,
+          "text": "2026-12-14 · 排卵估算",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "list_details_heading_2"
+        },
+        {
+          "id": "list_details_card_s_2",
+          "type": "text",
+          "x": 32,
+          "y": 416,
+          "width": 296,
+          "height": 96,
+          "text": "宫颈黏液：蛋清拉丝 · 基础体温 36.42 ℃",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "list_details_body_2"
+        },
+        {
+          "id": "list_details_card_3",
+          "type": "rect",
+          "x": 16,
+          "y": 538,
+          "width": 328,
+          "height": 148,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "list_details_section_3"
+        },
+        {
+          "id": "list_details_card_h_3",
+          "type": "text",
+          "x": 32,
+          "y": 552,
+          "width": 296,
+          "height": 24,
+          "text": "2026-12-01 · 经期开始",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "list_details_heading_3"
+        },
+        {
+          "id": "list_details_card_s_3",
+          "type": "text",
+          "x": 32,
+          "y": 578,
+          "width": 296,
+          "height": 96,
+          "text": "流量中等 · 痛经 · 置顶与自定义标签",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "list_details_body_3"
+        }
+      ],
+      "state": "Style D list_details"
+    },
+    {
+      "id": "settings",
+      "name": "设置",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "settings_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "settings_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "settings_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "settings_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "settings_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "settings_back",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_back_frosted"
+        },
+        {
+          "id": "settings_title",
+          "type": "text",
+          "x": 68,
+          "y": 50,
+          "width": 224,
+          "height": 36,
+          "text": "设置",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "settings_toolbar_title"
+        },
+        {
+          "id": "settings_card_0",
+          "type": "rect",
+          "x": 16,
+          "y": 104,
+          "width": 328,
+          "height": 152,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "settings_section_0"
+        },
+        {
+          "id": "settings_card_h_0",
+          "type": "text",
+          "x": 32,
+          "y": 118,
+          "width": 296,
+          "height": 24,
+          "text": "外观与日历",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "settings_heading_0"
+        },
+        {
+          "id": "settings_card_s_0",
+          "type": "text",
+          "x": 32,
+          "y": 144,
+          "width": 296,
+          "height": 100,
+          "text": "跟随系统语言 · 浅/深/跟随主题 · 顶部状态条 · 农历节气",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "settings_body_0"
+        },
+        {
+          "id": "settings_card_1",
+          "type": "rect",
+          "x": 16,
+          "y": 270,
+          "width": 328,
+          "height": 152,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "settings_section_1"
+        },
+        {
+          "id": "settings_card_h_1",
+          "type": "text",
+          "x": 32,
+          "y": 284,
+          "width": 296,
+          "height": 24,
+          "text": "周期预测与本地提醒",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "settings_heading_1"
+        },
+        {
+          "id": "settings_card_s_1",
+          "type": "text",
+          "x": 32,
+          "y": 310,
+          "width": 296,
+          "height": 100,
+          "text": "暂停周期预测 · 经期/排卵/服药离线提醒 · 隐私模糊通知",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "settings_body_1"
+        },
+        {
+          "id": "settings_card_2",
+          "type": "rect",
+          "x": 16,
+          "y": 436,
+          "width": 328,
+          "height": 166,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "settings_section_2"
+        },
+        {
+          "id": "settings_card_h_2",
+          "type": "text",
+          "x": 32,
+          "y": 450,
+          "width": 296,
+          "height": 24,
+          "text": "隐私安全与更新",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "settings_heading_2"
+        },
+        {
+          "id": "settings_card_s_2",
+          "type": "text",
+          "x": 32,
+          "y": 476,
+          "width": 296,
+          "height": 114,
+          "text": "PIN / 指纹隐私锁 · 防截屏 · 小组件隐私模式 · 检查浩科版更新",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "settings_body_2"
+        }
+      ],
+      "state": "Style D settings"
+    },
+    {
+      "id": "lock",
+      "name": "解锁月经周期日历",
+      "width": 360,
+      "height": 792,
+      "background": "$mist_pearl_bottom",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "lock_bg",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 792,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 155,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$mist_sky_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_pearl_bottom"
+              }
+            ]
+          },
+          "code": "bg_frosted_backdrop"
+        },
+        {
+          "id": "lock_glow_rose",
+          "type": "ellipse",
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 220,
+          "fill": "$mist_glow_rose",
+          "code": "backdrop_aura_rose"
+        },
+        {
+          "id": "lock_glow_sky",
+          "type": "ellipse",
+          "x": 150,
+          "y": 24,
+          "width": 210,
+          "height": 210,
+          "fill": "$mist_glow_sky",
+          "code": "backdrop_aura_sky"
+        },
+        {
+          "id": "lock_sb_time",
+          "type": "text",
+          "x": 20,
+          "y": 10,
+          "width": 60,
+          "height": 20,
+          "text": "13:47",
+          "fontSize": 13,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "system_status_bar_time"
+        },
+        {
+          "id": "lock_sb_bat",
+          "type": "rect",
+          "x": 318,
+          "y": 14,
+          "width": 22,
+          "height": 11,
+          "radius": 3,
+          "fill": "$ink_primary",
+          "code": "system_status_bar_battery"
+        },
+        {
+          "id": "lock_back",
+          "type": "ellipse",
+          "x": 16,
+          "y": 48,
+          "width": 40,
+          "height": 40,
+          "backdropBlur": 14,
+          "fill": "$glass_pill_bg",
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "btn_back_frosted"
+        },
+        {
+          "id": "lock_title",
+          "type": "text",
+          "x": 68,
+          "y": 50,
+          "width": 224,
+          "height": 36,
+          "text": "解锁月经周期日历",
+          "fontSize": 18,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "lock_toolbar_title"
+        },
+        {
+          "id": "lock_card_0",
+          "type": "rect",
+          "x": 16,
+          "y": 104,
+          "width": 328,
+          "height": 280,
+          "radius": 22,
+          "backdropBlur": 18,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "strokeGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_stroke_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_stroke_bottom"
+              }
+            ]
+          },
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "$glass_shadow_soft"
+          },
+          "code": "lock_section_0"
+        },
+        {
+          "id": "lock_card_h_0",
+          "type": "text",
+          "x": 32,
+          "y": 118,
+          "width": 296,
+          "height": 24,
+          "text": "隐私安全验证",
+          "fontSize": 15,
+          "fontWeight": 700,
+          "fill": "$ink_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "lock_heading_0"
+        },
+        {
+          "id": "lock_card_s_0",
+          "type": "text",
+          "x": 32,
+          "y": 144,
+          "width": 296,
+          "height": 228,
+          "text": "输入 4-8 位本地 PIN 码或使用指纹/面容解锁",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "top",
+          "code": "lock_body_0"
+        }
+      ],
+      "state": "Style D lock"
+    },
+    {
+      "id": "widget",
+      "name": "桌面倒计时小组件",
+      "width": 180,
+      "height": 120,
+      "background": "#00000000",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "widget_card",
+          "type": "rect",
+          "x": 8,
+          "y": 8,
+          "width": 164,
+          "height": 104,
+          "radius": 22,
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$mist_rose_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$mist_sky_mid"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_top",
+          "strokeWidth": 1.4,
+          "code": "bg_widget_frosted"
+        },
+        {
+          "id": "widget_label",
+          "type": "text",
+          "x": 20,
+          "y": 18,
+          "width": 140,
+          "height": 20,
+          "text": "日程 · 周期状态",
+          "fontSize": 11,
+          "fontWeight": 500,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "widget_header_label"
+        },
+        {
+          "id": "widget_value",
+          "type": "text",
+          "x": 20,
+          "y": 42,
+          "width": 140,
+          "height": 34,
+          "text": "T-7 天",
+          "fontSize": 22,
+          "fontWeight": 700,
+          "fill": "$accent_rose",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "widget_primary_text"
+        },
+        {
+          "id": "widget_sub",
+          "type": "text",
+          "x": 20,
+          "y": 80,
+          "width": 140,
+          "height": 20,
+          "text": "第 22 天 · 预计 12月29日",
+          "fontSize": 11,
+          "fontWeight": 400,
+          "fill": "$ink_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "widget_secondary_text"
+        }
+      ],
+      "state": "2x1 隐私倒计时态"
+    }
+  ]
+}

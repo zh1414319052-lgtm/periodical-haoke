@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Periodical</string>
+    <string name="menuitem_help">Help</string>
+    <string name="menuitem_about">About …</string>
+    <string name="current_day">Current day</string>
+    <string name="menuitem_list">List</string>
+    <string name="menuitem_listdetails">List with details</string>
+    <string name="menuitem_copy">Backup</string>
+    <string name="menuitem_restore">Restore</string>
+    <string name="menuitem_export_csv">Export CSV</string>
+    <string name="menuitem_options">Preferences</string>
+    <string name="menuitem_exit">Exit</string>
+    <string name="main_calday_su">SU</string>
+    <string name="main_calday_mo">MO</string>
+    <string name="main_calday_tu">TU</string>
+    <string name="main_calday_we">WE</string>
+    <string name="main_calday_th">TH</string>
+    <string name="main_calday_fr">FR</string>
+    <string name="main_calday_sa">SA</string>
+    <string name="main_calday_su_description">Sunday</string>
+    <string name="main_calday_mo_description">Monday</string>
+    <string name="main_calday_tu_description">Tuesday</string>
+    <string name="main_calday_we_description">Wednesday</string>
+    <string name="main_calday_th_description">Thursday</string>
+    <string name="main_calday_fr_description">Friday</string>
+    <string name="main_calday_sa_description">Saturday</string>
+    <string name="details_title">Details</string>
+    <string name="list_title">List</string>
+    <string name="list_details_title">List with details</string>
+    <string name="info_title">Information</string>
+    <string name="about_title">About …</string>
+    <string name="help_title">Help</string>
+    <string name="backup_title">Backup data</string>
+    <string name="backup_text">Do you want to backup the current data? This will replace the last backup!</string>
+    <string name="backup_selectfolder">Please select where to save the backup. You need to give access to the selected location, which will be used for this and all future backups.\n\nTo learn more about how backup works, please refer to the help menu.</string>
+    <string name="backup_ok">OK</string>
+    <string name="backup_cancel">Cancel</string>
+    <string name="backup_newfolder">Select new location</string>
+    <string name="backup_help">Help</string>
+    <string name="backup_finished">Backup done</string>
+    <string name="backup_noruiyet">no location selected yet</string>
+    <string name="backup_failed">Backup failed! Please check folder permissions or choose a new folder.</string>
+    <string name="restore_title">Restore data</string>
+    <string name="restore_selectfolder">Please select the folder where the backup file (Periodical-backup.json.gz) was saved.</string>
+    <string name="restore_text">Do you want to restore the last backup?\nThis will replace the current data!</string>
+    <string name="restore_ok">OK</string>
+    <string name="restore_cancel">Cancel</string>
+    <string name="restore_finished">Restore done</string>
+    <string name="restore_failed">Restore failed! No valid backup file was found in the selected folder.</string>
+    <string name="export_csv_finished">CSV exported</string>
+    <string name="export_csv_failed">CSV export failed!</string>
+    <string name="export_csv_empty">No records to export yet</string>
+    <string name="storage_picker_unavailable">System file picker is unavailable on this device</string>
+    <string name="storage_permission_denied">Folder write access was not granted; please choose another folder</string>
+    <string name="browser_unavailable">No browser app available to open this link</string>
+    <string name="permissions_needed">To create or restore backups, Periodical needs permission to access file storage.</string>
+    <string name="permissions_needed_ok">OK</string>
+    <string name="event_periodstart">Period has started</string>
+    <string name="event_periodstart_nocalc">Period has started (without calculation)</string>
+    <string name="event_periodlength">Last cycle had %s days</string>
+    <string name="event_ignored">Cycle length ignored</string>
+    <string name="event_periodfirst">First entry</string>
+    <string name="calendaraction_title">Edit calendar entry</string>
+    <string name="calendaraction_add">Mark this day as \"Period\"?</string>
+    <string name="calendaraction_remove">Remove the \"Period\" mark for this day?</string>
+    <string name="calendaraction_removeperiod">Remove this Period?</string>
+    <string name="calendaraction_ok">Yes</string>
+    <string name="calendaraction_cancel">No</string>
+    <string name="calendaraction_details">Edit details</string>
+    <string name="options_title">Preferences</string>
+    <string name="pref_locale">Language</string>
+    <string-array name="list_locales">
+        <item>Follow system (ZH/EN)</item>
+        <item>简体中文</item>
+        <item>English</item>
+    </string-array>
+    <string-array name="values_locales">
+        <item>system</item>
+        <item>zh</item>
+        <item>en</item>
+    </string-array>
+    <string name="pref_theme">Appearance</string>
+    <string-array name="list_themes">
+        <item>Follow system</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
+    <string-array name="values_themes">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+    <string name="pref_periodlength">Default length of period (days)</string>
+    <string name="invalid_period_length">The default period length must be between 1 and 14!</string>
+    <string name="pref_luteallength">Luteal phase length (days)</string>
+    <string name="invalid_luteal_length">The luteal length must be at least 1!</string>
+    <string name="pref_startofweek">Start of the week</string>
+    <string-array name="list_startofweek">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+    <string-array name="values_startofweek">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string name="pref_maximum_cycle_length">Maximum cycle length (days)</string>
+    <string name="invalid_maximum_cycle_length">The maximum cycle length must be at least 60!</string>
+    <string name="pref_predicted_cycles">Predicted future cycles</string>
+    <string-array name="list_predicted_cycles">
+        <item>2 cycles</item>
+        <item>3 cycles (default)</item>
+        <item>4 cycles</item>
+        <item>5 cycles</item>
+        <item>6 cycles</item>
+    </string-array>
+    <string-array name="values_predicted_cycles">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string name="pref_predicted_cycles_warning">Predictions beyond 3 cycles are statistical estimates only and may shift significantly.</string>
+    <string name="pref_continuous_cycle_count">Continuous day count in predictions</string>
+    <string name="pref_continuous_cycle_count_summary">Keep counting cycle days without resetting to 1 on predicted cycles</string>
+    <string name="pref_direct_details">Open details directly on tap</string>
+    <string name="pref_show_cycle">Show day of cycle</string>
+    <string name="pref_show_fertility">Show fertility and ovulation</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="label_cycle_count">Number of cycles</string>
+    <string name="label_average_cycle">Average cycle</string>
+    <string name="label_median_cycle">Median cycle</string>
+    <string name="label_shortest_cycle">Shortest cycle</string>
+    <string name="label_longest_cycle">Longest cycle</string>
+    <string name="label_days_value">%d days</string>
+    <string name="label_not_available">—</string>
+    <string name="info_insufficient_cycles">Record at least 2 period start dates to calculate cycle statistics and future predictions.</string>
+    <string name="info_legend_title">Calendar legend</string>
+    <string name="info_legend_period">Confirmed period (top dots = flow intensity)</string>
+    <string name="info_legend_predicted">Predicted period</string>
+    <string name="info_legend_fertile">Estimated fertile window (azure OV circle = ovulation)</string>
+    <string name="info_legend_infertile">Estimated less-fertile days</string>
+    <string name="info_legend_icons">Heart = intercourse · Dot = notes/symptoms · Rose ring = today</string>
+    <string name="info_medical_notice">Note: Estimates use the Knaus-Ogino calendar method for personal tracking only, not reliable contraception.</string>
+    <string name="list_empty_periods">No period entries yet.\nTap any date on the calendar to record your first period.</string>
+    <string name="list_empty_details">No detailed records yet.\nOpen a day\'s details to record flow, notes, mood, or symptoms.</string>
+    <string name="list_empty_filtered">No matching entries for the current filter.</string>
+    <string name="filter_search_hint">Search notes, mood, or symptoms…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_period">Period</string>
+    <string name="filter_notes">Notes</string>
+    <string name="filter_intercourse">Intercourse</string>
+    <string name="filter_symptoms">Symptoms</string>
+    <string name="label_infertile">infertile</string>
+    <string name="label_fertile">fertile</string>
+    <string name="label_fertile_standard">fertile</string>
+    <string name="label_period_started">period has started</string>
+    <string name="label_period_started_nocalc">period has started (without calculation)</string>
+    <string name="label_period">period</string>
+    <string name="label_period_predicted">period predicted</string>
+    <string name="label_ovulation">ovulation</string>
+    <string name="asset_about">en/about.html</string>
+    <string name="asset_help">en/help.html</string>
+    <string name="label_details_period">Period</string>
+    <string name="label_details_yes">Yes</string>
+    <string name="label_details_yes_nocalc">Yes, without calculation</string>
+    <string name="label_details_nocalc_info">Note: periods without calculation will not be used for average calculations. Use this if you have an unusual long or short cycle which should be ignored for the calculation.</string>
+    <string name="label_details_no">No</string>
+    <string name="label_details_intensity">Intensity</string>
+    <string name="label_details_intensity1">1</string>
+    <string name="label_details_intensity2">2</string>
+    <string name="label_details_intensity3">3</string>
+    <string name="label_details_intensity4">4 (strong)</string>
+    <string name="label_details_notes">Notes</string>
+    <string name="label_details_notes_hint">Write notes for this day…</string>
+    <string name="label_details_events">Events</string>
+    <string name="label_details_mood">Mood</string>
+    <string name="label_details_symptoms">Symptoms</string>
+    <string name="label_details_ev1" tools:keep="@string/label_details_ev1">Intercourse</string>
+    <string name="label_details_ev2" tools:keep="@string/label_details_ev2">Cramps</string>
+    <string name="label_details_ev3" tools:keep="@string/label_details_ev3">Back pain</string>
+    <string name="label_details_ev4" tools:keep="@string/label_details_ev4">Middle pain left</string>
+    <string name="label_details_ev5" tools:keep="@string/label_details_ev5">Middle pain right</string>
+    <string name="label_details_ev6" tools:keep="@string/label_details_ev6">Breast pain/dragging pain</string>
+    <string name="label_details_ev7" tools:keep="@string/label_details_ev7">Thrush/candida</string>
+    <string name="label_details_ev8" tools:keep="@string/label_details_ev8">Discharge</string>
+    <string name="label_details_ev9" tools:keep="@string/label_details_ev9">Intense bleeding</string>
+    <string name="label_details_ev10" tools:keep="@string/label_details_ev10">Temperature fluctuations</string>
+    <string name="label_details_ev11" tools:keep="@string/label_details_ev11">Pimples</string>
+    <string name="label_details_ev12" tools:keep="@string/label_details_ev12">Bloating</string>
+    <string name="label_details_ev13" tools:keep="@string/label_details_ev13">Fainting</string>
+    <string name="label_details_ev14" tools:keep="@string/label_details_ev14">Grumpiness</string>
+    <string name="label_details_ev15" tools:keep="@string/label_details_ev15">Nausea</string>
+    <string name="label_details_ev16" tools:keep="@string/label_details_ev16">Cravings</string>
+    <string name="label_details_ev17" tools:keep="@string/label_details_ev17">Headache/migraine</string>
+    <string name="label_details_ev18" tools:keep="@string/label_details_ev18">Contraceptive pill</string>
+    <string name="label_details_ev19" tools:keep="@string/label_details_ev19">Spotting</string>
+    <string name="label_details_ev20" tools:keep="@string/label_details_ev20">Tired</string>
+    <string name="label_details_ev21" tools:keep="@string/label_details_ev21">Energized</string>
+    <string name="label_details_ev22" tools:keep="@string/label_details_ev22">Sad</string>
+    <string name="label_details_ev23" tools:keep="@string/label_details_ev23">Edgy</string>
+    <string name="label_details_ev24" tools:keep="@string/label_details_ev24">Other contraception</string>
+    <string name="label_period_day">Period, day %d</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <!-- Settings categories -->
+    <string name="pref_cat_general">Display &amp; Calendar</string>
+    <string name="pref_cat_cycle">Cycle &amp; Prediction</string>
+    <string name="pref_cat_reminders">Local Reminders</string>
+    <string name="pref_cat_privacy">Privacy &amp; Security</string>
+
+    <!-- Status banner & Lunar & Pause prediction -->
+    <string name="pref_show_status_banner">Show cycle status banner</string>
+    <string name="pref_show_lunar">Show Chinese lunar calendar</string>
+    <string name="pref_show_lunar_summary">Display lunar day and solar terms in calendar cells</string>
+    <string name="pref_direct_details_summary">Tip: Long-pressing any date always opens details directly</string>
+    <string name="pref_pause_prediction">Pause cycle predictions</string>
+    <string name="pref_pause_prediction_summary">Freeze future predictions during pregnancy, postpartum, or cycle breaks</string>
+    <string name="status_banner_paused">Predictions paused (Pregnancy / Break mode)</string>
+    <string name="status_banner_no_data">Tap any date to log a period · Long-press for details</string>
+    <string name="status_banner_period_day">Period day %1$d · Cycle day %2$d</string>
+    <string name="status_banner_countdown">Cycle day %1$d · Est. next period in %2$d days</string>
+    <string name="status_banner_due_today">Cycle day %1$d · Est. period starts today</string>
+    <string name="status_banner_delayed">Cycle day %1$d · Est. period %2$d days late</string>
+    <string name="status_banner_need_more">Cycle day %1$d · Log 2+ periods to enable predictions</string>
+
+    <!-- BBT & Cervical Mucus (activating schema columns eventtemp & eventcvx) -->
+    <string name="label_details_bbt">Basal body temperature (°C)</string>
+    <string name="label_details_bbt_hint">e.g. 36.55 (34.0–42.0 °C)</string>
+    <string name="invalid_bbt_value">Temperature must be between 34.0 and 42.0 °C</string>
+    <string name="label_details_mucus">Cervical mucus</string>
+    <string-array name="list_cervical_mucus">
+        <item>Not recorded</item>
+        <item>Dry</item>
+        <item>Sticky</item>
+        <item>Creamy</item>
+        <item>Egg-white (stretchy)</item>
+        <item>Watery</item>
+    </string-array>
+    <string name="label_bbt_short">BBT: %.2f °C</string>
+    <string name="label_mucus_short">Mucus: %s</string>
+
+    <!-- Custom & Pinned symptoms -->
+    <string name="label_details_pinned">Pinned quick tags</string>
+    <string name="label_details_custom">Custom tags</string>
+    <string name="action_add_custom_tag">+ Add custom tag</string>
+    <string name="dialog_add_custom_tag_title">New custom tag</string>
+    <string name="dialog_add_custom_tag_hint">e.g. Ibuprofen, Late night, Exercise</string>
+    <string name="custom_tag_empty_error">Please enter a tag name</string>
+    <string name="custom_tag_duplicate_error">This tag already exists</string>
+    <string name="custom_tag_added">Custom tag added</string>
+    <string name="custom_tag_deleted">Custom tag removed</string>
+    <string name="dialog_delete_custom_tag_title">Remove custom tag</string>
+    <string name="dialog_delete_custom_tag_message">Remove custom tag \"%s\"? (Historical records keep their dates.)</string>
+    <string name="hint_pin_symptom">Long-press any tag to pin/unpin it to the top</string>
+    <string name="toast_symptom_pinned">Pinned to quick tags</string>
+    <string name="toast_symptom_unpinned">Removed from quick tags</string>
+
+    <!-- Charts & Medical consultation summary -->
+    <string name="label_average_period_duration">Average period duration</string>
+    <string name="info_chart_cycle_title">Recent cycle length trend (last 12 cycles)</string>
+    <string name="info_chart_cycle_empty">Record at least 2 cycles to view the cycle trend chart.</string>
+    <string name="info_chart_cycle_avg_legend">Dashed line = average (%d days)</string>
+    <string name="info_chart_bbt_title">Basal body temperature (BBT) curve</string>
+    <string name="info_chart_bbt_empty">Log temperatures in day details to plot your BBT curve.</string>
+    <string name="info_paused_badge">Predictions are currently paused in Settings.</string>
+    <string name="action_copy_medical_summary">Copy consultation summary</string>
+    <string name="action_export_medical_pdf">Export PDF report</string>
+    <string name="medical_summary_copied">Consultation summary copied to clipboard</string>
+    <string name="medical_pdf_exported">PDF report exported</string>
+    <string name="medical_pdf_failed">PDF export failed!</string>
+    <string name="medical_summary_title">Menstrual Cycle Consultation Summary</string>
+    <string name="medical_summary_generated">Generated: %s</string>
+    <string name="medical_summary_lmp">Last menstrual period (LMP): %s</string>
+    <string name="medical_summary_stats">Cycles: %1$d | Avg: %2$s | Median: %3$s | Range: %4$s – %5$s | Avg period: %6$s</string>
+    <string name="medical_summary_recent_periods">Recent periods (up to 12):</string>
+    <string name="medical_summary_top_symptoms">Frequent symptoms / moods (last 6 months):</string>
+    <string name="medical_summary_bbt">Recent BBT records (last 30 entries): %1$d points, range %2$.2f – %3$.2f °C</string>
+    <string name="medical_summary_none">None recorded</string>
+
+    <!-- Privacy lock & Screen security -->
+    <string name="pref_privacy_lock">Enable privacy PIN lock</string>
+    <string name="pref_privacy_lock_summary">Require PIN or biometrics when opening the app</string>
+    <string name="pref_privacy_change_pin">Set or change PIN</string>
+    <string name="pref_privacy_biometric">Allow fingerprint / face unlock</string>
+    <string name="pref_privacy_biometric_summary">Use system biometrics when available</string>
+    <string name="pref_privacy_screen_secure">Hide screen in recents &amp; block screenshots</string>
+    <string name="pref_privacy_screen_secure_summary">Prevent previewing sensitive content in recent apps</string>
+    <string name="pref_widget_discreet">Discreet home widget wording</string>
+    <string name="pref_widget_discreet_summary">Show neutral countdown wording instead of period labels on home screen</string>
+    <string name="lock_title">Unlock Periodical</string>
+    <string name="lock_subtitle">Enter your PIN to continue</string>
+    <string name="lock_pin_hint">4–8 digit PIN</string>
+    <string name="lock_unlock_button">Unlock</string>
+    <string name="lock_biometric_button">Use Biometrics</string>
+    <string name="lock_wrong_pin">Incorrect PIN, please try again</string>
+    <string name="lock_biometric_title">Unlock Periodical</string>
+    <string name="lock_biometric_subtitle">Verify identity to view your private calendar</string>
+    <string name="lock_biometric_negative">Use PIN</string>
+    <string name="dialog_set_pin_title">Set Privacy PIN</string>
+    <string name="dialog_set_pin_message">Enter a 4–8 digit PIN (stored locally as salted hash only):</string>
+    <string name="dialog_confirm_pin_hint">Confirm PIN</string>
+    <string name="pin_too_short">PIN must be 4–8 digits</string>
+    <string name="pin_mismatch">PIN entries do not match</string>
+    <string name="pin_saved">Privacy PIN saved</string>
+    <string name="pin_disabled">Privacy lock disabled</string>
+
+    <!-- Local reminders -->
+    <string name="pref_reminder_period">Upcoming period reminder</string>
+    <string name="pref_reminder_period_summary">Local notification before estimated period start</string>
+    <string name="pref_reminder_days_before">Remind days in advance</string>
+    <string-array name="list_reminder_days">
+        <item>1 day before</item>
+        <item>2 days before</item>
+        <item>3 days before</item>
+        <item>5 days before</item>
+        <item>7 days before</item>
+    </string-array>
+    <string-array name="values_reminder_days">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>7</item>
+    </string-array>
+    <string name="pref_reminder_ovulation">Estimated ovulation reminder</string>
+    <string name="pref_reminder_ovulation_summary">Local notification on estimated ovulation day</string>
+    <string name="pref_reminder_pill">Daily pill / log reminder</string>
+    <string name="pref_reminder_pill_summary">Daily local reminder at the configured time</string>
+    <string name="pref_reminder_time">Reminder time</string>
+    <string name="pref_reminder_discreet">Discreet notification wording</string>
+    <string name="pref_reminder_discreet_summary">Hide health terms on lock screen (shows generic calendar notice)</string>
+    <string name="reminder_permission_denied">Notification permission denied; reminders cannot be shown</string>
+    <string name="reminder_channel_name">Local Reminders</string>
+    <string name="reminder_channel_desc">Offline cycle and daily check-in reminders</string>
+    <string name="notif_discreet_title">Calendar Reminder</string>
+    <string name="notif_discreet_body">You have a scheduled personal check-in today.</string>
+    <string name="notif_period_title">Upcoming Period Reminder</string>
+    <string name="notif_period_body">Your estimated period starts in %d day(s).</string>
+    <string name="notif_ovulation_title">Estimated Ovulation Day</string>
+    <string name="notif_ovulation_body">Today is your estimated ovulation day.</string>
+    <string name="notif_pill_title">Daily Check-in Reminder</string>
+    <string name="notif_pill_body">Remember to take your pill or log today\'s status.</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_name">Cycle Countdown</string>
+    <string name="widget_discreet_label">Schedule</string>
+    <string name="widget_discreet_countdown">T-%d days</string>
+    <string name="widget_discreet_day">Day %d</string>
+    <string name="widget_discreet_today">Due today</string>
+    <string name="widget_discreet_delayed">+%d days</string>
+    <string name="widget_discreet_paused">Paused</string>
+    <string name="widget_no_data">Tap to log</string>
+
+    <!-- Style D Frosted Botanical Glass home & UI strings -->
+    <string name="cta_log_today">+ Log Today</string>
+    <string name="cta_stats_charts">Charts</string>
+    <string name="btn_today_short">Today</string>
+    <string name="hero_unit_day">d</string>
+    <string name="hero_headline_countdown">Next period in %d days</string>
+    <string name="hero_headline_due_today">Period expected today</string>
+    <string name="hero_headline_delayed">Period %d days late</string>
+    <string name="hero_headline_period_day">Period · Day %d</string>
+    <string name="hero_headline_paused">Predictions paused</string>
+    <string name="hero_headline_no_data">Tap a date to start</string>
+    <string name="hero_headline_need_more">Cycle · Day %d</string>
+    <string name="hero_sub_countdown">Day %1$d · Est. %2$s · Avg %3$dd</string>
+    <string name="hero_sub_period">Cycle day %1$d · Avg cycle %2$dd</string>
+    <string name="hero_sub_period_no_avg">Cycle day %d · Long-press any day for details</string>
+    <string name="hero_sub_paused">Break mode · History preserved</string>
+    <string name="hero_sub_no_data">Tap to mark period · Long-press for details</string>
+    <string name="hero_sub_need_more">Log 1 more period to enable predictions</string>
+    <string name="legend_short_period">Period</string>
+    <string name="legend_short_predicted">Predicted</string>
+    <string name="legend_short_fertile">Fertile</string>
+    <string name="legend_short_ovulation">Ovulation</string>
+    <string name="cal_ovulation_badge">OV</string>
+    <string name="cal_today_badge">Today</string>
+
+    <!-- Haoke Signed Client Update Checker -->
+    <string name="pref_cat_about_updates">About &amp; Updates</string>
+    <string name="pref_check_haoke_update">Check for Haoke updates</string>
+    <string name="pref_check_haoke_update_summary">Verify signed release info from haoke.org (no health data uploaded)</string>
+    <string name="menuitem_check_update">Check for Haoke updates</string>
+    <string name="update_checking">Checking for Haoke updates…</string>
+    <string name="update_up_to_date">You are already on the latest Haoke release</string>
+    <string name="update_not_available">No newer compatible update is currently available</string>
+    <string name="update_check_failed">Unable to verify updates right now. Please try again later.</string>
+    <string name="update_dialog_title">Haoke Update Available (%s)</string>
+    <string name="update_dialog_current_version">Current: %1$s → New: %2$s</string>
+    <string name="update_action_open">Open Download Page</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_ignore">Ignore</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto-generated from .haoke-ui.json board="widget" (180x120 dp) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/board_widget_bg">
+    <View android:id="@+id/widget_widget_card" android:layout_width="164dp" android:layout_height="104dp" android:layout_marginStart="8dp" android:layout_marginTop="8dp" android:background="@drawable/bg_widget_widget_card" />
+    <TextView android:id="@+id/widget_widget_label" android:layout_width="140dp" android:layout_height="20dp" android:layout_marginStart="20dp" android:layout_marginTop="18dp" android:gravity="start|center_vertical" android:text="日程 · 周期状态" android:textSize="@dimen/widget_widget_label_text_sp" android:textColor="@color/widget_widget_label_text_color" />
+    <TextView android:id="@+id/widget_widget_value" android:layout_width="140dp" android:layout_height="34dp" android:layout_marginStart="20dp" android:layout_marginTop="42dp" android:gravity="start|center_vertical" android:text="T-7 天" android:textSize="@dimen/widget_widget_value_text_sp" android:textColor="@color/widget_widget_value_text_color" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_widget_sub" android:layout_width="140dp" android:layout_height="20dp" android:layout_marginStart="20dp" android:layout_marginTop="80dp" android:gravity="start|center_vertical" android:text="第 22 天 · 预计 12月29日" android:textSize="@dimen/widget_widget_sub_text_sp" android:textColor="@color/widget_widget_sub_text_color" />
+</FrameLayout>
